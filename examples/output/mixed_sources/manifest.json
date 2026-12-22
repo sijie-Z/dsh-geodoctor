@@ -1,7 +1,7 @@
 {
   "tool": "geodoctor",
-  "version": "0.1.0",
-  "generatedAt": "2026-12-22T13:19:09.101Z",
+  "version": "0.1.1",
+  "generatedAt": "2026-12-22T13:43:38.869Z",
   "input": {
     "path": "examples\\mixed_sources.csv",
     "name": "mixed_sources.csv",
@@ -107,14 +107,14 @@
       "path": "examples\\output\\mixed_sources\\report.html",
       "written": true,
       "bytes": 18078,
-      "sha256": "7ad8d8cc703473efa862db20bccd45036efb71c25f3a839b1c96d7f41c2d9659"
+      "sha256": "2f500b41a0a265a851d3e6e66d4a1d45c92a7411a6ba7b36c6e4e98aa17144d7"
     },
     {
       "kind": "report_md",
       "path": "examples\\output\\mixed_sources\\report.md",
       "written": true,
       "bytes": 2711,
-      "sha256": "d499757f9cf3331a1211c4c9125eef1db29b22cac24bfbbe038af0994cd4c089"
+      "sha256": "4c5b732e2efe5cc4017a1e67ffe5f0168849472060323b6ee027d8afef01aadb"
     },
     {
       "kind": "map_svg",
@@ -132,7 +132,7 @@
     "issues": []
   },
   "warnings": [],
-  "methodText": "数据预处理说明：原始数据共 8 条记录，经 GeoDoctor 0.1.0 体检后纳入 8 条有效样点。原始坐标涉及 5 种坐标系（WGS84 2 条、GCJ-02（高德/腾讯） 2 条、BD-09（百度） 2 条、CGCS2000 1 条、EPSG:3857（Web 墨卡托） 1 条），已统一转换为 WGS84。转换引起的水平位移均值为 441.3 m、最大为 1347.9 m。GCJ-02/BD-09 偏移采用公开近似算法（境内 GCJ-02 往返误差 < 0.01 m；BD-09 公式固有往返误差 < 0.25 m，高纬东北角最大约 0.24 m），结果不可用于测绘或法定用途。原始文件 SHA-256 前 12 位为 8e038c510cb0，完整参数、剔除明细与输出文件校验值见 manifest.json。",
+  "methodText": "数据预处理说明：原始数据共 8 条记录，经 GeoDoctor 0.1.1 体检后纳入 8 条有效样点。原始坐标涉及 5 种坐标系（WGS84 2 条、GCJ-02（高德/腾讯） 2 条、BD-09（百度） 2 条、CGCS2000 1 条、EPSG:3857（Web 墨卡托） 1 条），已统一转换为 WGS84。转换引起的水平位移均值为 441.3 m、最大为 1347.9 m。GCJ-02/BD-09 偏移采用公开近似算法（境内 GCJ-02 往返误差 < 0.01 m；BD-09 公式固有往返误差 < 0.25 m，高纬东北角最大约 0.24 m），结果不可用于测绘或法定用途。原始文件 SHA-256 前 12 位为 8e038c510cb0，完整参数、剔除明细与输出文件校验值见 manifest.json。",
   "compliance": [
     "本报告中的示意地图只展示点位与经纬网，不含行政界线或底图，不属于标准地图。论文/公开出版若需底图或行政界线，请使用自然资源部标准地图服务（bzdt.ch.mnr.gov.cn）并按规定标注审图号，不得自行绘制或修改国界、省界。",
     "GCJ-02 / BD-09 转换为公开近似算法（境内 GCJ-02 往返误差 < 0.01 m；BD-09 公式固有往返误差 < 0.25 m），不可用于测绘、导航等法定用途；CGCS2000 与 WGS84 在本工具精度下视为一致（差异 < 0.1 m）。outOfChina 粗矩形沿用公开算法（含孟买、新加坡等境外城市，真实中国领土距矩形边界 ≥2°）。",

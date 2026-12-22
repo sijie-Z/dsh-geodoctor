@@ -1,5 +1,5 @@
 # GeoDoctor（dsh-geodoctor）bundle patch：向 dsh profile 插入一个插件行。
-# 安装：dsh plugin --profile <name> add ./release/dsh-geodoctor-0.1.0.tgz
+# 安装：dsh plugin --profile <name> add ./release/dsh-geodoctor-0.1.1.tgz
 # 或在桌面端「智能体广场 → 插件」里选择本地 .tgz 安装。
 # 如需改配置，在 profile 的 cordis.patch.yml 中按 id: geodoctor 覆盖（该行的整个 config 会被替换）。
 - insert:

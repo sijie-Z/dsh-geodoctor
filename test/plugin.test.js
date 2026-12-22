@@ -55,7 +55,7 @@ describe('插件元数据与 Config', () => {
   test('name / inject / metadata / Config 默认值与校验', () => {
     assert.equal(plugin.name, 'geodoctor');
     assert.deepEqual(plugin.inject, ['tools', 'skills']);
-    assert.equal(plugin.metadata.version, '0.1.0');
+    assert.equal(plugin.metadata.version, '0.1.1');
     assert.equal(plugin.metadata.skill, 'geodoctor');
     assert.equal(plugin.metadata.provider, 'geodoctor');
     assert.deepEqual(plugin.Config({}), { defaultOutputCrs: 'wgs84', outputDirName: 'geodoctor-out', maxIssuesInResult: 60 });
@@ -121,9 +121,9 @@ describe('apply：注册工具与技能提供者', () => {
       process.stderr.write = originalWrite;
       delete process.env.GEODOCTOR_TRACE;
     }
-    assert.ok(logs[0].includes('geodoctor v0.1.0 ready'));
+    assert.ok(logs[0].includes('geodoctor v0.1.1 ready'));
     assert.ok(logs[0].includes('geodoctor_inspect,geodoctor_convert'));
-    assert.ok(stderrText.includes('[geodoctor] v0.1.0 loaded: tools registered = geodoctor_inspect, geodoctor_convert'));
+    assert.ok(stderrText.includes('[geodoctor] v0.1.1 loaded: tools registered = geodoctor_inspect, geodoctor_convert'));
     assert.ok(stderrText.includes('skill provider = geodoctor/geodoctor'));
     // 未设置开关时不应写 stderr
     const ctx2 = createFakeCtx();

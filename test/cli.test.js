@@ -18,9 +18,9 @@ const GBK_BASE64 = 'w/uzxiy+rbbILM6ztsgKy9XW3SwxMjAuNjI1LDMxLjMwODMK';
 
 describe('CLI：帮助与版本', () => {
   test('--version / version', () => {
-    assert.equal(run('--version').stdout.trim(), '0.1.0');
+    assert.equal(run('--version').stdout.trim(), '0.1.1');
     assert.equal(run('version').status, 0);
-    assert.equal(run('version').stdout.trim(), '0.1.0');
+    assert.equal(run('version').stdout.trim(), '0.1.1');
   });
 
   test('--help / 无参数 / help 子命令', () => {

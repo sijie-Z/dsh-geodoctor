@@ -3,7 +3,7 @@
 
 Steps (all automatic):
   1. bootstrap scratch profile ``e2e-web`` (from the shipped ``web`` template), add the fake
-     OpenAI-compatible provider patch + install ``release/dsh-geodoctor-0.1.0.tgz``
+     OpenAI-compatible provider patch + install ``release/dsh-geodoctor-0.1.1.tgz``
   2. start the deterministic fake LLM stub (fake_llm.py) on 127.0.0.1:18080
   3. boot the real DSH web host, read its one-time token URL from the log
   4. drive a real Chromium (Playwright) through the chat UI:
@@ -95,8 +95,14 @@ def ensure_web_profile() -> None:
     patch = profile_dir / "cordis.patch.yml"
     if not patch.exists() or "fake-model" not in patch.read_text(encoding="utf-8"):
         patch.write_text(PROVIDER_PATCH, encoding="utf-8")
-    if not (profile_dir / "node_modules" / "dsh-geodoctor" / "index.js").exists():
-        tgz = ROOT / "release" / "dsh-geodoctor-0.1.0.tgz"
+    installed_pkg = profile_dir / "node_modules" / "dsh-geodoctor" / "package.json"
+    expected = json.loads((ROOT / "package.json").read_text(encoding="utf-8"))["version"]
+    try:
+        current = json.loads(installed_pkg.read_text(encoding="utf-8")).get("version")
+    except (OSError, ValueError):
+        current = None
+    if current != expected:
+        tgz = ROOT / "release" / f"dsh-geodoctor-{expected}.tgz"
         code, _out, err = dsh_cmd(["plugin", "--profile", "e2e-web", "add", str(tgz)])
         if code != 0:
             raise RuntimeError(f"install plugin failed: {err[:300]}")

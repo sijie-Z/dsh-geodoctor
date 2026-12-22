@@ -65,8 +65,14 @@ def ensure_profile() -> None:
     # Real model: keep the shipped default provider (deepseek-official / deepseek-flash) — no patch needed.
     if patch.exists() and "fake-model" in patch.read_text(encoding="utf-8"):
         patch.write_text("[]\n", encoding="utf-8")
-    if not (profile_dir / "node_modules" / "dsh-geodoctor" / "index.js").exists():
-        tgz = ROOT / "release" / "dsh-geodoctor-0.1.0.tgz"
+    installed_pkg = profile_dir / "node_modules" / "dsh-geodoctor" / "package.json"
+    expected = json.loads((ROOT / "package.json").read_text(encoding="utf-8"))["version"]
+    try:
+        current = json.loads(installed_pkg.read_text(encoding="utf-8")).get("version")
+    except (OSError, ValueError):
+        current = None
+    if current != expected:
+        tgz = ROOT / "release" / f"dsh-geodoctor-{expected}.tgz"
         code, _out, err = dsh(["plugin", "--profile", "e2e-real", "add", str(tgz)])
         if code != 0:
             raise RuntimeError(f"install plugin failed: {err[:300]}")

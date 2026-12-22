@@ -9,7 +9,7 @@ import { forEachPosition } from './geojson.js';
 import { GeodoctorError } from './errors.js';
 
 export const TOOL_NAME = 'geodoctor';
-export const TOOL_VERSION = '0.1.0';
+export const TOOL_VERSION = '0.1.1';
 
 /** 中国大致范围（仅用于合理性检查，不是国界/领土表达）。 */
 export const CHINA_BBOX = Object.freeze({ minLon: 73, maxLon: 136, minLat: 3, maxLat: 54 });

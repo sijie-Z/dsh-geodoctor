@@ -109,7 +109,7 @@ describe('convertDataset：高德 POI XLSX（逐行来源 → WGS84）', () => {
     const manifest = readJson(result.manifestPath);
     assert.deepEqual(manifest, JSON.parse(JSON.stringify(result.manifest)));
     assert.equal(manifest.tool, 'geodoctor');
-    assert.equal(manifest.version, '0.1.0');
+    assert.equal(manifest.version, '0.1.1');
     assert.equal(manifest.generatedAt, '2026-12-22T00:00:00.000Z');
     assert.equal(manifest.input.name, 'amap_poi_gcj02.xlsx');
     assert.match(manifest.input.sha256, /^[0-9a-f]{64}$/);

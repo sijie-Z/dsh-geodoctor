@@ -88,10 +88,10 @@ footer { margin-top: 22px; text-align: center; color: #94a3b8; font-size: 12px; 
         <span class="logo-dot" aria-hidden="true"></span>
         <span class="brand">GeoDoctor</span>
         <span class="brand-sub">经纬体检官 · 科研坐标体检与纠偏</span>
-        <span class="version">v0.1.0</span>
+        <span class="version">v0.1.1</span>
       </div>
       <h1>野外样点体检（合成示例）</h1>
-      <p class="meta">输入文件 messy_field_samples.csv · CSV · 19 条记录 · 生成于 2026-12-22T13:19:08.805Z</p>
+      <p class="meta">输入文件 messy_field_samples.csv · CSV · 19 条记录 · 生成于 2026-12-22T13:43:38.573Z</p>
       <div class="verdict verdict-ok"><strong>可转换 · 另有 5 行将被剔除</strong><span>来源坐标系已确定，有效样点可进入转换与出图；有 5 行无效坐标不会进入结果（明细见问题清单与 excluded）。</span></div>
     </header>
     <div class="content">
@@ -243,7 +243,7 @@ footer { margin-top: 22px; text-align: center; color: #94a3b8; font-size: 12px; 
 
       <section>
         <h2>数据预处理说明（可直接用于论文方法 / 附录）</h2>
-        <pre class="method">数据预处理说明：原始数据共 19 条记录，经 GeoDoctor 0.1.0 体检后纳入 14 条有效样点（剔除 5 条：坐标缺失 2 条、无法解析 1 条、零坐标占位 1 条、超出范围 1 条）。原始坐标均为 WGS84，无需坐标转换。体检同时度分秒归一化 2 条、低精度提醒 2 条。原始文件 SHA-256 前 12 位为 b1b840d299c7，完整参数、剔除明细与输出文件校验值见 manifest.json。</pre>
+        <pre class="method">数据预处理说明：原始数据共 19 条记录，经 GeoDoctor 0.1.1 体检后纳入 14 条有效样点（剔除 5 条：坐标缺失 2 条、无法解析 1 条、零坐标占位 1 条、超出范围 1 条）。原始坐标均为 WGS84，无需坐标转换。体检同时度分秒归一化 2 条、低精度提醒 2 条。原始文件 SHA-256 前 12 位为 b1b840d299c7，完整参数、剔除明细与输出文件校验值见 manifest.json。</pre>
       </section>
 
       <section>
@@ -252,7 +252,7 @@ footer { margin-top: 22px; text-align: center; color: #94a3b8; font-size: 12px; 
 <li><span class="out-kind">清洗后表格（CSV）</span><span class="out-path">examples\output\messy_field_samples\messy_field_samples_clean.csv</span><span class="out-meta">1.4 KB · sha256 f48a0f7194…</span></li>
 <li><span class="out-kind">清洗后矢量（GeoJSON）</span><span class="out-path">examples\output\messy_field_samples\messy_field_samples_clean.geojson</span><span class="out-meta">6.4 KB · sha256 86644a1e0f…</span></li>
 <li><span class="out-kind">体检报告（HTML）</span><span class="out-path">examples\output\messy_field_samples\report.html</span><span class="out-meta">本文件（生成中）</span></li>
-<li><span class="out-kind">体检报告（Markdown）</span><span class="out-path">examples\output\messy_field_samples\report.md</span><span class="out-meta">4.0 KB · sha256 35d130327a…</span></li>
+<li><span class="out-kind">体检报告（Markdown）</span><span class="out-path">examples\output\messy_field_samples\report.md</span><span class="out-meta">4.0 KB · sha256 aeb0f532a6…</span></li>
 <li><span class="out-kind">点位示意图（SVG）</span><span class="out-path">examples\output\messy_field_samples\map.svg</span><span class="out-meta">8.0 KB · sha256 1f64814b07…</span></li>
         </ul>
       </section>

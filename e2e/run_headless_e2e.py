@@ -96,9 +96,14 @@ def ensure_profile(profile: str, template: str) -> None:
     patch = profile_dir / "cordis.patch.yml"
     if not patch.exists() or "fake-model" not in patch.read_text(encoding="utf-8"):
         patch.write_text(PROVIDER_PATCH, encoding="utf-8")
-    installed = profile_dir / "node_modules" / "dsh-geodoctor" / "index.js"
-    if not installed.exists():
-        tgz = ROOT / "release" / "dsh-geodoctor-0.1.0.tgz"
+    installed_pkg = profile_dir / "node_modules" / "dsh-geodoctor" / "package.json"
+    expected = json.loads((ROOT / "package.json").read_text(encoding="utf-8"))["version"]
+    try:
+        current = json.loads(installed_pkg.read_text(encoding="utf-8")).get("version")
+    except (OSError, ValueError):
+        current = None
+    if current != expected:
+        tgz = ROOT / "release" / f"dsh-geodoctor-{expected}.tgz"
         code, _out, err = dsh_cmd(["plugin", "--profile", profile, "add", str(tgz)])
         if code != 0:
             raise RuntimeError(f"install plugin into {profile} failed: {err[:300]}")

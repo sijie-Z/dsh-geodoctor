@@ -1,9 +1,10 @@
 # E2E 测试（真实 DeepSeek Harness 宿主）
 
-本目录是 GeoDoctor 的**端到端测试脚本**：在真实的 DeepSeek Harness（DSH）宿主中安装 `release/dsh-geodoctor-0.1.0.tgz`，通过真实会话驱动 `geodoctor_inspect` / `geodoctor_convert` / `geodoctor` 技能，最后校验落盘产物与审计清单。
+本目录是 GeoDoctor 的**端到端测试脚本**：在真实的 DeepSeek Harness（DSH）宿主中安装 `release/dsh-geodoctor-0.1.1.tgz`，通过真实会话驱动 `geodoctor_inspect` / `geodoctor_convert` / `geodoctor` 技能，最后校验落盘产物与审计清单。
 
 > 所有测试都使用独立的 `DSH_HOME=<项目>/.scratch/dsh-home` 与临时 profile（`e2e-headless` / `e2e-web` / `e2e-real`），**不会触碰你日常使用的 `~/.dsh`（desktop profile 与凭据）**。
 > 产物、日志、截图写入 `.scratch/e2e/`、`.scratch/e2e-real/`（不随作品打包）。
+> 最近一次复跑：DSH **0.3.0-rc.4** + 插件 v0.1.1，L1 36/36、L2 8/8、L3 11/11（此前在 0.2.2-rc.5 上同样全过）；脚本会按 `package.json` 版本自动重装 tgz。
 
 ## 1. 三层 E2E 一览
 
@@ -30,7 +31,7 @@ python e2e/run_web_e2e.py
 #   bash:        DEEPSEEK_API_KEY=sk-... python e2e/run_real_model_e2e.py
 ```
 
-> 首次运行前若 `release/dsh-geodoctor-0.1.0.tgz` 不存在，请先执行 `npm run pack:tgz`。
+> 首次运行前若 `release/dsh-geodoctor-0.1.1.tgz` 不存在，请先执行 `npm run pack:tgz`。
 > 脚本会自动用 `--from-default-profile headless|web` 在 `.scratch/dsh-home/profiles/` 创建 profile、写入假 provider 配置（仅 L1/L2）、并 `dsh plugin add` 安装 tgz。
 
 ## 3. 覆盖的场景（L1 假模型脚本化，L2/L3 同理）

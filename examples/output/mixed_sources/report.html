@@ -88,10 +88,10 @@ footer { margin-top: 22px; text-align: center; color: #94a3b8; font-size: 12px; 
         <span class="logo-dot" aria-hidden="true"></span>
         <span class="brand">GeoDoctor</span>
         <span class="brand-sub">经纬体检官 · 科研坐标体检与纠偏</span>
-        <span class="version">v0.1.0</span>
+        <span class="version">v0.1.1</span>
       </div>
       <h1>五源混合样点统一（合成示例）</h1>
-      <p class="meta">输入文件 mixed_sources.csv · CSV · 8 条记录 · 生成于 2026-12-22T13:19:09.101Z</p>
+      <p class="meta">输入文件 mixed_sources.csv · CSV · 8 条记录 · 生成于 2026-12-22T13:43:38.869Z</p>
       <div class="verdict verdict-ok"><strong>体检通过</strong><span>来源坐标系已确定，全部有效样点可进入转换与出图。</span></div>
     </header>
     <div class="content">
@@ -180,7 +180,7 @@ footer { margin-top: 22px; text-align: center; color: #94a3b8; font-size: 12px; 
 
       <section>
         <h2>数据预处理说明（可直接用于论文方法 / 附录）</h2>
-        <pre class="method">数据预处理说明：原始数据共 8 条记录，经 GeoDoctor 0.1.0 体检后纳入 8 条有效样点。原始坐标涉及 5 种坐标系（WGS84 2 条、GCJ-02（高德/腾讯） 2 条、BD-09（百度） 2 条、CGCS2000 1 条、EPSG:3857（Web 墨卡托） 1 条），已统一转换为 WGS84。转换引起的水平位移均值为 441.3 m、最大为 1347.9 m。GCJ-02/BD-09 偏移采用公开近似算法（境内 GCJ-02 往返误差 &lt; 0.01 m；BD-09 公式固有往返误差 &lt; 0.25 m，高纬东北角最大约 0.24 m），结果不可用于测绘或法定用途。原始文件 SHA-256 前 12 位为 8e038c510cb0，完整参数、剔除明细与输出文件校验值见 manifest.json。</pre>
+        <pre class="method">数据预处理说明：原始数据共 8 条记录，经 GeoDoctor 0.1.1 体检后纳入 8 条有效样点。原始坐标涉及 5 种坐标系（WGS84 2 条、GCJ-02（高德/腾讯） 2 条、BD-09（百度） 2 条、CGCS2000 1 条、EPSG:3857（Web 墨卡托） 1 条），已统一转换为 WGS84。转换引起的水平位移均值为 441.3 m、最大为 1347.9 m。GCJ-02/BD-09 偏移采用公开近似算法（境内 GCJ-02 往返误差 &lt; 0.01 m；BD-09 公式固有往返误差 &lt; 0.25 m，高纬东北角最大约 0.24 m），结果不可用于测绘或法定用途。原始文件 SHA-256 前 12 位为 8e038c510cb0，完整参数、剔除明细与输出文件校验值见 manifest.json。</pre>
       </section>
 
       <section>
@@ -189,7 +189,7 @@ footer { margin-top: 22px; text-align: center; color: #94a3b8; font-size: 12px; 
 <li><span class="out-kind">清洗后表格（CSV）</span><span class="out-path">examples\output\mixed_sources\mixed_sources_clean.csv</span><span class="out-meta">881 B · sha256 b3e2d5ac8e…</span></li>
 <li><span class="out-kind">清洗后矢量（GeoJSON）</span><span class="out-path">examples\output\mixed_sources\mixed_sources_clean.geojson</span><span class="out-meta">3.4 KB · sha256 8c31839856…</span></li>
 <li><span class="out-kind">体检报告（HTML）</span><span class="out-path">examples\output\mixed_sources\report.html</span><span class="out-meta">本文件（生成中）</span></li>
-<li><span class="out-kind">体检报告（Markdown）</span><span class="out-path">examples\output\mixed_sources\report.md</span><span class="out-meta">2.6 KB · sha256 d499757f9c…</span></li>
+<li><span class="out-kind">体检报告（Markdown）</span><span class="out-path">examples\output\mixed_sources\report.md</span><span class="out-meta">2.6 KB · sha256 4c5b732e2e…</span></li>
 <li><span class="out-kind">点位示意图（SVG）</span><span class="out-path">examples\output\mixed_sources\map.svg</span><span class="out-meta">7.2 KB · sha256 6dc9234aa5…</span></li>
         </ul>
       </section>

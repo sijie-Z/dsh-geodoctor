@@ -2,11 +2,11 @@
 
 > **给科研经纬度数据做体检、纠偏与留痕。** 先诊断、再动手、留证据。
 >
-> DeepSeek Harness（DSH）插件 · `dsh-geodoctor` v0.1.0 · 零运行时依赖 · 离线可用
+> DeepSeek Harness（DSH）插件 · `dsh-geodoctor` v0.1.1 · 兼容 DSH 0.2.x / 0.3.x · 零运行时依赖 · 离线可用
 
 [提交说明（致面试官）](提交说明.md) · [产品说明](docs/产品说明.md) · [评测与测试报告](docs/评测与测试报告.md) · [交叉验证记录](docs/交叉验证记录.md) · [用户试用与反馈计划](docs/用户试用与反馈计划.md) · [演示脚本](docs/演示脚本.md) · [示例报告](examples/output/amap_poi_gcj02/report.html)
 
-**GitHub**：<https://github.com/sijie-Z/dsh-geodoctor> · **Release**：[v0.1.0](https://github.com/sijie-Z/dsh-geodoctor/releases/tag/v0.1.0)（`dsh-geodoctor-0.1.0.tgz`，可直接安装）
+**GitHub**：<https://github.com/sijie-Z/dsh-geodoctor> · **Release**：[v0.1.1](https://github.com/sijie-Z/dsh-geodoctor/releases/tag/v0.1.1)（`dsh-geodoctor-0.1.1.tgz`，可直接安装）
 
 ![GeoDoctor 体检报告示例（高德 POI：数据自带「坐标系」列，逐行转换为 WGS84，平均纠偏 521.6 m）](docs/assets/report-amap.png)
 
@@ -77,26 +77,28 @@ node bin/geodoctor.js convert examples/clean_points.csv --from wgs84 --to gcj02 
 在 DSH 桌面端左侧「**插件**」→「**添加插件**」，粘贴任一安装源，确认安装后新开会话即可（两条路径均已在 DeepSeek Harness 0.2.2-rc.5 内置 CLI 实测）：
 
 - `github:sijie-Z/dsh-geodoctor`（GitHub 仓库源码，约 5 s）
-- `https://github.com/sijie-Z/dsh-geodoctor/releases/download/v0.1.0/dsh-geodoctor-0.1.0.tgz`（Release 附件，约 3 s）
+- `https://github.com/sijie-Z/dsh-geodoctor/releases/download/v0.1.1/dsh-geodoctor-0.1.1.tgz`（Release 附件，约 3 s）
 
 DSH CLI（任意 profile，含桌面端的 `desktop` profile）：
 
 ```bash
 dsh plugin --profile desktop add github:sijie-Z/dsh-geodoctor
 # 或安装 Release 附件
-dsh plugin --profile desktop add https://github.com/sijie-Z/dsh-geodoctor/releases/download/v0.1.0/dsh-geodoctor-0.1.0.tgz
+dsh plugin --profile desktop add https://github.com/sijie-Z/dsh-geodoctor/releases/download/v0.1.1/dsh-geodoctor-0.1.1.tgz
 ```
+
+兼容性：`engines.dsh: ">=0.2.0-rc.1 <0.4.0-0"`——在 DSH 0.2.2-rc.5 与 0.3.0-rc.4 上均实测加载与 E2E 通过（0.3.0-rc.4 需 v0.1.1 及以上；v0.1.0 会被 0.3.x 判为不兼容）。
 
 **方式 B：离线安装本地 tgz（本机 CLI 已实测；桌面端 GUI 点击安装未手工验证）**
 
-仓库自带 `release/dsh-geodoctor-0.1.0.tgz`：桌面端「插件 → 添加插件」粘贴 tgz 的绝对路径，或退出桌面端后用内置 CLI：
+仓库自带 `release/dsh-geodoctor-0.1.1.tgz`：桌面端「插件 → 添加插件」粘贴 tgz 的绝对路径，或退出桌面端后用内置 CLI：
 
 ```bash
-# 打包出 tgz（仓库已附带 release/dsh-geodoctor-0.1.0.tgz）
+# 打包出 tgz（仓库已附带 release/dsh-geodoctor-0.1.1.tgz）
 npm run pack:tgz
 
 # 安装到指定 profile（首次会自动初始化）
-dsh plugin --profile demo add ./release/dsh-geodoctor-0.1.0.tgz
+dsh plugin --profile demo add ./release/dsh-geodoctor-0.1.1.tgz
 
 # 确认插件层已进入组合配置
 dsh --profile demo --dump-config
@@ -122,7 +124,7 @@ dsh --profile demo --port 3080
 ```
 
 排障：启动 DSH 时设置环境变量 `GEODOCTOR_TRACE=1`，日志会出现
-`[geodoctor] v0.1.0 loaded: tools registered = geodoctor_inspect, geodoctor_convert; skill provider = geodoctor/geodoctor`。
+`[geodoctor] v0.1.1 loaded: tools registered = geodoctor_inspect, geodoctor_convert; skill provider = geodoctor/geodoctor`。
 
 ## 4. 在 DSH 里是什么体验
 
@@ -239,7 +241,7 @@ python e2e/run_web_e2e.py        # 真实 DSH Web UI 浏览器 E2E（Playwright�
 ├── e2e/                     # 真实 DSH 宿主 E2E：假 LLM 桩、headless / Web UI / 真实模型脚本与说明
 ├── docs/                    # 产品说明、评测与测试报告、交叉验证记录、试用计划、反馈记录、演示脚本、截图
 ├── scripts/                 # 示例生成、demo、verify、截图
-├── release/dsh-geodoctor-0.1.0.tgz   # 可安装产物
+├── release/dsh-geodoctor-0.1.1.tgz   # 可安装产物
 └── README.md · CHANGELOG.md · LICENSE (MIT)
 ```
 

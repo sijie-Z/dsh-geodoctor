@@ -1,6 +1,6 @@
 {
   "name": "dsh-geodoctor",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "GeoDoctor（经纬体检官）— DeepSeek Harness 插件：给科研经纬度数据做体检、纠偏与留痕。识别列/度分秒/反序/坐标系混用，输出清洗数据、审计清单与带地图的 HTML 报告。",
   "type": "module",
   "license": "MIT",
@@ -74,7 +74,7 @@
       ]
     },
     "compatibility": {
-      "dsh": ">=0.2.0-rc.1 <0.3.0-0",
+      "dsh": ">=0.2.0-rc.1 <0.4.0-0",
       "node": ">=20"
     },
     "permissions": {
@@ -87,11 +87,11 @@
   },
   "engines": {
     "node": ">=20",
-    "dsh": ">=0.2.0-rc.1 <0.3.0-0"
+    "dsh": ">=0.2.0-rc.1 <0.4.0-0"
   },
   "peerDependencies": {
-    "@deepseek-ai/dsh-skill": ">=0.2.0-rc.1 <0.3.0-0",
-    "@deepseek-ai/dsh-tools": ">=0.2.0-rc.1 <0.3.0-0",
+    "@deepseek-ai/dsh-skill": ">=0.2.0-rc.1 <0.4.0-0",
+    "@deepseek-ai/dsh-tools": ">=0.2.0-rc.1 <0.4.0-0",
     "@deepseek-ai/schemastery": "^3.18.0"
   },
   "peerDependenciesMeta": {

@@ -2,6 +2,21 @@
 
 本项目遵循语义化版本。格式参考 Keep a Changelog。
 
+## [0.1.1] — 2026-12-22
+
+兼容性修复：DeepSeek Harness 桌面端升级到 0.3.0-rc.4 后，0.1.0 被宿主判为不兼容而跳过加载（`skipping profile bundle "dsh-geodoctor" ... incompatible with dsh 0.3.0-rc.4`）。
+
+### Fixed
+
+- `engines.dsh`、`dshhub.compatibility.dsh` 与 DSH peer 依赖范围由 `>=0.2.0-rc.1 <0.3.0-0` 放宽为 `>=0.2.0-rc.1 <0.4.0-0`：`<0.3.0-0` 会排除 0.3.0 的所有预发布版本（宿主使用 `semver.satisfies(..., { includePrerelease: true })`）。
+- 版本号升至 0.1.1（CLI `--version`、报告与 manifest 的工具版本同步；预生成示例输出重新生成）。
+- E2E 脚本按 `package.json` 版本自动重装插件 tgz（版本变化时不再复用旧安装）。
+
+### Verified
+
+- DSH 0.3.0-rc.4：L1 headless 假模型 36/36、L2 Web UI（Playwright）8/8、`github:sijie-Z/dsh-geodoctor` 与 v0.1.1 Release 附件安装后宿主正常加载。
+- DSH 0.2.2-rc.5：317 项单测、ESLint、22 项示例断言、打包校验通过。
+
 ## [0.1.0] — 2026-12-22
 
 首个公开版本：DeepSeek Harness 插件「GeoDoctor 经纬体检官」。
