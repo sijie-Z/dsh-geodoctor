@@ -6,6 +6,8 @@
 
 [提交说明（致面试官）](提交说明.md) · [产品说明](docs/产品说明.md) · [评测与测试报告](docs/评测与测试报告.md) · [交叉验证记录](docs/交叉验证记录.md) · [用户试用与反馈计划](docs/用户试用与反馈计划.md) · [演示脚本](docs/演示脚本.md) · [示例报告](examples/output/amap_poi_gcj02/report.html)
 
+**GitHub**：<https://github.com/sijie-Z/dsh-geodoctor> · **Release**：[v0.1.0](https://github.com/sijie-Z/dsh-geodoctor/releases/tag/v0.1.0)（`dsh-geodoctor-0.1.0.tgz`，可直接安装）
+
 ![GeoDoctor 体检报告示例（高德 POI：数据自带「坐标系」列，逐行转换为 WGS84，平均纠偏 521.6 m）](docs/assets/report-amap.png)
 
 > 上图是 `examples/amap_poi_gcj02.xlsx` 的转换报告：数据自带「坐标系」列（高德 GCJ-02），逐行纠偏到 WGS84，平均位移 521.6 m / 最大 622.0 m。体检阶段的「来源不明 → 只问不猜 → 确认后再转」流程见 [messy_field_samples 报告](examples/output/messy_field_samples/report.html) 与第 4 节。
@@ -70,12 +72,24 @@ node bin/geodoctor.js convert examples/clean_points.csv --from wgs84 --to gcj02 
 
 ### 3.2 作为 DeepSeek Harness 插件安装（本作品的主要形态）
 
-**方式 A：DSH 桌面端（CLI 安装路径已在本机 0.2.2-rc.5 实测；桌面端 GUI 点击安装未手工验证）**
+**方式 A：从 GitHub 安装（推荐，需联网）**
 
-在桌面端「智能体广场 → 插件」选择本地 `.tgz` 安装，选择 `release/dsh-geodoctor-0.1.0.tgz`；重启后生效。
-（也可以退出桌面端后，用桌面版内置 CLI 安装进 `desktop` profile。）
+在 DSH 桌面端左侧「**插件**」→「**添加插件**」，粘贴任一安装源，确认安装后新开会话即可（两条路径均已在 DeepSeek Harness 0.2.2-rc.5 内置 CLI 实测）：
 
-**方式 B：DSH CLI（任意 profile）**
+- `github:sijie-Z/dsh-geodoctor`（GitHub 仓库源码，约 5 s）
+- `https://github.com/sijie-Z/dsh-geodoctor/releases/download/v0.1.0/dsh-geodoctor-0.1.0.tgz`（Release 附件，约 3 s）
+
+DSH CLI（任意 profile，含桌面端的 `desktop` profile）：
+
+```bash
+dsh plugin --profile desktop add github:sijie-Z/dsh-geodoctor
+# 或安装 Release 附件
+dsh plugin --profile desktop add https://github.com/sijie-Z/dsh-geodoctor/releases/download/v0.1.0/dsh-geodoctor-0.1.0.tgz
+```
+
+**方式 B：离线安装本地 tgz（本机 CLI 已实测；桌面端 GUI 点击安装未手工验证）**
+
+仓库自带 `release/dsh-geodoctor-0.1.0.tgz`：桌面端「插件 → 添加插件」粘贴 tgz 的绝对路径，或退出桌面端后用内置 CLI：
 
 ```bash
 # 打包出 tgz（仓库已附带 release/dsh-geodoctor-0.1.0.tgz）
@@ -184,7 +198,7 @@ dsh --profile demo --port 3080
 | Lint | `npm run lint`（ESLint 9）：**0 问题** |
 | 精度与外部对照 | WGS84↔GCJ-02 正算与 `gcoord` / `coordtransform` **逐位一致**；境内 GCJ-02 往返 ≤ 1.2×10⁻¹¹ m（含粗矩形边界）；BD-09 公式固有往返 < 0.25 m（高纬东北角最大约 0.24 m）；EPSG:3857 与 `pyproj` 差 ≤ 4.7×10⁻⁹ m；五源混合 8 行收敛误差 0.11 m |
 | 性能 | 20,000 行、4 种规范化坐标系：体检 140–226 ms、转换 + 全量报告 351–432 ms（进程内 5 轮；含冷启动新进程约 0.38–0.62 s；本机计时波动较大） |
-| 真实宿主 | DeepSeek Harness 0.2.2-rc.5（桌面版内置 CLI）：`dsh plugin add` 安装成功；`--dump-config` 出现 `# == dsh-geodoctor` 层；`--dump-config-schema` 成功导入插件 schema；Web 宿主启动日志确认 `tools registered = geodoctor_inspect, geodoctor_convert; skill provider = geodoctor/geodoctor`；并完成真实会话级 E2E（见上一行与[评测报告第 11 节](docs/评测与测试报告.md)） |
+| 真实宿主 | DeepSeek Harness 0.2.2-rc.5（桌面版内置 CLI）：`dsh plugin add` 安装成功；`--dump-config` 出现 `# == dsh-geodoctor` 层；`--dump-config-schema` 成功导入插件 schema；Web 宿主启动日志确认 `tools registered = geodoctor_inspect, geodoctor_convert; skill provider = geodoctor/geodoctor`；从 GitHub 安装也已实测：`github:sijie-Z/dsh-geodoctor`（约 5 s）与 Release 附件 URL（约 3 s）均安装成功并进入 `--dump-config`；并完成真实会话级 E2E（见上一行与[评测报告第 11 节](docs/评测与测试报告.md)） |
 | 示例回归 | `npm run demo` 对 8 个示例逐一断言结论、剔除行、位移范围与收敛精度（22 项断言） |
 | 端到端 E2E（真实 DSH 宿主） | headless 真实宿主 + 假模型 **36/36**；真实 Web UI + Playwright 浏览器 **8/8**；真实 DeepSeek 模型 **11/11**（先加载 `geodoctor` 技能，再按「先问后转」红线执行）；脚本在 `e2e/`，见 [E2E 说明](e2e/README.md) |
 | 独立对抗审查（两轮） | 两轮只读审查共 28 条问题（15 + 13），全部修复并补 49 项回归测试（`test/review-regressions.test.js` 28 项 + `test/review2-regressions.test.js` 21 项） |
