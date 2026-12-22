@@ -1,0 +1,235 @@
+{
+  "tool": "geodoctor",
+  "version": "0.1.0",
+  "generatedAt": "2026-12-22T13:19:08.805Z",
+  "input": {
+    "path": "examples\\messy_field_samples.csv",
+    "name": "messy_field_samples.csv",
+    "format": "csv",
+    "bytes": 1102,
+    "sha256": "b1b840d299c7086b395f61f8d5e5e02d042b7950e8a76d834a05a7a5d51e5762",
+    "rows": 19,
+    "columns": [
+      "样点编号",
+      "名称",
+      "经度",
+      "纬度",
+      "采样日期",
+      "记录人"
+    ],
+    "encoding": "utf-8",
+    "delimiter": ",",
+    "sheetName": null
+  },
+  "params": {
+    "from": "wgs84",
+    "to": "wgs84",
+    "region": "auto",
+    "title": "野外样点体检（合成示例）"
+  },
+  "crs": {
+    "resolution": "explicit",
+    "perRow": false,
+    "sources": [
+      {
+        "crs": "wgs84",
+        "count": 14
+      }
+    ]
+  },
+  "stats": {
+    "totalRows": 19,
+    "validRows": 14,
+    "errorRows": 5,
+    "dmsNormalized": 2,
+    "swappedFixed": false,
+    "lowPrecisionRows": 2,
+    "duplicateGroups": 1,
+    "duplicateRows": 3,
+    "outsideChinaRows": 1,
+    "inChinaRows": 13,
+    "perRowCrsRows": 0,
+    "crsCounts": {
+      "wgs84": 14
+    },
+    "region": "china",
+    "convertedRows": 14
+  },
+  "shift": {
+    "meanMeters": 0,
+    "maxMeters": 0,
+    "convertedRows": 14
+  },
+  "fixes": {
+    "swappedFixed": false,
+    "dmsNormalized": 2,
+    "lowPrecisionRows": 2,
+    "duplicateGroups": 1,
+    "outsideChinaRows": 1
+  },
+  "excluded": [
+    {
+      "row": 14,
+      "codes": [
+        "MISSING_COORD"
+      ]
+    },
+    {
+      "row": 15,
+      "codes": [
+        "MISSING_COORD"
+      ]
+    },
+    {
+      "row": 16,
+      "codes": [
+        "UNPARSEABLE_COORD"
+      ]
+    },
+    {
+      "row": 17,
+      "codes": [
+        "ZERO_COORD"
+      ]
+    },
+    {
+      "row": 18,
+      "codes": [
+        "OUT_OF_RANGE"
+      ]
+    }
+  ],
+  "outputs": [
+    {
+      "kind": "clean_csv",
+      "path": "examples\\output\\messy_field_samples\\messy_field_samples_clean.csv",
+      "written": true,
+      "bytes": 1468,
+      "sha256": "f48a0f71946d0017784f24afeaf2cf54b45642cd9dda841d1d67d7f79e0ad0cb"
+    },
+    {
+      "kind": "clean_geojson",
+      "path": "examples\\output\\messy_field_samples\\messy_field_samples_clean.geojson",
+      "written": true,
+      "bytes": 6551,
+      "sha256": "86644a1e0f2b17c8aa601ba13acaa98c416635be961f784127c73c13af614e41"
+    },
+    {
+      "kind": "report_html",
+      "path": "examples\\output\\messy_field_samples\\report.html",
+      "written": true,
+      "bytes": 21389,
+      "sha256": "23f25fc5933b8ba9afc10d202b2c60fff07ce2a3d367da479c8879c53dfa2357"
+    },
+    {
+      "kind": "report_md",
+      "path": "examples\\output\\messy_field_samples\\report.md",
+      "written": true,
+      "bytes": 4116,
+      "sha256": "35d130327ab15517046bf8cb7fbc1c471340379b7a0d45fee8e89a52dc8489ac"
+    },
+    {
+      "kind": "map_svg",
+      "path": "examples\\output\\messy_field_samples\\map.svg",
+      "written": true,
+      "bytes": 8208,
+      "sha256": "1f64814b07119e6ff4b5dcd212e5df1515c70543bab0f2aa8565f2ccca09d68c"
+    }
+  ],
+  "assessment": {
+    "verdict": "ready",
+    "issueCounts": {
+      "MISSING_COORD": 2,
+      "UNPARSEABLE_COORD": 1,
+      "ZERO_COORD": 1,
+      "OUT_OF_RANGE": 1,
+      "DMS_NORMALIZED": 1,
+      "LOW_PRECISION": 1,
+      "DUP_POINT": 1,
+      "OUTSIDE_CHINA": 1
+    },
+    "issueTotal": 9,
+    "issuesTruncated": false,
+    "issues": [
+      {
+        "code": "MISSING_COORD",
+        "severity": "error",
+        "row": 14,
+        "message": "经度为空；纬度为空",
+        "evidence": "经度=｜纬度="
+      },
+      {
+        "code": "MISSING_COORD",
+        "severity": "error",
+        "row": 15,
+        "message": "纬度为空",
+        "evidence": "经度=120.55｜纬度="
+      },
+      {
+        "code": "UNPARSEABLE_COORD",
+        "severity": "error",
+        "row": 16,
+        "message": "经度「东经一百二十度」无法解析（无法识别为十进制度或度分秒）",
+        "evidence": "经度=东经一百二十度｜纬度=31.3"
+      },
+      {
+        "code": "ZERO_COORD",
+        "severity": "error",
+        "row": 17,
+        "message": "坐标为 (0, 0)，通常是缺失值的占位，不能作为有效样点。"
+      },
+      {
+        "code": "OUT_OF_RANGE",
+        "severity": "error",
+        "row": 18,
+        "message": "坐标超出经纬度范围：经度 116.4，纬度 95.2（经度应在 ±180、纬度应在 ±90 以内）。",
+        "evidence": "经度=116.4｜纬度=95.2"
+      },
+      {
+        "code": "LOW_PRECISION",
+        "severity": "warning",
+        "message": "2 行坐标小数位不足 4 位（量化误差约 ≥ 100 米），建议至少保留 6 位小数（约 0.1 米）。",
+        "rows": [
+          7,
+          20
+        ]
+      },
+      {
+        "code": "DUP_POINT",
+        "severity": "warning",
+        "message": "发现 1 组重复坐标（共 3 行）：第 3、12、13 行。请确认是否重复采样或重复录入。",
+        "rows": [
+          3,
+          12,
+          13
+        ]
+      },
+      {
+        "code": "OUTSIDE_CHINA",
+        "severity": "warning",
+        "message": "1 个点落在中国大致范围（经度 73–136°E，纬度 3–54°N）之外（如第 19 行）；可能是录入/符号错误，也有可能确实是境外样点。",
+        "rows": [
+          19
+        ]
+      },
+      {
+        "code": "DMS_NORMALIZED",
+        "severity": "info",
+        "message": "2 行的度分秒坐标已归一化为十进制度。示例：第 2 行 120°37′30″E / 31°18′30″N → 120.625000, 31.308333；第 5 行 120°08′E / 30°14′N → 120.133333, 30.233333",
+        "rows": [
+          2,
+          5
+        ]
+      }
+    ]
+  },
+  "warnings": [
+    "有 5 行无效坐标已从转换结果中剔除。"
+  ],
+  "methodText": "数据预处理说明：原始数据共 19 条记录，经 GeoDoctor 0.1.0 体检后纳入 14 条有效样点（剔除 5 条：坐标缺失 2 条、无法解析 1 条、零坐标占位 1 条、超出范围 1 条）。原始坐标均为 WGS84，无需坐标转换。体检同时度分秒归一化 2 条、低精度提醒 2 条。原始文件 SHA-256 前 12 位为 b1b840d299c7，完整参数、剔除明细与输出文件校验值见 manifest.json。",
+  "compliance": [
+    "本报告中的示意地图只展示点位与经纬网，不含行政界线或底图，不属于标准地图。论文/公开出版若需底图或行政界线，请使用自然资源部标准地图服务（bzdt.ch.mnr.gov.cn）并按规定标注审图号，不得自行绘制或修改国界、省界。",
+    "GCJ-02 / BD-09 转换为公开近似算法（境内 GCJ-02 往返误差 < 0.01 m；BD-09 公式固有往返误差 < 0.25 m），不可用于测绘、导航等法定用途；CGCS2000 与 WGS84 在本工具精度下视为一致（差异 < 0.1 m）。outOfChina 粗矩形沿用公开算法（含孟买、新加坡等境外城市，真实中国领土距矩形边界 ≥2°）。",
+    "所有处理均在本机完成，未上传数据；原始文件未被修改，所有修正与剔除记录保存在 manifest.json 与清洗结果中。"
+  ]
+}

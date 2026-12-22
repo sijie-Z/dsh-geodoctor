@@ -1,0 +1,121 @@
+{
+  "tool": "geodoctor",
+  "version": "0.1.0",
+  "generatedAt": "2026-12-22T13:19:08.951Z",
+  "input": {
+    "path": "examples\\amap_poi_gcj02.xlsx",
+    "name": "amap_poi_gcj02.xlsx",
+    "format": "xlsx",
+    "bytes": 6155,
+    "sha256": "7550b6b0f1fa634f99c3a2debe857790feec459971855fbfbfe412cbfa8de8d2",
+    "rows": 10,
+    "columns": [
+      "name",
+      "lon",
+      "lat",
+      "坐标系",
+      "类别"
+    ],
+    "encoding": "xlsx",
+    "delimiter": null,
+    "sheetName": "高德POI"
+  },
+  "params": {
+    "from": "per-row",
+    "to": "wgs84",
+    "region": "auto",
+    "title": "高德 POI 坐标纠偏（合成示例）"
+  },
+  "crs": {
+    "resolution": "per-row",
+    "perRow": true,
+    "sources": [
+      {
+        "crs": "gcj02",
+        "count": 10
+      }
+    ]
+  },
+  "stats": {
+    "totalRows": 10,
+    "validRows": 10,
+    "errorRows": 0,
+    "dmsNormalized": 0,
+    "swappedFixed": false,
+    "lowPrecisionRows": 0,
+    "duplicateGroups": 0,
+    "duplicateRows": 0,
+    "outsideChinaRows": 0,
+    "inChinaRows": 10,
+    "perRowCrsRows": 10,
+    "crsCounts": {
+      "gcj02": 10
+    },
+    "region": "china",
+    "convertedRows": 10
+  },
+  "shift": {
+    "meanMeters": 521.62,
+    "maxMeters": 622.02,
+    "convertedRows": 10
+  },
+  "fixes": {
+    "swappedFixed": false,
+    "dmsNormalized": 0,
+    "lowPrecisionRows": 0,
+    "duplicateGroups": 0,
+    "outsideChinaRows": 0
+  },
+  "excluded": [],
+  "outputs": [
+    {
+      "kind": "clean_csv",
+      "path": "examples\\output\\amap_poi_gcj02\\amap_poi_gcj02_clean.csv",
+      "written": true,
+      "bytes": 969,
+      "sha256": "571b8099994a122f5e51a1b81a9ea13b4cec388a23df999eb1d82fec93d1dbca"
+    },
+    {
+      "kind": "clean_geojson",
+      "path": "examples\\output\\amap_poi_gcj02\\amap_poi_gcj02_clean.geojson",
+      "written": true,
+      "bytes": 4204,
+      "sha256": "88530579ac7e15c7336dc71f63e8e51215da7ea77f5cf1e77c241f39a45d0c6c"
+    },
+    {
+      "kind": "report_html",
+      "path": "examples\\output\\amap_poi_gcj02\\report.html",
+      "written": true,
+      "bytes": 18369,
+      "sha256": "ffb9177d5394eaf74d5263cf277c5d5b296a67b5c3f3444ca52281002b270c8a"
+    },
+    {
+      "kind": "report_md",
+      "path": "examples\\output\\amap_poi_gcj02\\report.md",
+      "written": true,
+      "bytes": 2521,
+      "sha256": "5b0c406859f3c571e303d22017d8fef211b594d0a16dd0351399f82c32ed6b64"
+    },
+    {
+      "kind": "map_svg",
+      "path": "examples\\output\\amap_poi_gcj02\\map.svg",
+      "written": true,
+      "bytes": 7871,
+      "sha256": "36cbc86dd653f7190abd366e79357435a680324419889c02938e5fa5e0510a26"
+    }
+  ],
+  "assessment": {
+    "verdict": "ready",
+    "issueCounts": {},
+    "issueTotal": 0,
+    "issuesTruncated": false,
+    "issues": []
+  },
+  "warnings": [],
+  "methodText": "数据预处理说明：原始数据共 10 条记录，经 GeoDoctor 0.1.0 体检后纳入 10 条有效样点。原始坐标为 GCJ-02（高德/腾讯）（10 条），已转换为 WGS84。转换引起的水平位移均值为 521.6 m、最大为 622.0 m。GCJ-02/BD-09 偏移采用公开近似算法（境内 GCJ-02 往返误差 < 0.01 m；BD-09 公式固有往返误差 < 0.25 m，高纬东北角最大约 0.24 m），结果不可用于测绘或法定用途。原始文件 SHA-256 前 12 位为 7550b6b0f1fa，完整参数、剔除明细与输出文件校验值见 manifest.json。",
+  "compliance": [
+    "本报告中的示意地图只展示点位与经纬网，不含行政界线或底图，不属于标准地图。论文/公开出版若需底图或行政界线，请使用自然资源部标准地图服务（bzdt.ch.mnr.gov.cn）并按规定标注审图号，不得自行绘制或修改国界、省界。",
+    "GCJ-02 / BD-09 转换为公开近似算法（境内 GCJ-02 往返误差 < 0.01 m；BD-09 公式固有往返误差 < 0.25 m），不可用于测绘、导航等法定用途；CGCS2000 与 WGS84 在本工具精度下视为一致（差异 < 0.1 m）。outOfChina 粗矩形沿用公开算法（含孟买、新加坡等境外城市，真实中国领土距矩形边界 ≥2°）。",
+    "所有处理均在本机完成，未上传数据；原始文件未被修改，所有修正与剔除记录保存在 manifest.json 与清洗结果中。"
+  ]
+}

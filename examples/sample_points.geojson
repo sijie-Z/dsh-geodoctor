@@ -1,0 +1,156 @@
+{
+  "type": "FeatureCollection",
+  "name": "sample_points",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "名称": "苏州金鸡湖",
+        "类型": "湖泊",
+        "备注": "合成示例"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.625,
+          31.3083
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "名称": "南京玄武湖",
+        "类型": "山地",
+        "备注": "合成示例"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          118.7956,
+          32.0712
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "名称": "杭州西湖",
+        "类型": "湖泊",
+        "备注": "合成示例"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.1333,
+          30.2333
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "名称": "上海佘山",
+        "类型": "山地",
+        "备注": "合成示例"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.1862,
+          31.0963
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "名称": "合肥巢湖",
+        "类型": "湖泊",
+        "备注": "合成示例"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          117.55,
+          31.62
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "名称": "北京颐和园",
+        "类型": "山地",
+        "备注": "合成示例"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          116.2756,
+          39.9999
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "名称": "天津海河",
+        "类型": "湖泊",
+        "备注": "合成示例"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          117.201,
+          39.0842
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "名称": "武汉东湖",
+        "类型": "山地",
+        "备注": "合成示例"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          114.41,
+          30.55
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "名称": "广州白云山",
+        "类型": "湖泊",
+        "备注": "合成示例"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.3,
+          23.18
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "名称": "成都都江堰",
+        "类型": "山地",
+        "备注": "合成示例"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          103.62,
+          31
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,158 @@
+{
+  "type": "FeatureCollection",
+  "name": "mixed_sources",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "站点": "苏州金鸡湖",
+        "坐标系": "wgs84",
+        "来源": "GPS 实测",
+        "lon": "120.625000",
+        "lat": "31.308300",
+        "geodoctor_row": 2,
+        "geodoctor_source_crs": "wgs84"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.625,
+          31.3083
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "站点": "南京玄武湖",
+        "坐标系": "gcj02",
+        "来源": "高德地图拾取",
+        "lon": "118.800787",
+        "lat": "32.069124",
+        "geodoctor_row": 3,
+        "geodoctor_source_crs": "gcj02"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          118.7956,
+          32.0712
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "站点": "杭州西湖",
+        "坐标系": "bd09",
+        "来源": "百度地图拾取",
+        "lon": "120.144487",
+        "lat": "30.237211",
+        "geodoctor_row": 4,
+        "geodoctor_source_crs": "bd09"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.1333,
+          30.233299
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "站点": "上海佘山",
+        "坐标系": "高德",
+        "来源": "腾讯地图拾取",
+        "lon": "121.190684",
+        "lat": "31.094275",
+        "geodoctor_row": 5,
+        "geodoctor_source_crs": "gcj02"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.1862,
+          31.0963
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "站点": "合肥巢湖",
+        "坐标系": "CGCS2000",
+        "来源": "天地图",
+        "lon": "117.550000",
+        "lat": "31.620000",
+        "geodoctor_row": 6,
+        "geodoctor_source_crs": "cgcs2000"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          117.55,
+          31.62
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "站点": "北京颐和园",
+        "坐标系": "EPSG:4326",
+        "来源": "论文附录",
+        "lon": "116.275600",
+        "lat": "39.999900",
+        "geodoctor_row": 7,
+        "geodoctor_source_crs": "wgs84"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          116.2756,
+          39.9999
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "站点": "天津海河",
+        "坐标系": "百度",
+        "来源": "百度 POI 导出",
+        "lon": "117.213796",
+        "lat": "39.091150",
+        "geodoctor_row": 8,
+        "geodoctor_source_crs": "bd09"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          117.201,
+          39.0842
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "站点": "武汉东湖",
+        "坐标系": "EPSG:3857",
+        "来源": "网页地图导出（米）",
+        "lon": "12736062.942000",
+        "lat": "3574444.944000",
+        "geodoctor_row": 9,
+        "geodoctor_source_crs": "epsg3857"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          114.41,
+          30.55
+        ]
+      }
+    }
+  ]
+}

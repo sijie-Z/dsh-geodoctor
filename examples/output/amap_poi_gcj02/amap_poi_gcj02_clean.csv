@@ -1,0 +1,11 @@
+﻿name,lon,lat,坐标系,类别,geodoctor_lon_wgs84,geodoctor_lat_wgs84,geodoctor_source_crs,geodoctor_status,geodoctor_issues
+苏州金鸡湖,120.629182,31.306131,高德GCJ02,POI,120.625,31.3083,gcj02,converted,
+南京玄武湖,118.800787,32.069124,高德GCJ02,POI,118.7956,32.0712,gcj02,converted,
+杭州西湖,120.138049,30.231002,高德GCJ02,POI,120.1333,30.2333,gcj02,converted,
+上海佘山,121.190684,31.094275,高德GCJ02,POI,121.1862,31.0963,gcj02,converted,
+合肥巢湖,117.55537,31.617881,高德GCJ02,POI,117.55,31.62,gcj02,converted,
+北京颐和园,116.28165,40.001132,高德GCJ02,POI,116.2756,39.9999,gcj02,converted,
+天津海河,117.207298,39.085206,高德GCJ02,POI,117.201,39.0842,gcj02,converted,
+武汉东湖,114.415538,30.547707,高德GCJ02,POI,114.41,30.55,gcj02,converted,
+广州白云山,113.305378,23.177383,高德GCJ02,POI,113.3,23.18,gcj02,converted,
+成都都江堰,103.62203,30.997418,高德GCJ02,POI,103.62,31,gcj02,converted,

@@ -1,0 +1,9 @@
+* text=auto eol=lf
+
+# 二进制产物：按字节原样保留
+*.png binary
+*.tgz binary
+*.xlsx binary
+
+# 预生成示例输出自带 SHA-256 清单（manifest.json），必须按字节原样保存，禁止换行归一化
+examples/output/** -text

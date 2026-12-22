@@ -1,0 +1,286 @@
+{
+  "type": "FeatureCollection",
+  "name": "messy_field_samples",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "样点编号": "S01",
+        "名称": "苏州金鸡湖",
+        "经度": "120°37′30″E",
+        "纬度": "31°18′30″N",
+        "采样日期": "2026-03-12",
+        "记录人": "外业组A",
+        "geodoctor_row": 2,
+        "geodoctor_source_crs": "wgs84"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.625,
+          31.308333
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "样点编号": "S02",
+        "名称": "苏州太湖",
+        "经度": "120.4215",
+        "纬度": "31.2123",
+        "采样日期": "2026-03-12",
+        "记录人": "外业组A",
+        "geodoctor_row": 3,
+        "geodoctor_source_crs": "wgs84"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.4215,
+          31.2123
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "样点编号": "S03",
+        "名称": "南京玄武湖",
+        "经度": "118.7956",
+        "纬度": "32.0712",
+        "采样日期": "2026-03-13",
+        "记录人": "外业组B",
+        "geodoctor_row": 4,
+        "geodoctor_source_crs": "wgs84"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          118.7956,
+          32.0712
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "样点编号": "S04",
+        "名称": "杭州西湖",
+        "经度": "120°08′E",
+        "纬度": "30°14′N",
+        "采样日期": "2026-03-14",
+        "记录人": "外业组B",
+        "geodoctor_row": 5,
+        "geodoctor_source_crs": "wgs84"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.133333,
+          30.233333
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "样点编号": "S05",
+        "名称": "上海佘山",
+        "经度": "121.1862",
+        "纬度": "31.0963",
+        "采样日期": "2026-03-15",
+        "记录人": "外业组A",
+        "geodoctor_row": 6,
+        "geodoctor_source_crs": "wgs84"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.1862,
+          31.0963
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "样点编号": "S06",
+        "名称": "合肥巢湖",
+        "经度": "117.55",
+        "纬度": "31.62",
+        "采样日期": "2026-03-16",
+        "记录人": "外业组B",
+        "geodoctor_row": 7,
+        "geodoctor_source_crs": "wgs84"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          117.55,
+          31.62
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "样点编号": "S07",
+        "名称": "北京颐和园",
+        "经度": "E116.2756",
+        "纬度": "N39.9999",
+        "采样日期": "2026-03-18",
+        "记录人": "外业组C",
+        "geodoctor_row": 8,
+        "geodoctor_source_crs": "wgs84"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          116.2756,
+          39.9999
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "样点编号": "S08",
+        "名称": "天津海河",
+        "经度": "117.2010",
+        "纬度": "39.0842",
+        "采样日期": "2026-03-19",
+        "记录人": "外业组C",
+        "geodoctor_row": 9,
+        "geodoctor_source_crs": "wgs84"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          117.201,
+          39.0842
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "样点编号": "S09",
+        "名称": "乌鲁木齐红山",
+        "经度": "87.6177",
+        "纬度": "43.7928",
+        "采样日期": "2026-03-20",
+        "记录人": "外业组D",
+        "geodoctor_row": 10,
+        "geodoctor_source_crs": "wgs84"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          87.6177,
+          43.7928
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "样点编号": "S10",
+        "名称": "拉萨布达拉宫",
+        "经度": "91.1170",
+        "纬度": "29.6575",
+        "采样日期": "2026-03-21",
+        "记录人": "外业组D",
+        "geodoctor_row": 11,
+        "geodoctor_source_crs": "wgs84"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          91.117,
+          29.6575
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "样点编号": "S11",
+        "名称": "重复点A",
+        "经度": "120.4215",
+        "纬度": "31.2123",
+        "采样日期": "2026-03-22",
+        "记录人": "外业组A",
+        "geodoctor_row": 12,
+        "geodoctor_source_crs": "wgs84"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.4215,
+          31.2123
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "样点编号": "S12",
+        "名称": "重复点B",
+        "经度": "120.4215",
+        "纬度": "31.2123",
+        "采样日期": "2026-03-22",
+        "记录人": "外业组A",
+        "geodoctor_row": 13,
+        "geodoctor_source_crs": "wgs84"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.4215,
+          31.2123
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "样点编号": "S18",
+        "名称": "境外点",
+        "经度": "-0.1276",
+        "纬度": "51.5072",
+        "采样日期": "2026-03-28",
+        "记录人": "合作方",
+        "geodoctor_row": 19,
+        "geodoctor_source_crs": "wgs84"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.1276,
+          51.5072
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "样点编号": "S19",
+        "名称": "低精度点",
+        "经度": "121.47",
+        "纬度": "31.23",
+        "采样日期": "2026-03-29",
+        "记录人": "外业组D",
+        "geodoctor_row": 20,
+        "geodoctor_source_crs": "wgs84"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.47,
+          31.23
+        ]
+      }
+    }
+  ]
+}

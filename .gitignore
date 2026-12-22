@@ -1,0 +1,10 @@
+node_modules/
+.scratch/
+coverage/
+*.log
+geodoctor-out/
+.DS_Store
+.claude/
+__pycache__/
+*.pyc
+e2e/requests.jsonl

@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="560" viewBox="0 0 880 560" role="img" aria-label="野外样点体检（合成示例），共 14 个点位" font-family="system-ui, -apple-system, 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', sans-serif">
+  <title>野外样点体检（合成示例）</title>
+  <desc>共 14 个点位；正常 6 个、已修正 8 个；局部等距圆柱投影示意，仅展示点位，不含行政界线。</desc>
+  <rect x="0" y="0" width="880" height="560" fill="#ffffff"/>
+  <g class="header">
+    <text x="32" y="42" font-size="22" font-weight="700" fill="#0f172a" font-family="system-ui, -apple-system, 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', sans-serif">野外样点体检（合成示例）</text>
+    <text x="32" y="66" font-size="13" fill="#64748b" font-family="system-ui, -apple-system, 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', sans-serif">14 个有效样点 · 目标坐标系 WGS84 · 点位为示意投影</text>
+  </g>
+  <rect class="plot-bg" x="24" y="84" width="832" height="428" rx="12" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <g class="graticule">
+    <line x1="88.00" y1="393.25" x2="832.00" y2="393.25" stroke="#e2e8f0" stroke-width="1"/>
+    <text x="80.00" y="397.25" text-anchor="end" font-size="11" fill="#64748b" font-family="system-ui, -apple-system, 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', sans-serif">30°N</text>
+    <line x1="88.00" y1="312.69" x2="832.00" y2="312.69" stroke="#e2e8f0" stroke-width="1"/>
+    <text x="80.00" y="316.69" text-anchor="end" font-size="11" fill="#64748b" font-family="system-ui, -apple-system, 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', sans-serif">40°N</text>
+    <line x1="88.00" y1="232.13" x2="832.00" y2="232.13" stroke="#e2e8f0" stroke-width="1"/>
+    <text x="80.00" y="236.13" text-anchor="end" font-size="11" fill="#64748b" font-family="system-ui, -apple-system, 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', sans-serif">50°N</text>
+    <line x1="88.00" y1="151.57" x2="832.00" y2="151.57" stroke="#e2e8f0" stroke-width="1"/>
+    <text x="80.00" y="155.57" text-anchor="end" font-size="11" fill="#64748b" font-family="system-ui, -apple-system, 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', sans-serif">60°N</text>
+    <line x1="88.78" y1="148.00" x2="88.78" y2="468.00" stroke="#e2e8f0" stroke-width="1"/>
+    <text x="88.78" y="528" text-anchor="middle" font-size="11" fill="#64748b" font-family="system-ui, -apple-system, 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', sans-serif">0°E</text>
+    <line x1="394.71" y1="148.00" x2="394.71" y2="468.00" stroke="#e2e8f0" stroke-width="1"/>
+    <text x="394.71" y="528" text-anchor="middle" font-size="11" fill="#64748b" font-family="system-ui, -apple-system, 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', sans-serif">50°E</text>
+    <line x1="700.63" y1="148.00" x2="700.63" y2="468.00" stroke="#e2e8f0" stroke-width="1"/>
+    <text x="700.63" y="528" text-anchor="middle" font-size="11" fill="#64748b" font-family="system-ui, -apple-system, 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', sans-serif">100°E</text>
+  </g>
+  <g class="points">
+    <circle cx="826.83" cy="382.71" r="4" fill="#d97706" stroke="#ffffff" stroke-width="1.5"><title>苏州金鸡湖 · 第 2 行（DMS_NORMALIZED）</title></circle>
+    <circle cx="825.58" cy="383.49" r="4" fill="#d97706" stroke="#ffffff" stroke-width="1.5"><title>苏州太湖 · 第 3 行（DUP_POINT）</title></circle>
+    <circle cx="815.64" cy="376.57" r="4" fill="#2563eb" stroke="#ffffff" stroke-width="1.5"><title>南京玄武湖 · 第 4 行</title></circle>
+    <circle cx="823.82" cy="391.37" r="4" fill="#d97706" stroke="#ffffff" stroke-width="1.5"><title>杭州西湖 · 第 5 行（DMS_NORMALIZED）</title></circle>
+    <circle cx="830.26" cy="384.42" r="4" fill="#2563eb" stroke="#ffffff" stroke-width="1.5"><title>上海佘山 · 第 6 行</title></circle>
+    <circle cx="808.02" cy="380.20" r="4" fill="#d97706" stroke="#ffffff" stroke-width="1.5"><title>合肥巢湖 · 第 7 行（LOW_PRECISION）</title></circle>
+    <circle cx="800.22" cy="312.69" r="4" fill="#2563eb" stroke="#ffffff" stroke-width="1.5"><title>北京颐和园 · 第 8 行</title></circle>
+    <circle cx="805.88" cy="320.07" r="4" fill="#2563eb" stroke="#ffffff" stroke-width="1.5"><title>天津海河 · 第 9 行</title></circle>
+    <circle cx="624.87" cy="282.14" r="4" fill="#2563eb" stroke="#ffffff" stroke-width="1.5"><title>乌鲁木齐红山 · 第 10 行</title></circle>
+    <circle cx="646.28" cy="396.01" r="4" fill="#2563eb" stroke="#ffffff" stroke-width="1.5"><title>拉萨布达拉宫 · 第 11 行</title></circle>
+    <circle cx="825.58" cy="383.49" r="4" fill="#d97706" stroke="#ffffff" stroke-width="1.5"><title>重复点A · 第 12 行（DUP_POINT）</title></circle>
+    <circle cx="825.58" cy="383.49" r="4" fill="#d97706" stroke="#ffffff" stroke-width="1.5"><title>重复点B · 第 13 行（DUP_POINT）</title></circle>
+    <circle cx="88.00" cy="219.99" r="4" fill="#d97706" stroke="#ffffff" stroke-width="1.5"><title>境外点 · 第 19 行（OUTSIDE_CHINA）</title></circle>
+    <circle cx="832.00" cy="383.35" r="4" fill="#d97706" stroke="#ffffff" stroke-width="1.5"><title>低精度点 · 第 20 行（LOW_PRECISION）</title></circle>
+  </g>
+  <g class="labels">
+    <text x="775.00" y="375.71" font-size="11" fill="#334155" font-family="system-ui, -apple-system, 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', sans-serif">苏州金鸡湖</text>
+    <text x="775.00" y="305.69" font-size="11" fill="#334155" font-family="system-ui, -apple-system, 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', sans-serif">北京颐和园</text>
+    <text x="631.87" y="275.14" font-size="11" fill="#334155" font-family="system-ui, -apple-system, 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', sans-serif">乌鲁木齐红山</text>
+    <text x="653.28" y="389.01" font-size="11" fill="#334155" font-family="system-ui, -apple-system, 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', sans-serif">拉萨布达拉宫</text>
+    <text x="95.00" y="212.99" font-size="11" fill="#334155" font-family="system-ui, -apple-system, 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', sans-serif">境外点</text>
+  </g>
+  <g class="legend">
+    <rect x="40.00" y="96.00" width="130.00" height="28.00" rx="6" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
+    <circle cx="57.00" cy="110.00" r="5" fill="#2563eb" stroke="#ffffff" stroke-width="1.5"/>
+    <text x="67.00" y="114.00" font-size="12" fill="#334155" font-family="system-ui, -apple-system, 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', sans-serif">正常</text>
+    <circle cx="112.00" cy="110.00" r="5" fill="#d97706" stroke="#ffffff" stroke-width="1.5"/>
+    <text x="122.00" y="114.00" font-size="12" fill="#334155" font-family="system-ui, -apple-system, 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', sans-serif">已修正</text>
+  </g>
+  <g class="north-arrow">
+    <text x="816.00" y="108.00" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a" font-family="system-ui, -apple-system, 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', sans-serif">N</text>
+    <polygon points="816.00,114.00 810.00,134.00 822.00,134.00" fill="#0f172a"/>
+    <line x1="816.00" y1="134.00" x2="816.00" y2="146.00" stroke="#0f172a" stroke-width="2"/>
+  </g>
+  <g class="scale-bar">
+    <rect x="40.00" y="478.00" width="168.90" height="28" rx="6" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
+    <text x="52.00" y="490.00" font-size="11" font-weight="600" fill="#0f172a" font-family="system-ui, -apple-system, 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', sans-serif">2000 km</text>
+    <rect class="scale-seg" x="52.00" y="495.00" width="72.45" height="6" fill="#0f172a" stroke="#0f172a" stroke-width="1"/>
+    <rect class="scale-seg" x="124.45" y="495.00" width="72.45" height="6" fill="#ffffff" stroke="#0f172a" stroke-width="1"/>
+  </g>
+  <text class="note" x="32" y="546" font-size="11" fill="#94a3b8" font-family="system-ui, -apple-system, 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', sans-serif">示意地图：仅展示点位，不含行政界线；底图与审图号要求见报告说明。</text>
+</svg>

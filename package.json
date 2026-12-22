@@ -1,0 +1,123 @@
+{
+  "name": "dsh-geodoctor",
+  "version": "0.1.0",
+  "description": "GeoDoctor（经纬体检官）— DeepSeek Harness 插件：给科研经纬度数据做体检、纠偏与留痕。识别列/度分秒/反序/坐标系混用，输出清洗数据、审计清单与带地图的 HTML 报告。",
+  "type": "module",
+  "license": "MIT",
+  "author": "曾思杰",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sijie-Z/dsh-geodoctor.git"
+  },
+  "homepage": "https://github.com/sijie-Z/dsh-geodoctor#readme",
+  "bugs": {
+    "url": "https://github.com/sijie-Z/dsh-geodoctor/issues"
+  },
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "gis",
+    "geospatial",
+    "coordinate-system",
+    "gcj02",
+    "bd09",
+    "wgs84",
+    "research-tools"
+  ],
+  "main": "index.js",
+  "exports": {
+    ".": "./index.js",
+    "./core": "./src/index.js",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "geodoctor": "./bin/geodoctor.js"
+  },
+  "files": [
+    "index.js",
+    "cordis.patch.yml",
+    "src",
+    "bin",
+    "skills",
+    "docs/*.md",
+    "examples/*.csv",
+    "examples/*.xlsx",
+    "examples/*.geojson",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "dshhub": {
+    "schemaVersion": 1,
+    "displayName": "GeoDoctor 经纬体检官",
+    "summary": "给科研经纬度数据做体检、纠偏与留痕：识别列/度分秒/反序/坐标系混用，输出清洗数据、审计清单与带地图的报告。",
+    "categories": [
+      "科研",
+      "地理信息",
+      "数据清洗"
+    ],
+    "surfaces": [
+      "host"
+    ],
+    "capabilities": {
+      "provides": [
+        "tool:geodoctor_inspect",
+        "tool:geodoctor_convert",
+        "skill:geodoctor"
+      ]
+    },
+    "compatibility": {
+      "dsh": ">=0.2.0-rc.1 <0.3.0-0",
+      "node": ">=20"
+    },
+    "permissions": {
+      "network": [],
+      "fs": [
+        "读取用户指定的数据文件",
+        "在用户指定或默认输出目录写入清洗数据、清单与报告"
+      ]
+    }
+  },
+  "engines": {
+    "node": ">=20",
+    "dsh": ">=0.2.0-rc.1 <0.3.0-0"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/dsh-skill": ">=0.2.0-rc.1 <0.3.0-0",
+    "@deepseek-ai/dsh-tools": ">=0.2.0-rc.1 <0.3.0-0",
+    "@deepseek-ai/schemastery": "^3.18.0"
+  },
+  "peerDependenciesMeta": {
+    "@deepseek-ai/dsh-skill": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@deepseek-ai/dsh-skill": "0.2.2-rc.5",
+    "@deepseek-ai/dsh-tools": "0.2.2-rc.5",
+    "@deepseek-ai/schemastery": "3.19.0",
+    "@eslint/js": "^9.39.0",
+    "eslint": "^9.39.0",
+    "globals": "^16.0.0",
+    "gcoord": "^1.0.7"
+  },
+  "scripts": {
+    "test": "node --test",
+    "coverage": "node --test --experimental-test-coverage",
+    "lint": "eslint .",
+    "demo": "node scripts/demo.mjs",
+    "pack:tgz": "npm pack --pack-destination release",
+    "verify": "npm run lint && npm run test && npm run demo && node scripts/verify-package.mjs",
+    "screenshots": "python scripts/capture_screenshots.py",
+    "e2e:headless": "python e2e/run_headless_e2e.py",
+    "e2e:web": "python e2e/run_web_e2e.py",
+    "e2e:real": "python e2e/run_real_model_e2e.py"
+  }
+}
