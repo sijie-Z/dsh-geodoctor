@@ -6,6 +6,8 @@ import { rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { analyzeDataset } from '../src/inspect.js';
 import { convertDataset } from '../src/convert.js';
+import { diagnoseCrs } from '../src/diagnose-crs.js';
+import { verifyAuditBundle } from '../src/verify.js';
 import { haversineMeters, wgs84ToGcj02 } from '../src/crs.js';
 import { PROJECT_ROOT, example } from '../test/helpers.js';
 
@@ -114,6 +116,35 @@ console.log('8) sample_points.geojson — GeoJSON 转 GCJ-02');
   const expected = wgs84ToGcj02(120.625, 31.3083);
   check('10 个要素转换、坐标与 gcoord 一致', geo.features.length === 10 && Math.abs(geo.features[0].geometry.coordinates[0] - expected[0]) < 2e-6);
   check('保留原始属性并补充 geodoctor_source_crs', geo.features[0].properties['名称'] === '苏州金鸡湖' && geo.features[0].properties.geodoctor_source_crs === 'wgs84');
+}
+
+console.log('9) cgcs2000_gk_zone40.csv — 含带号高斯-克吕格反算落点确认与高精度转换');
+{
+  const a = analyzeDataset(example('cgcs2000_gk_zone40.csv'));
+  check('自动识别 EPSG:4528 并进入 needs_confirmation', a.verdict === 'needs_confirmation' && a.crs.projectedHint?.suggestedCrs === 'epsg:4528');
+  const r = convertDataset(example('cgcs2000_gk_zone40.csv'), { from: 'epsg:4528', outDir: join(outRoot, 'gk40') });
+  const geo = JSON.parse((await import('node:fs')).readFileSync(r.outputs[1].path, 'utf8'));
+  check('高斯-克吕格还原误差 < 0.01 m', maxError(geo) < 0.01, `最大 ${maxError(geo).toFixed(4)} m`);
+  const v = verifyAuditBundle(join(outRoot, 'gk40'));
+  check('输出目录 SHA-256 完整性核验通过', v.ok && v.verdict === 'verified', `${v.passedCount}/${v.checkedCount}`);
+}
+
+console.log('10) combined_wkt_samples.csv — 合并坐标列 / WKT 自动拆解');
+{
+  const a = analyzeDataset(example('combined_wkt_samples.csv'), { from: 'wgs84' });
+  check('自动拆解合并列并解析 3 条记录', a.verdict === 'ready' && a.mapping.combinedSplit === true && a.stats.validRows === 3);
+}
+
+console.log('11) field_track.gpx — 野外 GPX 航点解析');
+{
+  const a = analyzeDataset(example('field_track.gpx'));
+  check('GPX 默认 WGS84、ready', a.verdict === 'ready' && a.input.format === 'gpx' && a.stats.validRows >= 3);
+}
+
+console.log('12) diagnoseCrs — 未知高德 POI 用基准参考文件反推');
+{
+  const d = diagnoseCrs(example('amap_poi_gcj02.xlsx'), { referencePath: example('clean_points.csv') });
+  check('数学反推高置信度识别 gcj02', d.verdict === 'identified' && d.confidence === 'high' && d.recommendedFrom === 'gcj02');
 }
 
 if (process.exitCode) {

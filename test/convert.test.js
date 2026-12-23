@@ -86,7 +86,7 @@ describe('convertDataset：高德 POI XLSX（逐行来源 → WGS84）', () => {
     assert.equal(result.to, 'wgs84');
     assert.equal(result.outDir, outDir);
     assert.equal(result.stats.convertedRows, 10);
-    assert.deepEqual(result.outputs.map((o) => o.kind), ['clean_csv', 'clean_geojson', 'report_html', 'report_md', 'map_svg', 'manifest']);
+    assert.deepEqual(result.outputs.map((o) => o.kind), ['clean_csv', 'clean_geojson', 'reproduce_py', 'report_html', 'report_md', 'map_svg', 'manifest']);
     for (const out of result.outputs) {
       assert.equal(out.written, true);
       assert.ok(existsSync(out.path), out.path);
@@ -109,7 +109,7 @@ describe('convertDataset：高德 POI XLSX（逐行来源 → WGS84）', () => {
     const manifest = readJson(result.manifestPath);
     assert.deepEqual(manifest, JSON.parse(JSON.stringify(result.manifest)));
     assert.equal(manifest.tool, 'geodoctor');
-    assert.equal(manifest.version, '0.1.1');
+    assert.equal(manifest.version, '0.2.0');
     assert.equal(manifest.generatedAt, '2026-12-22T00:00:00.000Z');
     assert.equal(manifest.input.name, 'amap_poi_gcj02.xlsx');
     assert.match(manifest.input.sha256, /^[0-9a-f]{64}$/);
@@ -126,8 +126,8 @@ describe('convertDataset：高德 POI XLSX（逐行来源 → WGS84）', () => {
     assert.ok(manifest.compliance[0].includes('审图号'));
     assert.ok(manifest.compliance[1].includes('不可用于测绘'));
     assert.ok(manifest.methodText.includes('高德'));
-    assert.equal(manifest.outputs.length, 5);
-    assert.deepEqual(manifest.outputs.map((o) => o.kind), ['clean_csv', 'clean_geojson', 'report_html', 'report_md', 'map_svg']);
+    assert.equal(manifest.outputs.length, 6);
+    assert.deepEqual(manifest.outputs.map((o) => o.kind), ['clean_csv', 'clean_geojson', 'reproduce_py', 'report_html', 'report_md', 'map_svg']);
     assert.equal(manifest.assessment.verdict, 'ready');
   });
 
@@ -175,11 +175,11 @@ describe('convertDataset：高德 POI XLSX（逐行来源 → WGS84）', () => {
     const externalUrls = (html.match(/https?:\/\/[^"' )]*/g) ?? []).filter((u) => !u.startsWith('http://www.w3.org/'));
     assert.deepEqual(externalUrls, [], '报告不引用外部资源');
     assert.ok(!/href=|src=|@import/.test(html), '报告不含外链或脚本');
-    const md = readFileSync(result.outputs[3].path, 'utf8');
+    const md = readFileSync(result.outputs.find((o) => o.kind === 'report_md').path, 'utf8');
     assert.ok(md.includes('# GeoDoctor 体检报告'));
     assert.ok(md.includes('| 有效样点 | 10 / 10 |'));
     assert.ok(md.includes('## 数据预处理说明'));
-    const svg = readFileSync(result.outputs[4].path, 'utf8');
+    const svg = readFileSync(result.outputs.find((o) => o.kind === 'map_svg').path, 'utf8');
     assert.ok(svg.startsWith('<svg'));
     assert.ok(svg.trim().endsWith('</svg>'));
   });
@@ -255,7 +255,7 @@ describe('convertDataset：混合来源、脏数据与 dry-run', () => {
     assert.equal(existsSync(outDir), false);
     assert.equal(r.reportPath, null);
     assert.equal(r.manifestPath, null);
-    assert.equal(r.outputs.length, 6);
+    assert.equal(r.outputs.length, 7);
     assert.ok(r.outputs.every((o) => o.written === false && o.bytes === null && o.sha256 === null));
     assert.ok(r.shift.meanMeters > 400);
     assert.ok(r.methodText.includes('GCJ-02'));
@@ -388,7 +388,7 @@ describe('convertDataset：目标坐标系与 GeoJSON 输入', () => {
 describe('convertDataset：输出选项', () => {
   test('writeReport=false 只写清洗数据与清单', () => {
     const r = convertDataset(example('clean_points.csv'), { outDir: outDirFor('noreport'), from: 'wgs84', writeReport: false });
-    assert.deepEqual(r.outputs.map((o) => o.kind), ['clean_csv', 'clean_geojson', 'manifest']);
+    assert.deepEqual(r.outputs.map((o) => o.kind), ['clean_csv', 'clean_geojson', 'reproduce_py', 'manifest']);
     assert.equal(r.reportPath, null);
     assert.ok(existsSync(r.manifestPath));
     assert.equal(existsSync(join(outDirFor('noreport'), 'report.html')), false);

@@ -3,7 +3,7 @@ import globals from 'globals';
 
 export default [
   {
-    ignores: ['node_modules/**', '.scratch/**', 'release/**', 'coverage/**', 'examples/output/**', 'test/fixtures/**'],
+    ignores: ['node_modules/**', 'dist/**', '.scratch/**', 'release/**', 'coverage/**', 'examples/output/**', 'test/fixtures/**'],
   },
   js.configs.recommended,
   {

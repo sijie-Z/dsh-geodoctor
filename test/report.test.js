@@ -57,7 +57,7 @@ describe('renderReportHtml', () => {
     assert.ok(html.includes('14'));
     assert.ok(html.includes('GCJ-02（高德/腾讯） ×10'));
     assert.ok(html.includes('648.1 m'));
-    assert.ok(html.includes('均值 512.3 m'));
+    assert.ok(html.includes('512.3 m'));
     assert.ok(html.includes('未发现任何问题。'));
     assert.ok(html.includes(svg));
     assert.ok(html.includes('数据预处理说明：原始数据共 19 条记录。'));

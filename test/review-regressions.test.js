@@ -93,26 +93,28 @@ describe('R2 反序检测：只在合法率提升且证据充分时整表交换'
 });
 
 describe('R3 坐标系名称：投影名优先于基准面名', () => {
-  test('WGS 84 / Pseudo-Mercator 是 EPSG:3857；UTM / 高斯-克吕格返回 null', () => {
+  test('WGS 84 / Pseudo-Mercator 是 EPSG:3857；受支持投影识别为 EPSG；不支持投影返回 null', () => {
     assert.equal(normalizeCrsName('WGS84 / Pseudo-Mercator'), 'epsg3857');
     assert.equal(normalizeCrsName('WGS 84 / Pseudo-Mercator'), 'epsg3857');
     assert.equal(normalizeCrsName('WGS84 Web Mercator'), 'epsg3857');
-    assert.equal(normalizeCrsName('WGS 84 / UTM zone 50N'), null);
-    assert.equal(normalizeCrsName('EPSG:32650'), null);
-    assert.equal(normalizeCrsName('CGCS2000 / 3-degree Gauss-Kruger CM 114E'), null);
+    assert.equal(normalizeCrsName('WGS 84 / UTM zone 50N'), 'epsg:32650');
+    assert.equal(normalizeCrsName('EPSG:32650'), 'epsg:32650');
+    assert.equal(normalizeCrsName('CGCS2000 / 3-degree Gauss-Kruger CM 114E'), 'epsg:4547');
     assert.equal(normalizeCrsName('CGCS2000 高斯投影'), null);
+    assert.equal(normalizeCrsName('CGCS2000 / Albers Equal Area'), null);
   });
 
   test('裸 EPSG 数字可识别，未支持的仍为 null', () => {
     assert.equal(normalizeCrsName('4326'), 'wgs84');
     assert.equal(normalizeCrsName('4490'), 'cgcs2000');
     assert.equal(normalizeCrsName('3857'), 'epsg3857');
-    assert.equal(normalizeCrsName('4547'), null);
+    assert.equal(normalizeCrsName('4547'), 'epsg:4547');
+    assert.equal(normalizeCrsName('2436'), null);
   });
 
-  test('文本线索：伪墨卡托 / web mercator 识别为 3857；utm/高斯不给地理线索', () => {
+  test('文本线索：伪墨卡托 / 受支持投影代码识别；泛称高斯不给地理线索', () => {
     assert.equal(extractCrsHintFromText('pseudo-mercator_export')?.crs, 'epsg3857');
-    assert.equal(extractCrsHintFromText('wgs84_utm50n'), null);
+    assert.equal(extractCrsHintFromText('wgs84_utm50n')?.crs, 'epsg:32650');
     assert.equal(extractCrsHintFromText('cgcs2000_gauss_kruger'), null);
   });
 

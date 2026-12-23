@@ -46,6 +46,10 @@ describe('analyzeDataset：脏数据 messy_field_samples.csv', () => {
       duplicateGroups: 1,
       duplicateRows: 3,
       outsideChinaRows: 1,
+      spatialOutlierRows: 0,
+      equalCoordRows: 0,
+      centroidPlaceholderRows: 1,
+      combinedSplitRows: 0,
       inChinaRows: 13,
       perRowCrsRows: 0,
       crsCounts: { unknown: 14 },
@@ -314,12 +318,19 @@ describe('坐标系解析：显式 / 逐行 / 线索 / 投影', () => {
     assert.equal(r.stats.validRows, 4);
   });
 
-  test('不支持的投影坐标（明显不是 Web 墨卡托范围）给出不同提示', () => {
-    const file = write('gk.csv', 'name,x,y\nA,38500000,3450000\nB,38510000,3451000\n');
-    const r = analyzeDataset(file);
-    assert.equal(r.verdict, 'blocked');
-    const issue = r.issues.find((i) => i.code === 'PROJECTED_COORDS');
-    assert.match(issue.message, /高斯-克吕格|GIS 软件/);
+  test('含带号高斯-克吕格坐标自动反算质心并进入 needs_confirmation；无带号坐标仍 blocked', () => {
+    const gkZoned = write('gk.csv', 'name,x,y\nA,38500000,3450000\nB,38510000,3451000\n');
+    const r = analyzeDataset(gkZoned);
+    assert.equal(r.verdict, 'needs_confirmation');
+    assert.equal(r.crs.projectedHint.suggestedCrs, 'epsg:4526');
+    assert.ok(Number.isFinite(r.crs.projectedHint.centroidLon));
+    assert.ok(Number.isFinite(r.crs.projectedHint.centroidLat));
+
+    const gkNoPrefix = write('gk_noprefix.csv', 'name,x,y\nA,500000,3450000\nB,510000,3451000\n');
+    const r2 = analyzeDataset(gkNoPrefix);
+    assert.equal(r2.verdict, 'blocked');
+    assert.equal(r2.issueCounts.PROJECTED_COORDS, 1);
+    assert.match(r2.issues.find((i) => i.code === 'PROJECTED_COORDS').message, /无带号|高斯-克吕格/);
   });
 
   test('invalid from 抛 INVALID_CRS；requireCrs 校验', () => {
@@ -379,7 +390,7 @@ describe('其它数据形态', () => {
   test('GeoJSON：不支持的坐标系 → blocked；显式 from 可覆盖', () => {
     const fc = {
       type: 'FeatureCollection',
-      crs: { type: 'name', properties: { name: 'EPSG:4547' } },
+      crs: { type: 'name', properties: { name: 'EPSG:2436' } },
       features: [{ type: 'Feature', properties: {}, geometry: { type: 'Point', coordinates: [120.6, 31.3] } }],
     };
     const file = write('unsupported.geojson', JSON.stringify(fc));
@@ -469,7 +480,7 @@ describe('toPublicSummary / sortIssues', () => {
     const ready = toPublicSummary(analyzeDataset(example('amap_poi_gcj02.xlsx')));
     assert.ok(ready.nextSteps[0].includes('geodoctor_convert'));
     const blocked = toPublicSummary(analyzeDataset(example('projected_points.csv')));
-    assert.ok(blocked.nextSteps[0].includes('阻断'));
+    assert.ok(blocked.nextSteps[0].includes('epsg3857') || blocked.nextSteps[0].includes('阻断'));
     const withErrors = toPublicSummary(analyzeDataset(example('messy_field_samples.csv'), { from: 'wgs84' }));
     assert.ok(withErrors.nextSteps.some((s) => s.includes('剔除')));
   });

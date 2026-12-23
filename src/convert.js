@@ -6,10 +6,11 @@ import { existsSync, mkdirSync, statSync, writeFileSync } from 'node:fs';
 import { basename, extname, join, resolve } from 'node:path';
 import { createHash } from 'node:crypto';
 import { GeodoctorError } from './errors.js';
-import { analyzeDataset, requireCrs, toPublicSummary, TOOL_VERSION } from './inspect.js';
-import { CRS_LABELS, WEB_MERCATOR_MAX_LAT, convertPoint, haversineMeters, isGeographic, webMercatorToWgs84 } from './crs.js';
+import { analyzeDataset, analyzeDatasetAsync, requireCrs, toPublicSummary, TOOL_VERSION } from './inspect.js';
+import { getCrsLabel, WEB_MERCATOR_MAX_LAT, convertPoint, haversineMeters, isGeographic, toWgs84 } from './crs.js';
 import { buildSvgMap } from './svgmap.js';
 import { renderReportHtml, renderReportMarkdown } from './report.js';
+import { buildReproduceScript } from './reproduce.js';
 import { isPositionLike } from './geojson.js';
 
 const EXCLUDED_CODE_LABELS = {
@@ -53,7 +54,7 @@ export function toCsvString(headers, rows) {
 }
 
 function formatCoord(value, targetCrs) {
-  return Number(value.toFixed(targetCrs === 'epsg3857' ? 3 : 6));
+  return Number(value.toFixed(isGeographic(targetCrs) ? 6 : 3));
 }
 
 /**
@@ -80,13 +81,13 @@ export function buildMethodText(parts) {
   segs.push('。');
 
   const srcEntries = Object.entries(sourceCounts).filter(([crs]) => crs !== 'unknown');
-  const toLabel = CRS_LABELS[to] ?? to;
+  const toLabel = getCrsLabel(to);
   if (srcEntries.length === 1 && srcEntries[0][0] === to) {
     segs.push(`原始坐标均为 ${toLabel}，无需坐标转换。`);
   } else {
-    const srcPart = srcEntries.map(([crs, n]) => `${CRS_LABELS[crs] ?? crs} ${n} 条`).join('、');
+    const srcPart = srcEntries.map(([crs, n]) => `${getCrsLabel(crs)} ${n} 条`).join('、');
     if (srcEntries.length === 1) {
-      segs.push(`原始坐标为 ${CRS_LABELS[srcEntries[0][0]] ?? srcEntries[0][0]}（${srcEntries[0][1]} 条），已转换为 ${toLabel}。`);
+      segs.push(`原始坐标为 ${getCrsLabel(srcEntries[0][0])}（${srcEntries[0][1]} 条），已转换为 ${toLabel}。`);
     } else {
       segs.push(`原始坐标涉及 ${srcEntries.length} 种坐标系（${srcPart}），已统一转换为 ${toLabel}。`);
     }
@@ -106,9 +107,10 @@ export function buildMethodText(parts) {
   const fixParts = [];
   if (fixes.swappedFixed) fixParts.push('修正经/纬列反序 1 处');
   if (fixes.dmsNormalized > 0) fixParts.push(`度分秒归一化 ${fixes.dmsNormalized} 条`);
+  if (fixes.combinedSplitRows > 0) fixParts.push(`合并坐标列拆解 ${fixes.combinedSplitRows} 条`);
   if (fixes.lowPrecisionRows > 0) fixParts.push(`低精度提醒 ${fixes.lowPrecisionRows} 条`);
   if (fixParts.length > 0) segs.push(`体检同时${fixParts.join('、')}。`);
-  segs.push(`原始文件 SHA-256 前 12 位为 ${sha256.slice(0, 12)}，完整参数、剔除明细与输出文件校验值见 manifest.json。`);
+  segs.push(`原始文件 SHA-256 前 12 位为 ${sha256.slice(0, 12)}，完整参数、剔除明细与输出文件校验值见 manifest.json（可运行 reproduce.py 或 geodoctor verify 复核）。`);
   return segs.join('');
 }
 
@@ -135,8 +137,8 @@ function buildOutputs(analysis, options) {
   const converted = validRecords.map((r) => {
     const [outLon, outLat] = convertPoint(r.lon, r.lat, r.sourceCrs, to);
     // 位移 = 输入坐标（按来源坐标系的地理表示）与输出坐标（按目标坐标系的地理表示）之间的水平距离。
-    const [inLon, inLat] = isGeographic(r.sourceCrs) ? [r.lon, r.lat] : webMercatorToWgs84(r.lon, r.lat);
-    const [outGeoLon, outGeoLat] = isGeographic(to) ? [outLon, outLat] : webMercatorToWgs84(outLon, outLat);
+    const [inLon, inLat] = isGeographic(r.sourceCrs) ? [r.lon, r.lat] : toWgs84(r.lon, r.lat, r.sourceCrs);
+    const [outGeoLon, outGeoLat] = isGeographic(to) ? [outLon, outLat] : toWgs84(outLon, outLat, to);
     let shiftMeters = haversineMeters(inLon, inLat, outGeoLon, outGeoLat);
     // 目标为 Web 墨卡托且纬度超出 ±85.051°：投影被钳制到边界，不是坐标系纠偏位移，不计入位移并单独提醒。
     if (to === 'epsg3857' && Math.abs(inLat) > WEB_MERCATOR_MAX_LAT) {
@@ -148,6 +150,8 @@ function buildOutputs(analysis, options) {
       outLon: formatCoord(outLon, to),
       outLat: formatCoord(outLat, to),
       shiftMeters,
+      origLon: inLon,
+      origLat: inLat,
       mapLon: outGeoLon,
       mapLat: outGeoLat,
       status: r.sourceCrs !== to ? 'converted' : r.swapped || r.dms || r.codes.length > 0 ? 'fixed' : 'ok',
@@ -265,6 +269,7 @@ function buildOutputs(analysis, options) {
   const fixes = {
     swappedFixed: analysis.stats.swappedFixed,
     dmsNormalized: analysis.stats.dmsNormalized,
+    combinedSplitRows: analysis.stats.combinedSplitRows ?? 0,
     lowPrecisionRows: analysis.stats.lowPrecisionRows,
     duplicateGroups: analysis.stats.duplicateGroups,
     outsideChinaRows: analysis.stats.outsideChinaRows,
@@ -285,38 +290,43 @@ function buildOutputs(analysis, options) {
   const publicSummary = toPublicSummary(analysis, { maxIssues: 500 });
   const mapPoints = converted.map((c) => {
     const codes = c.record.codes.length > 0 ? `（${c.record.codes.join('、')}）` : '';
+    const hasShift = c.shiftMeters > 0.5 && isGeographic(c.record.sourceCrs) && isGeographic(to);
     return {
       lon: c.mapLon,
       lat: c.mapLat,
+      ...(hasShift ? { origLon: c.origLon, origLat: c.origLat, shiftMeters: Math.round(c.shiftMeters * 10) / 10 } : {}),
       status: c.status === 'ok' ? 'ok' : 'fixed',
       label: c.record.label,
       title: `${c.record.label ? `${c.record.label} · ` : ''}第 ${c.record.row} 行${codes}`,
     };
   });
   const title = options.title ?? `${base} · 样点示意`;
-  const subtitle = `${converted.length} 个有效样点 · 目标坐标系 ${CRS_LABELS[to]} · 点位为示意投影`;
+  const subtitle = `${converted.length} 个有效样点 · 目标坐标系 ${getCrsLabel(to)} · 点位为示意投影`;
   const svg = buildSvgMap(mapPoints, { title, subtitle, avoidLabelOverlap: true });
 
   const filesList = [files.cleanCsv, files.cleanGeoJson];
   const metaOf = (file) => ({
     kind: file.kind,
     path: file.path,
+    relativePath: basename(file.path),
     written: options.dryRun !== true,
     bytes: Buffer.byteLength(file.content, 'utf8'),
     sha256: sha256Text(file.content),
   });
   const reportEnabled = options.writeReport !== false;
+  const reproducePath = join(outDir, 'reproduce.py');
   const reportPaths = reportEnabled
     ? { html: join(outDir, 'report.html'), md: join(outDir, 'report.md'), svg: join(outDir, 'map.svg') }
     : null;
-  // 渲染报告前就把报告文件列入 outputs，报告里的「输出文件」清单才完整（报告自身大小在渲染时未知，显示为 —）。
+  // 渲染报告前就把报告与复现脚本列入 outputs，报告里的「输出文件」清单才完整。
   const plannedOutputs = [
     ...filesList.map(metaOf),
+    { kind: 'reproduce_py', path: reproducePath, relativePath: 'reproduce.py', written: options.dryRun !== true, bytes: null, sha256: null },
     ...(reportEnabled
       ? [
-          { kind: 'report_html', path: reportPaths.html, written: options.dryRun !== true, bytes: null, sha256: null },
-          { kind: 'report_md', path: reportPaths.md, written: options.dryRun !== true, bytes: null, sha256: null },
-          { kind: 'map_svg', path: reportPaths.svg, written: options.dryRun !== true, bytes: null, sha256: null },
+          { kind: 'report_html', path: reportPaths.html, relativePath: 'report.html', written: options.dryRun !== true, bytes: null, sha256: null },
+          { kind: 'report_md', path: reportPaths.md, relativePath: 'report.md', written: options.dryRun !== true, bytes: null, sha256: null },
+          { kind: 'map_svg', path: reportPaths.svg, relativePath: 'map.svg', written: options.dryRun !== true, bytes: null, sha256: null },
         ]
       : []),
   ];
@@ -325,7 +335,10 @@ function buildOutputs(analysis, options) {
     tool: 'geodoctor',
     version: TOOL_VERSION,
     generatedAt,
-    input: analysis.input,
+    input: {
+      ...analysis.input,
+      relativePath: analysis.input.name,
+    },
     params: {
       from: analysis.crs.resolution === 'per-row' ? 'per-row' : analysis.crs.sources[0] ?? options.from ?? 'auto',
       to,
@@ -343,6 +356,7 @@ function buildOutputs(analysis, options) {
     },
     shift,
     fixes,
+    scienceAudit: analysis.scienceAudit ?? null,
     excluded: analysis.excludedRows,
     outputs: plannedOutputs,
     assessment: {
@@ -357,20 +371,24 @@ function buildOutputs(analysis, options) {
     compliance: COMPLIANCE_NOTES,
   };
 
+  const reproduceContent = buildReproduceScript(manifest);
+  const fill = (kind, content) => {
+    const entry = manifest.outputs.find((o) => o.kind === kind);
+    if (entry) {
+      entry.bytes = Buffer.byteLength(content, 'utf8');
+      entry.sha256 = sha256Text(content);
+    }
+  };
+  filesList.push({ kind: 'reproduce_py', path: reproducePath, content: reproduceContent });
+  fill('reproduce_py', reproduceContent);
+
   if (reportEnabled) {
     // 先渲染 md 与 svg 并回填大小/哈希，再渲染 html，让报告中的输出文件清单尽量完整。
     const reportMdContent = renderReportMarkdown(manifest);
     const svgContent = `${svg}\n`;
-    const fill = (kind, content) => {
-      const entry = manifest.outputs.find((o) => o.kind === kind);
-      if (entry) {
-        entry.bytes = Buffer.byteLength(content, 'utf8');
-        entry.sha256 = sha256Text(content);
-      }
-    };
     fill('report_md', reportMdContent);
     fill('map_svg', svgContent);
-    const reportHtmlContent = renderReportHtml(manifest, mapPoints, { svg });
+    const reportHtmlContent = renderReportHtml(manifest, mapPoints, { svg, reproduceScript: reproduceContent });
     filesList.push({ kind: 'report_html', path: reportPaths.html, content: reportHtmlContent });
     filesList.push({ kind: 'report_md', path: reportPaths.md, content: reportMdContent });
     filesList.push({ kind: 'map_svg', path: reportPaths.svg, content: svgContent });
@@ -379,14 +397,69 @@ function buildOutputs(analysis, options) {
   return { outDir, base, filesList, manifest, title, subtitle, clampedRows };
 }
 
-/**
- * 执行体检 + 转换（或 dry-run）。
- * @param {string} filePath
- * @param {{ from?: string, to?: string, lonColumn?: string|number, latColumn?: string|number, sheet?: string|number, header?: boolean, delimiter?: string, encoding?: string, region?: 'auto'|'china'|'global', outDir?: string, cwd?: string, outputDirName?: string, dryRun?: boolean, title?: string, now?: string, writeReport?: boolean }} [options]
- */
-export function convertDataset(filePath, options = {}) {
+function buildHypothesisPreviewBundle(analysis, options) {
+  const validRecords = analysis.records.filter((r) => r.status === 'valid' && Math.abs(r.lon) <= 180 && Math.abs(r.lat) <= 90);
+  const base = safeBaseName(analysis.input.path);
+  const outDir = options.outDir ?? resolve(options.cwd ?? process.cwd(), options.outputDirName ?? 'geodoctor-out', base);
+  const candidates = ['wgs84', 'gcj02', 'bd09'];
+  const features = [];
+  for (const cand of candidates) {
+    for (const r of validRecords) {
+      const [lon, lat] = convertPoint(r.lon, r.lat, cand, 'wgs84');
+      features.push({
+        type: 'Feature',
+        properties: {
+          geodoctor_hypothesis: cand,
+          geodoctor_hypothesis_label: getCrsLabel(cand),
+          geodoctor_row: r.row,
+          label: r.label ?? '',
+        },
+        geometry: { type: 'Point', coordinates: [formatCoord(lon, 'wgs84'), formatCoord(lat, 'wgs84')] },
+      });
+    }
+  }
+  const content = `${JSON.stringify({ type: 'FeatureCollection', name: `${base}_hypotheses_compare`, features }, null, 2)}\n`;
+  const filePath = join(outDir, 'hypotheses_compare.geojson');
+  const dryRun = options.dryRun === true;
+  if (!dryRun) {
+    mkdirSync(outDir, { recursive: true });
+    writeFileSync(filePath, content, 'utf8');
+  }
+  const outputs = [
+    {
+      kind: 'hypotheses_geojson',
+      path: filePath,
+      relativePath: 'hypotheses_compare.geojson',
+      written: !dryRun,
+      bytes: dryRun ? null : Buffer.byteLength(content, 'utf8'),
+      sha256: dryRun ? null : sha256Text(content),
+    },
+  ];
+  return {
+    ok: true,
+    dryRun,
+    verdict: analysis.verdict,
+    from: null,
+    to: 'wgs84',
+    outDir,
+    stats: { ...analysis.stats, convertedRows: 0 },
+    shift: { meanMeters: 0, maxMeters: 0, convertedRows: 0 },
+    excluded: analysis.excludedRows.slice(0, 200),
+    excludedRowsTruncated: analysis.excludedRows.length > 200,
+    outputs,
+    reportPath: null,
+    manifestPath: null,
+    methodText: `已导出三假设对照图层 hypotheses_compare.geojson（共 ${features.length} 个要素，按 geodoctor_hypothesis 字段区分 WGS84 / GCJ-02 / BD-09）。请在 QGIS 中叠加卫星底图按字段分色核对，确认正确来源后再执行正式转换。`,
+    warnings: ['这是用于肉眼核对来源坐标系的临时对照文件，不是最终清洗产物。'],
+    manifest: null,
+  };
+}
+
+function finalizeConversion(analysis, options) {
+  if (options.hypothesisPreview === true) {
+    return buildHypothesisPreviewBundle(analysis, options);
+  }
   const to = options.to === undefined || options.to === null || options.to === '' ? 'wgs84' : requireCrs(options.to, '目标坐标系');
-  const analysis = analyzeDataset(filePath, options);
 
   if (analysis.verdict === 'blocked') {
     const errors = analysis.issues.filter((i) => i.severity === 'error').slice(0, 3).map((i) => i.message);
@@ -409,10 +482,10 @@ export function convertDataset(filePath, options = {}) {
     warnings.push(`有 ${prepared.clampedRows.length} 行纬度超出 Web 墨卡托有效范围（±85.051°），投影结果被钳制在边界且不计入转换位移；建议先裁剪或改用其他投影。`);
   }
   if (to !== 'wgs84' && to !== 'cgcs2000') {
-    warnings.push(`GeoJSON 标准坐标系为 WGS84；本次 GeoJSON 输出为 ${CRS_LABELS[to]}，导入 QGIS/ArcGIS 时请手动指定坐标系。`);
+    warnings.push(`GeoJSON 标准坐标系为 WGS84；本次 GeoJSON 输出为 ${getCrsLabel(to)}，导入 QGIS/ArcGIS 时请手动指定坐标系。`);
   }
   if (analysis.crs.resolution === 'hint') {
-    warnings.push(`来源坐标系由${analysis.crs.hintEvidence}推断为 ${CRS_LABELS[analysis.crs.headerHint]}，如与实际情况不符请用 from 显式指定后重跑。`);
+    warnings.push(`来源坐标系由${analysis.crs.hintEvidence}推断为 ${getCrsLabel(analysis.crs.headerHint)}，如与实际情况不符请用 from 显式指定后重跑。`);
   }
   prepared.manifest.warnings = warnings;
 
@@ -424,22 +497,36 @@ export function convertDataset(filePath, options = {}) {
     for (const file of prepared.filesList) {
       writeFileSync(file.path, file.content, 'utf8');
       const buf = Buffer.from(file.content, 'utf8');
-      written.push({ kind: file.kind, path: file.path, written: true, bytes: buf.length, sha256: sha256Text(file.content) });
+      written.push({
+        kind: file.kind,
+        path: file.path,
+        relativePath: basename(file.path),
+        written: true,
+        bytes: buf.length,
+        sha256: sha256Text(file.content),
+      });
     }
     // 报告渲染时 report_html 的大小/哈希未知（临时为 null）；文件全部写出后回填真实值再写 manifest.json，
-    // 保证磁盘上的 manifest 与内存中的对象一致，且 5 个输出文件的 bytes/sha256 都是真实值。
+    // 保证磁盘上的 manifest 与内存中的对象一致，且所有输出文件的 bytes/sha256 都是真实值。
     prepared.manifest.outputs = written.map((entry) => ({ ...entry }));
     const manifestText = `${JSON.stringify(prepared.manifest, null, 2)}\n`;
     const manifestPath = join(prepared.outDir, 'manifest.json');
     writeFileSync(manifestPath, manifestText, 'utf8');
-    written.push({ kind: 'manifest', path: manifestPath, written: true, bytes: Buffer.byteLength(manifestText, 'utf8'), sha256: sha256Text(manifestText) });
+    written.push({
+      kind: 'manifest',
+      path: manifestPath,
+      relativePath: 'manifest.json',
+      written: true,
+      bytes: Buffer.byteLength(manifestText, 'utf8'),
+      sha256: sha256Text(manifestText),
+    });
   }
 
   // dry-run 时 outputs 是“计划写出”的文件清单（含 manifest.json），全部标记为未写入。
   const outputs = dryRun
     ? [
-        ...prepared.filesList.map((f) => ({ kind: f.kind, path: f.path, written: false, bytes: null, sha256: null })),
-        { kind: 'manifest', path: join(prepared.outDir, 'manifest.json'), written: false, bytes: null, sha256: null },
+        ...prepared.filesList.map((f) => ({ kind: f.kind, path: f.path, relativePath: basename(f.path), written: false, bytes: null, sha256: null })),
+        { kind: 'manifest', path: join(prepared.outDir, 'manifest.json'), relativePath: 'manifest.json', written: false, bytes: null, sha256: null },
       ]
     : written;
 
@@ -464,4 +551,20 @@ export function convertDataset(filePath, options = {}) {
     warnings,
     manifest: prepared.manifest,
   };
+}
+
+/**
+ * 执行体检 + 转换（或 dry-run / 三假设对照图层预览）。
+ */
+export function convertDataset(filePath, options = {}) {
+  const analysis = analyzeDataset(filePath, options);
+  return finalizeConversion(analysis, options);
+}
+
+/**
+ * 异步执行体检 + 转换（完整支持 .zip 打包 Shapefile）。
+ */
+export async function convertDatasetAsync(filePath, options = {}) {
+  const analysis = await analyzeDatasetAsync(filePath, options);
+  return finalizeConversion(analysis, options);
 }

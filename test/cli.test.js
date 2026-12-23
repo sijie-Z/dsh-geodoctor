@@ -18,9 +18,9 @@ const GBK_BASE64 = 'w/uzxiy+rbbILM6ztsgKy9XW3SwxMjAuNjI1LDMxLjMwODMK';
 
 describe('CLI：帮助与版本', () => {
   test('--version / version', () => {
-    assert.equal(run('--version').stdout.trim(), '0.1.1');
+    assert.equal(run('--version').stdout.trim(), '0.2.0');
     assert.equal(run('version').status, 0);
-    assert.equal(run('version').stdout.trim(), '0.1.1');
+    assert.equal(run('version').stdout.trim(), '0.2.0');
   });
 
   test('--help / 无参数 / help 子命令', () => {
@@ -31,7 +31,7 @@ describe('CLI：帮助与版本', () => {
       assert.ok(r.stdout.includes('geodoctor inspect <文件>'));
       assert.ok(r.stdout.includes('geodoctor convert <文件>'));
       assert.ok(r.stdout.includes('--from <crs>'));
-      assert.ok(r.stdout.includes('支持格式：CSV / TSV / TXT、XLSX（.xlsx）、GeoJSON'));
+      assert.ok(r.stdout.includes('支持格式：CSV / TSV / TXT、XLSX、GeoJSON、KML、GPX、Shapefile'));
     }
   });
 });
@@ -174,7 +174,7 @@ describe('CLI：convert', () => {
     const data = JSON.parse(jsonRun.stdout);
     assert.equal(data.ok, true);
     assert.equal(data.to, 'wgs84');
-    assert.equal(data.outputs.length, 6);
+    assert.equal(data.outputs.length, 7);
     assert.equal(data.manifest, undefined);
     assert.ok(data.shift.meanMeters > 400 && data.shift.meanMeters < 700);
     assert.ok(data.methodText.includes('GCJ-02'));
@@ -189,14 +189,14 @@ describe('CLI：convert', () => {
     assert.equal(dryData.dryRun, true);
     assert.equal(dryData.reportPath, null);
     assert.equal(dryData.manifestPath, null);
-    assert.equal(dryData.outputs.length, 6);
+    assert.equal(dryData.outputs.length, 7);
     assert.equal(existsSync(dryDir), false);
 
     const relOut = relative(PROJECT_ROOT, join(tmp, 'rel-report'));
     const noReport = run('convert', 'examples/clean_points.csv', '--from', 'wgs84', '--out', relOut, '--no-report', '--json');
     assert.equal(noReport.status, 0, noReport.stderr);
     const nrData = JSON.parse(noReport.stdout);
-    assert.deepEqual(nrData.outputs.map((o) => o.kind), ['clean_csv', 'clean_geojson', 'manifest']);
+    assert.deepEqual(nrData.outputs.map((o) => o.kind), ['clean_csv', 'clean_geojson', 'reproduce_py', 'manifest']);
     assert.equal(nrData.reportPath, null);
     assert.ok(nrData.outDir.startsWith(tmp));
     assert.equal(existsSync(join(tmp, 'rel-report', 'report.html')), false);

@@ -1,7 +1,7 @@
 {
   "name": "dsh-geodoctor",
-  "version": "0.1.1",
-  "description": "GeoDoctor（经纬体检官）— DeepSeek Harness 插件：给科研经纬度数据做体检、纠偏与留痕。识别列/度分秒/反序/坐标系混用，输出清洗数据、审计清单与带地图的 HTML 报告。",
+  "version": "0.2.0",
+  "description": "GeoDoctor 2.0（经纬体检官）— 面向地学 AI4S 的 DeepSeek Harness 插件：空间数据前置核验、逆问题坐标系诊断、空间科学审计（投影畸变/Clark-Evans/GeoAI 空间泄露）与 SHA-256 可复现工作台。",
   "type": "module",
   "license": "MIT",
   "author": "曾思杰",
@@ -25,17 +25,18 @@
     "wgs84",
     "research-tools"
   ],
-  "main": "index.js",
+  "main": "./dist/index.js",
   "exports": {
-    ".": "./index.js",
+    ".": "./dist/index.js",
     "./core": "./src/index.js",
     "./cordis.patch.yml": "./cordis.patch.yml",
     "./package.json": "./package.json"
   },
   "bin": {
-    "geodoctor": "./bin/geodoctor.js"
+    "geodoctor": "./dist/geodoctor.js"
   },
   "files": [
+    "dist",
     "index.js",
     "cordis.patch.yml",
     "src",
@@ -45,6 +46,9 @@
     "examples/*.csv",
     "examples/*.xlsx",
     "examples/*.geojson",
+    "examples/*.gpx",
+    "examples/*.kml",
+    "examples/*.zip",
     "README.md",
     "CHANGELOG.md",
     "LICENSE"
@@ -57,11 +61,12 @@
   "dshhub": {
     "schemaVersion": 1,
     "displayName": "GeoDoctor 经纬体检官",
-    "summary": "给科研经纬度数据做体检、纠偏与留痕：识别列/度分秒/反序/坐标系混用，输出清洗数据、审计清单与带地图的报告。",
+    "summary": "面向地学 AI4S 的空间数据前置核验、逆问题坐标系反推、建模前空间科学审计与 SHA-256 可复现工作台。",
     "categories": [
       "科研",
       "地理信息",
-      "数据清洗"
+      "数据清洗",
+      "AI4S"
     ],
     "surfaces": [
       "host"
@@ -69,7 +74,9 @@
     "capabilities": {
       "provides": [
         "tool:geodoctor_inspect",
+        "tool:geodoctor_diagnose_crs",
         "tool:geodoctor_convert",
+        "tool:geodoctor_verify",
         "skill:geodoctor"
       ]
     },
@@ -104,17 +111,24 @@
     "@deepseek-ai/dsh-tools": "0.2.2-rc.5",
     "@deepseek-ai/schemastery": "3.19.0",
     "@eslint/js": "^9.39.0",
+    "@tmcw/togeojson": "^7.1.4",
+    "@xmldom/xmldom": "^0.9.12",
+    "esbuild": "^0.28.2",
     "eslint": "^9.39.0",
+    "gcoord": "^1.0.7",
     "globals": "^16.0.0",
-    "gcoord": "^1.0.7"
+    "proj4": "^2.23.0",
+    "shpjs": "^6.2.0",
+    "wellknown": "^0.5.0"
   },
   "scripts": {
+    "build": "node scripts/build-dist.mjs",
     "test": "node --test",
     "coverage": "node --test --experimental-test-coverage",
     "lint": "eslint .",
     "demo": "node scripts/demo.mjs",
-    "pack:tgz": "npm pack --pack-destination release",
-    "verify": "npm run lint && npm run test && npm run demo && node scripts/verify-package.mjs",
+    "pack:tgz": "npm run build && npm pack --pack-destination release",
+    "verify": "npm run lint && npm run build && npm run test && npm run demo && node scripts/verify-package.mjs",
     "screenshots": "python scripts/capture_screenshots.py",
     "e2e:headless": "python e2e/run_headless_e2e.py",
     "e2e:web": "python e2e/run_web_e2e.py",

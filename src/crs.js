@@ -13,6 +13,14 @@
  * 说明：GCJ-02 / BD-09 偏移算法并非官方测绘标准，结果不可用于测绘、导航等法定用途。
  */
 
+import {
+  getProjectedCrsLabel,
+  isProjectedCrsId,
+  normalizeProjectedCrs,
+  projectedToWgs84,
+  wgs84ToProjected,
+} from './crs-proj.js';
+
 /** 支持的标准坐标系 ID。 */
 export const CRS_IDS = Object.freeze(['wgs84', 'cgcs2000', 'gcj02', 'bd09', 'epsg3857']);
 
@@ -24,6 +32,12 @@ export const CRS_LABELS = Object.freeze({
   bd09: 'BD-09（百度）',
   epsg3857: 'EPSG:3857（Web 墨卡托）',
 });
+
+/** 获取任意受支持坐标系（含投影 EPSG）的面向用户名称。 */
+export function getCrsLabel(crs) {
+  if (!crs) return '未标明';
+  return CRS_LABELS[crs] ?? getProjectedCrsLabel(crs) ?? crs;
+}
 
 /** 来源假设说明，用于「坐标系不明」时帮助用户回忆数据来源。 */
 export const CRS_SOURCE_NOTES = Object.freeze({
@@ -159,7 +173,7 @@ export function isWebMercatorRange(x, y) {
 /**
  * 把用户/表头/文件名里的坐标系写法归一化为标准 ID。
  * @param {unknown} input
- * @returns {'wgs84'|'cgcs2000'|'gcj02'|'bd09'|'epsg3857'|null}
+ * @returns {string|null}
  */
 export function normalizeCrsName(input) {
   if (input === null || input === undefined) return null;
@@ -177,14 +191,15 @@ export function normalizeCrsName(input) {
     if (epsg === '4326') return 'wgs84';
     if (epsg === '4490') return 'cgcs2000';
     if (epsg === '3857' || epsg === '900913' || epsg === '102100') return 'epsg3857';
-    return null;
+    return normalizeProjectedCrs(s);
   }
   if (/crs\s*:?\s*84/.test(s)) return 'wgs84';
 
-  // 2) 投影名称优先于基准面名称：例如 "WGS 84 / Pseudo-Mercator"、"WGS_1984_Web_Mercator_Auxiliary_Sphere"
-  //    是 EPSG:3857 而不是地理 WGS84；"WGS 84 / UTM zone 50N"、"WGS_1984_UTM_Zone_50N"、
-  //    "CGCS2000 / 3-degree Gauss-Kruger" 等不支持的投影必须返回 null。
+  // 2) 投影名称优先于基准面名称：例如 "WGS 84 / Pseudo-Mercator" 是 EPSG:3857；
+  //    CGCS2000 3°/6° 高斯-克吕格与 WGS84 UTM 通过 proj4 引擎支持；其余不支持的投影返回 null。
   if (/(pseudo[\s_-]*mercator|web[\s_-]*mercator|webmercator|epsg\s*:?\s*3857|900913|102100|墨卡托)/.test(s)) return 'epsg3857';
+  const projected = normalizeProjectedCrs(s);
+  if (projected) return projected;
   if (/(^|[^a-z])utm([^a-z]|$)|zone[\s_-]*\d+|gauss|kruger|高斯|投影|transverse[\s_-]*mercator|albers|lambert|equal[\s_-]*area/.test(s)) return null;
 
   // 3) 地理坐标系 / 偏移坐标系名称（允许下划线写法，如 WGS_1984、CGCS_2000）
@@ -204,7 +219,19 @@ export function extractCrsHintFromText(text) {
   if (text === null || text === undefined) return null;
   const raw = String(text);
   const normalized = raw.normalize('NFKC');
-  // UTM / 高斯-克吕格等不支持的投影：不要给出地理坐标系线索
+  // 若明确包含受支持的投影 EPSG 或 UTM 代码（如 epsg4528 / utm50n），直接识别为对应投影线索；
+  // 否则遇到 UTM / 高斯-克吕格等词时不要误给出地理 WGS84/CGCS2000 线索。
+  const epsgInText = /epsg[\s:_-]*(\d{4,5})/i.exec(normalized);
+  if (epsgInText) {
+    const code = epsgInText[1];
+    const mapped = code === '4326' ? 'wgs84' : code === '4490' ? 'cgcs2000' : code === '3857' ? 'epsg3857' : normalizeProjectedCrs(`epsg:${code}`);
+    if (mapped) return { crs: mapped, evidence: epsgInText[0].trim() };
+  }
+  const utmInText = /(?:^|[^a-z])(utm[\s_-]*(?:zone[\s_-]*)?\d{1,2}\s*[ns])(?:$|[^a-z0-9])/i.exec(normalized);
+  if (utmInText) {
+    const mapped = normalizeProjectedCrs(utmInText[1]);
+    if (mapped) return { crs: mapped, evidence: utmInText[1].trim() };
+  }
   if (/(utm|gauss[\s_-]*kruger|高斯)/i.test(normalized) && !/(mercator|墨卡托)/i.test(normalized)) return null;
   const patterns = [
     ['gcj02', /(gcj[\s_-]*02|高德|腾讯|amap|tencent|火星坐标|火星)/i],
@@ -222,23 +249,24 @@ export function extractCrsHintFromText(text) {
 
 /** 是否为地理坐标系（经纬度）。 */
 export function isGeographic(crs) {
-  return crs !== 'epsg3857';
+  return crs === 'wgs84' || crs === 'cgcs2000' || crs === 'gcj02' || crs === 'bd09';
 }
 
-/** 是否是被单独支持的坐标系 ID。 */
+/** 是否是被支持的坐标系 ID（含 5 种核心 ID 与 CGCS2000 高斯-克吕格 / WGS84 UTM 投影）。 */
 export function isSupportedCrs(crs) {
-  return CRS_IDS.includes(crs);
+  return CRS_IDS.includes(crs) || isProjectedCrsId(crs);
 }
 
 function assertCrs(crs) {
   if (!isSupportedCrs(crs)) {
-    throw new Error(`不支持的坐标系：${String(crs)}（支持 ${CRS_IDS.join(' / ')}）`);
+    throw new Error(`不支持的坐标系：${String(crs)}（支持 ${CRS_IDS.join(' / ')} 及 CGCS2000 高斯-克吕格 / WGS84 UTM EPSG 代码）`);
   }
 }
 
 /** 任意受支持坐标系 -> WGS84 经纬度。 */
 export function toWgs84(lon, lat, from) {
   assertCrs(from);
+  if (isProjectedCrsId(from)) return projectedToWgs84(lon, lat, from);
   switch (from) {
     case 'wgs84':
     case 'cgcs2000':
@@ -259,6 +287,7 @@ export function toWgs84(lon, lat, from) {
 /** WGS84 经纬度 -> 任意受支持坐标系。 */
 export function fromWgs84(lon, lat, to) {
   assertCrs(to);
+  if (isProjectedCrsId(to)) return wgs84ToProjected(lon, lat, to);
   switch (to) {
     case 'wgs84':
     case 'cgcs2000':

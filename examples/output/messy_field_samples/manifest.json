@@ -1,9 +1,9 @@
 {
   "tool": "geodoctor",
-  "version": "0.1.1",
-  "generatedAt": "2026-12-22T13:43:38.573Z",
+  "version": "0.2.0",
+  "generatedAt": "2026-12-23T08:18:59.780Z",
   "input": {
-    "path": "examples\\messy_field_samples.csv",
+    "path": "D:\\Desktop\\面试机试人才测评\\玻尔科学空间-PM作品\\examples\\messy_field_samples.csv",
     "name": "messy_field_samples.csv",
     "format": "csv",
     "bytes": 1102,
@@ -19,7 +19,9 @@
     ],
     "encoding": "utf-8",
     "delimiter": ",",
-    "sheetName": null
+    "sheetName": null,
+    "sheetAutoSelected": false,
+    "relativePath": "messy_field_samples.csv"
   },
   "params": {
     "from": "wgs84",
@@ -47,6 +49,10 @@
     "duplicateGroups": 1,
     "duplicateRows": 3,
     "outsideChinaRows": 1,
+    "spatialOutlierRows": 0,
+    "equalCoordRows": 0,
+    "centroidPlaceholderRows": 1,
+    "combinedSplitRows": 0,
     "inChinaRows": 13,
     "perRowCrsRows": 0,
     "crsCounts": {
@@ -63,9 +69,46 @@
   "fixes": {
     "swappedFixed": false,
     "dmsNormalized": 2,
+    "combinedSplitRows": 0,
     "lowPrecisionRows": 2,
     "duplicateGroups": 1,
     "outsideChinaRows": 1
+  },
+  "scienceAudit": {
+    "distortion": {
+      "centroidLon": 119.464,
+      "centroidLat": 31.269,
+      "lonSpanDeg": 121.598,
+      "latSpanDeg": 21.85,
+      "webMercatorLengthDistortionPct": 17,
+      "webMercatorAreaDistortionPct": 36.9,
+      "recommendedProjection": {
+        "epsg": "Albers Equal Area (CN)",
+        "name": "等面积圆锥投影（如 Albers）+ 椭球测地距离（pyproj.Geod）",
+        "alternativeEpsg": null,
+        "alternativeName": null,
+        "reason": "研究区经度跨度达 121.6°（> 6°），跨多条投影带；面积统计请用等面积投影，距离计算请用椭球测地线，避免直接用 Web 墨卡托或经纬度度值。"
+      }
+    },
+    "pattern": {
+      "status": "ok",
+      "uniquePoints": 12,
+      "sampledPoints": 12,
+      "sampled": false,
+      "hullAreaKm2": 10097973.83,
+      "observedMeanNnKm": 846.83,
+      "expectedMeanNnKm": 458.67,
+      "clarkEvansR": 1.846,
+      "zScore": 5.61,
+      "classification": "dispersed",
+      "summary": "倾向均匀分布（Clark-Evans R=1.846，z=5.61，凸包面积 10097973.8 km²）。"
+    },
+    "leakage": {
+      "riskLevel": "high",
+      "recommendedBlockKm": 200,
+      "medianNnKm": 127.91,
+      "summary": "高空间泄露风险：含 3 行重复点，用于 GeoAI / 生态位建模时请禁用随机 K-Fold，建议改用 Spatial Block CV（推荐块尺度约 200 km）。"
+    }
   },
   "excluded": [
     {
@@ -102,38 +145,51 @@
   "outputs": [
     {
       "kind": "clean_csv",
-      "path": "examples\\output\\messy_field_samples\\messy_field_samples_clean.csv",
+      "path": "D:\\Desktop\\面试机试人才测评\\玻尔科学空间-PM作品\\examples\\output\\messy_field_samples\\messy_field_samples_clean.csv",
+      "relativePath": "messy_field_samples_clean.csv",
       "written": true,
-      "bytes": 1468,
-      "sha256": "f48a0f71946d0017784f24afeaf2cf54b45642cd9dda841d1d67d7f79e0ad0cb"
+      "bytes": 1491,
+      "sha256": "63d6dc625d5218a01e5f383130b01f7eaf3618ba3d5a636c5cbe37a54c84422f"
     },
     {
       "kind": "clean_geojson",
-      "path": "examples\\output\\messy_field_samples\\messy_field_samples_clean.geojson",
+      "path": "D:\\Desktop\\面试机试人才测评\\玻尔科学空间-PM作品\\examples\\output\\messy_field_samples\\messy_field_samples_clean.geojson",
+      "relativePath": "messy_field_samples_clean.geojson",
       "written": true,
       "bytes": 6551,
       "sha256": "86644a1e0f2b17c8aa601ba13acaa98c416635be961f784127c73c13af614e41"
     },
     {
-      "kind": "report_html",
-      "path": "examples\\output\\messy_field_samples\\report.html",
+      "kind": "reproduce_py",
+      "path": "D:\\Desktop\\面试机试人才测评\\玻尔科学空间-PM作品\\examples\\output\\messy_field_samples\\reproduce.py",
+      "relativePath": "reproduce.py",
       "written": true,
-      "bytes": 21389,
-      "sha256": "ed2396aa4dd3173df0ed9b200ee16ae2d78c0298c88f746d2dbc34acd147d638"
+      "bytes": 2097,
+      "sha256": "aa8d86e58368ccde473335ab5fcfbf2a3ea6a05b5864ddef818df38169e5ac95"
+    },
+    {
+      "kind": "report_html",
+      "path": "D:\\Desktop\\面试机试人才测评\\玻尔科学空间-PM作品\\examples\\output\\messy_field_samples\\report.html",
+      "relativePath": "report.html",
+      "written": true,
+      "bytes": 27634,
+      "sha256": "69857cbcd08003795273e3c69c9afc2522a4251e7f67c81ab044ff67aa8ed81b"
     },
     {
       "kind": "report_md",
-      "path": "examples\\output\\messy_field_samples\\report.md",
+      "path": "D:\\Desktop\\面试机试人才测评\\玻尔科学空间-PM作品\\examples\\output\\messy_field_samples\\report.md",
+      "relativePath": "report.md",
       "written": true,
-      "bytes": 4116,
-      "sha256": "aeb0f532a6abd62a2a1e081389b7725e36be1e14cf4ec6d509f50501872e5f90"
+      "bytes": 4272,
+      "sha256": "8a84cc6c2ce84fe74874a5d86d17b3314f5f24e6e2bd2f77e65fdeadae87a447"
     },
     {
       "kind": "map_svg",
-      "path": "examples\\output\\messy_field_samples\\map.svg",
+      "path": "D:\\Desktop\\面试机试人才测评\\玻尔科学空间-PM作品\\examples\\output\\messy_field_samples\\map.svg",
+      "relativePath": "map.svg",
       "written": true,
-      "bytes": 8208,
-      "sha256": "1f64814b07119e6ff4b5dcd212e5df1515c70543bab0f2aa8565f2ccca09d68c"
+      "bytes": 8234,
+      "sha256": "bdbdf7def5e94130ec545a9e8c2a3a6e91ecdf66ab45638d033535625f4b0f28"
     }
   ],
   "assessment": {
@@ -146,9 +202,10 @@
       "DMS_NORMALIZED": 1,
       "LOW_PRECISION": 1,
       "DUP_POINT": 1,
-      "OUTSIDE_CHINA": 1
+      "OUTSIDE_CHINA": 1,
+      "CENTROID_PLACEHOLDER": 1
     },
-    "issueTotal": 9,
+    "issueTotal": 10,
     "issuesTruncated": false,
     "issues": [
       {
@@ -213,6 +270,14 @@
         ]
       },
       {
+        "code": "CENTROID_PLACEHOLDER",
+        "severity": "warning",
+        "rows": [
+          9
+        ],
+        "message": "发现 1 行疑似省会/直辖市中心质心占位（第 9 行≈天津中心（8.6 m））；若为地名地理编码补值请核实（参考 CoordinateCleaner cc_cen）。"
+      },
+      {
         "code": "DMS_NORMALIZED",
         "severity": "info",
         "message": "2 行的度分秒坐标已归一化为十进制度。示例：第 2 行 120°37′30″E / 31°18′30″N → 120.625000, 31.308333；第 5 行 120°08′E / 30°14′N → 120.133333, 30.233333",
@@ -226,7 +291,7 @@
   "warnings": [
     "有 5 行无效坐标已从转换结果中剔除。"
   ],
-  "methodText": "数据预处理说明：原始数据共 19 条记录，经 GeoDoctor 0.1.1 体检后纳入 14 条有效样点（剔除 5 条：坐标缺失 2 条、无法解析 1 条、零坐标占位 1 条、超出范围 1 条）。原始坐标均为 WGS84，无需坐标转换。体检同时度分秒归一化 2 条、低精度提醒 2 条。原始文件 SHA-256 前 12 位为 b1b840d299c7，完整参数、剔除明细与输出文件校验值见 manifest.json。",
+  "methodText": "数据预处理说明：原始数据共 19 条记录，经 GeoDoctor 0.2.0 体检后纳入 14 条有效样点（剔除 5 条：坐标缺失 2 条、无法解析 1 条、零坐标占位 1 条、超出范围 1 条）。原始坐标均为 WGS84，无需坐标转换。体检同时度分秒归一化 2 条、低精度提醒 2 条。原始文件 SHA-256 前 12 位为 b1b840d299c7，完整参数、剔除明细与输出文件校验值见 manifest.json（可运行 reproduce.py 或 geodoctor verify 复核）。",
   "compliance": [
     "本报告中的示意地图只展示点位与经纬网，不含行政界线或底图，不属于标准地图。论文/公开出版若需底图或行政界线，请使用自然资源部标准地图服务（bzdt.ch.mnr.gov.cn）并按规定标注审图号，不得自行绘制或修改国界、省界。",
     "GCJ-02 / BD-09 转换为公开近似算法（境内 GCJ-02 往返误差 < 0.01 m；BD-09 公式固有往返误差 < 0.25 m），不可用于测绘、导航等法定用途；CGCS2000 与 WGS84 在本工具精度下视为一致（差异 < 0.1 m）。outOfChina 粗矩形沿用公开算法（含孟买、新加坡等境外城市，真实中国领土距矩形边界 ≥2°）。",

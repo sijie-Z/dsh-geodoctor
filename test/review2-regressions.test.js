@@ -59,11 +59,11 @@ describe('S2 高纬守卫按多数行判断', () => {
 });
 
 describe('S3 manifest 写回真实哈希；报告内显示「本文件（生成中）」', () => {
-  test('磁盘 manifest 的 5 个 outputs 全部有真实 bytes/sha256，与文件一致；与内存对象一致', () => {
+  test('磁盘 manifest 的 6 个 outputs 全部有真实 bytes/sha256，与文件一致；与内存对象一致', () => {
     const r = convertDataset(join(PROJECT_ROOT, 'examples', 'amap_poi_gcj02.xlsx'), { outDir: join(tmp, 's3') });
     const disk = JSON.parse(readFileSync(r.manifestPath, 'utf8'));
     assert.deepEqual(disk, JSON.parse(JSON.stringify(r.manifest)));
-    assert.equal(disk.outputs.length, 5);
+    assert.equal(disk.outputs.length, 6);
     for (const out of disk.outputs) {
       assert.equal(typeof out.bytes, 'number', out.kind);
       assert.ok(out.bytes > 0);
@@ -86,19 +86,20 @@ describe('S3 manifest 写回真实哈希；报告内显示「本文件（生成�
 describe('S4 ArcGIS 下划线写法 / 无冒号 EPSG / srid / 中文式英文全称', () => {
   test('normalizeCrsName 覆盖 ArcGIS 与常见写法', () => {
     assert.equal(normalizeCrsName('WGS_1984_Web_Mercator_Auxiliary_Sphere'), 'epsg3857');
-    assert.equal(normalizeCrsName('WGS_1984_UTM_Zone_50N'), null);
+    assert.equal(normalizeCrsName('WGS_1984_UTM_Zone_50N'), 'epsg:32650');
     assert.equal(normalizeCrsName('EPSG 4326'), 'wgs84');
     assert.equal(normalizeCrsName('srid=4326'), 'wgs84');
     assert.equal(normalizeCrsName('srid:4490'), 'cgcs2000');
     assert.equal(normalizeCrsName('ESRI:102100'), 'epsg3857');
     assert.equal(normalizeCrsName('China Geodetic Coordinate System 2000'), 'cgcs2000');
     assert.equal(normalizeCrsName('EPSG:3857 (Web Mercator)'), 'epsg3857');
-    assert.equal(normalizeCrsName('CGCS2000 / 3-degree Gauss-Kruger zone 38'), null);
+    assert.equal(normalizeCrsName('CGCS2000 / 3-degree Gauss-Kruger zone 38'), 'epsg:4526');
+    assert.equal(normalizeCrsName('CGCS2000 / Albers Equal Area'), null);
   });
 
-  test('表头线索同样识别 ArcGIS 写法，UTM 表头不给地理线索', () => {
+  test('表头线索同样识别 ArcGIS 写法与 UTM 代码', () => {
     assert.equal(extractCrsHintFromText('WGS_1984_Web_Mercator_Auxiliary_Sphere')?.crs, 'epsg3857');
-    assert.equal(extractCrsHintFromText('WGS_1984_UTM_Zone_50N'), null);
+    assert.equal(extractCrsHintFromText('WGS_1984_UTM_Zone_50N')?.crs, 'epsg:32650');
     const cols = detectColumns(['名称', '经度_WGS_1984_Web_Mercator_Auxiliary_Sphere', '纬度_WGS_1984_Web_Mercator_Auxiliary_Sphere']);
     assert.equal(cols.headerCrs?.crs, 'epsg3857');
     assert.equal(cols.lonIndex, 1);
@@ -316,9 +317,9 @@ describe('S11 SVG 避让：超长标签跳过、紧凑画布不误伤图例附�
 describe('S13 SKILL.md 写明 dryRun / writeReport:false 的路径语义', () => {
   test('SKILL.md 提及 reportPath/manifestPath 为 null 的条件', () => {
     const text = readFileSync(join(PROJECT_ROOT, 'skills', 'geodoctor', 'SKILL.md'), 'utf8');
-    assert.ok(text.includes('`dryRun: true` 或 `writeReport: false`'));
+    assert.ok(text.includes('`dryRun: true`') && text.includes('`writeReport: false`'));
     assert.ok(text.includes('`reportPath` / `manifestPath` 为 `null`'));
-    assert.ok(text.includes('无报告文件') || text.includes('如实说明没有报告文件'));
+    assert.ok(text.includes('不会写报告文件') || text.includes('如实说明没有报告文件'));
   });
 });
 

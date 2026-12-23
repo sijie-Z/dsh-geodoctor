@@ -1,9 +1,9 @@
 {
   "tool": "geodoctor",
-  "version": "0.1.1",
-  "generatedAt": "2026-12-22T13:43:38.728Z",
+  "version": "0.2.0",
+  "generatedAt": "2026-12-23T08:18:59.801Z",
   "input": {
-    "path": "examples\\amap_poi_gcj02.xlsx",
+    "path": "D:\\Desktop\\面试机试人才测评\\玻尔科学空间-PM作品\\examples\\amap_poi_gcj02.xlsx",
     "name": "amap_poi_gcj02.xlsx",
     "format": "xlsx",
     "bytes": 6155,
@@ -18,7 +18,9 @@
     ],
     "encoding": "xlsx",
     "delimiter": null,
-    "sheetName": "高德POI"
+    "sheetName": "高德POI",
+    "sheetAutoSelected": false,
+    "relativePath": "amap_poi_gcj02.xlsx"
   },
   "params": {
     "from": "per-row",
@@ -46,6 +48,10 @@
     "duplicateGroups": 0,
     "duplicateRows": 0,
     "outsideChinaRows": 0,
+    "spatialOutlierRows": 0,
+    "equalCoordRows": 0,
+    "centroidPlaceholderRows": 0,
+    "combinedSplitRows": 0,
     "inChinaRows": 10,
     "perRowCrsRows": 10,
     "crsCounts": {
@@ -62,43 +68,93 @@
   "fixes": {
     "swappedFixed": false,
     "dmsNormalized": 0,
+    "combinedSplitRows": 0,
     "lowPrecisionRows": 0,
     "duplicateGroups": 0,
     "outsideChinaRows": 0
+  },
+  "scienceAudit": {
+    "distortion": {
+      "centroidLon": 117.381,
+      "centroidLat": 31.2,
+      "lonSpanDeg": 17.569,
+      "latSpanDeg": 16.824,
+      "webMercatorLengthDistortionPct": 16.9,
+      "webMercatorAreaDistortionPct": 36.7,
+      "recommendedProjection": {
+        "epsg": "Albers Equal Area (CN)",
+        "name": "等面积圆锥投影（如 Albers）+ 椭球测地距离（pyproj.Geod）",
+        "alternativeEpsg": null,
+        "alternativeName": null,
+        "reason": "研究区经度跨度达 17.6°（> 6°），跨多条投影带；面积统计请用等面积投影，距离计算请用椭球测地线，避免直接用 Web 墨卡托或经纬度度值。"
+      }
+    },
+    "pattern": {
+      "status": "ok",
+      "uniquePoints": 10,
+      "sampledPoints": 10,
+      "sampled": false,
+      "hullAreaKm2": 1581273.63,
+      "observedMeanNnKm": 293.99,
+      "expectedMeanNnKm": 198.83,
+      "clarkEvansR": 1.479,
+      "zScore": 2.9,
+      "classification": "dispersed",
+      "summary": "倾向均匀分布（Clark-Evans R=1.479，z=2.9，凸包面积 1581273.6 km²）。"
+    },
+    "leakage": {
+      "riskLevel": "low",
+      "recommendedBlockKm": 200,
+      "medianNnKm": 128.77,
+      "summary": "低空间泄露风险：样点相对均匀（R=1.479，最近邻中位距 128.77 km）。"
+    }
   },
   "excluded": [],
   "outputs": [
     {
       "kind": "clean_csv",
-      "path": "examples\\output\\amap_poi_gcj02\\amap_poi_gcj02_clean.csv",
+      "path": "D:\\Desktop\\面试机试人才测评\\玻尔科学空间-PM作品\\examples\\output\\amap_poi_gcj02\\amap_poi_gcj02_clean.csv",
+      "relativePath": "amap_poi_gcj02_clean.csv",
       "written": true,
       "bytes": 969,
       "sha256": "571b8099994a122f5e51a1b81a9ea13b4cec388a23df999eb1d82fec93d1dbca"
     },
     {
       "kind": "clean_geojson",
-      "path": "examples\\output\\amap_poi_gcj02\\amap_poi_gcj02_clean.geojson",
+      "path": "D:\\Desktop\\面试机试人才测评\\玻尔科学空间-PM作品\\examples\\output\\amap_poi_gcj02\\amap_poi_gcj02_clean.geojson",
+      "relativePath": "amap_poi_gcj02_clean.geojson",
       "written": true,
       "bytes": 4204,
       "sha256": "88530579ac7e15c7336dc71f63e8e51215da7ea77f5cf1e77c241f39a45d0c6c"
     },
     {
-      "kind": "report_html",
-      "path": "examples\\output\\amap_poi_gcj02\\report.html",
+      "kind": "reproduce_py",
+      "path": "D:\\Desktop\\面试机试人才测评\\玻尔科学空间-PM作品\\examples\\output\\amap_poi_gcj02\\reproduce.py",
+      "relativePath": "reproduce.py",
       "written": true,
-      "bytes": 18369,
-      "sha256": "4255d763e4f53dece379108d70e07132b430046a522864566978578f8622e701"
+      "bytes": 1982,
+      "sha256": "2ac46770bb95ea5a4e5bad1672d9a4a802bc838c502a1b022560b1a4a5632af1"
+    },
+    {
+      "kind": "report_html",
+      "path": "D:\\Desktop\\面试机试人才测评\\玻尔科学空间-PM作品\\examples\\output\\amap_poi_gcj02\\report.html",
+      "relativePath": "report.html",
+      "written": true,
+      "bytes": 23434,
+      "sha256": "f5ec96b5982c1dbcc088263383d690f0ba59fb02d1d195aba22c373b8615b4ff"
     },
     {
       "kind": "report_md",
-      "path": "examples\\output\\amap_poi_gcj02\\report.md",
+      "path": "D:\\Desktop\\面试机试人才测评\\玻尔科学空间-PM作品\\examples\\output\\amap_poi_gcj02\\report.md",
+      "relativePath": "report.md",
       "written": true,
-      "bytes": 2521,
-      "sha256": "3c024346ae01b1408850f1ec73d2d6cf2821c2182aaf0d9427189207aca43ae3"
+      "bytes": 2475,
+      "sha256": "958d1575a979da9388ad00728e1d86673202b2b69abcddab1cb772364597cbb2"
     },
     {
       "kind": "map_svg",
-      "path": "examples\\output\\amap_poi_gcj02\\map.svg",
+      "path": "D:\\Desktop\\面试机试人才测评\\玻尔科学空间-PM作品\\examples\\output\\amap_poi_gcj02\\map.svg",
+      "relativePath": "map.svg",
       "written": true,
       "bytes": 7871,
       "sha256": "36cbc86dd653f7190abd366e79357435a680324419889c02938e5fa5e0510a26"
@@ -112,7 +168,7 @@
     "issues": []
   },
   "warnings": [],
-  "methodText": "数据预处理说明：原始数据共 10 条记录，经 GeoDoctor 0.1.1 体检后纳入 10 条有效样点。原始坐标为 GCJ-02（高德/腾讯）（10 条），已转换为 WGS84。转换引起的水平位移均值为 521.6 m、最大为 622.0 m。GCJ-02/BD-09 偏移采用公开近似算法（境内 GCJ-02 往返误差 < 0.01 m；BD-09 公式固有往返误差 < 0.25 m，高纬东北角最大约 0.24 m），结果不可用于测绘或法定用途。原始文件 SHA-256 前 12 位为 7550b6b0f1fa，完整参数、剔除明细与输出文件校验值见 manifest.json。",
+  "methodText": "数据预处理说明：原始数据共 10 条记录，经 GeoDoctor 0.2.0 体检后纳入 10 条有效样点。原始坐标为 GCJ-02（高德/腾讯）（10 条），已转换为 WGS84。转换引起的水平位移均值为 521.6 m、最大为 622.0 m。GCJ-02/BD-09 偏移采用公开近似算法（境内 GCJ-02 往返误差 < 0.01 m；BD-09 公式固有往返误差 < 0.25 m，高纬东北角最大约 0.24 m），结果不可用于测绘或法定用途。原始文件 SHA-256 前 12 位为 7550b6b0f1fa，完整参数、剔除明细与输出文件校验值见 manifest.json（可运行 reproduce.py 或 geodoctor verify 复核）。",
   "compliance": [
     "本报告中的示意地图只展示点位与经纬网，不含行政界线或底图，不属于标准地图。论文/公开出版若需底图或行政界线，请使用自然资源部标准地图服务（bzdt.ch.mnr.gov.cn）并按规定标注审图号，不得自行绘制或修改国界、省界。",
     "GCJ-02 / BD-09 转换为公开近似算法（境内 GCJ-02 往返误差 < 0.01 m；BD-09 公式固有往返误差 < 0.25 m），不可用于测绘、导航等法定用途；CGCS2000 与 WGS84 在本工具精度下视为一致（差异 < 0.1 m）。outOfChina 粗矩形沿用公开算法（含孟买、新加坡等境外城市，真实中国领土距矩形边界 ≥2°）。",

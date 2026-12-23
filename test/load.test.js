@@ -95,11 +95,13 @@ describe('loadSource：CSV', () => {
     assert.throws(() => loadSource(file, { lonColumn: '经度', latColumn: '经度' }), expectCode('NO_POINT_COLUMNS'));
   });
 
-  test('找不到经纬度列（含合并坐标列的专门提示）', () => {
+  test('找不到经纬度列（合并坐标列已支持自动拆解）', () => {
     const noCols = write('nocols.csv', '名称,数值\n甲,1\n');
     assert.throws(() => loadSource(noCols), (error) => error.code === 'NO_POINT_COLUMNS' && /可用列/.test(error.hint));
     const combined = write('combined.csv', '名称,经纬度\n甲,"120.6,31.3"\n');
-    assert.throws(() => loadSource(combined), (error) => error.code === 'NO_POINT_COLUMNS' && /合并坐标列/.test(error.message));
+    const ds = loadSource(combined);
+    assert.equal(ds.columns.combinedSplit, true);
+    assert.equal(ds.columns.combinedSplitCount, 1);
   });
 
   test('每行坐标系列、无法识别的取值、表头/文件名线索', () => {
@@ -269,9 +271,9 @@ describe('loadSource：GeoJSON', () => {
   test('声明了坐标系与不支持的坐标系', () => {
     const cgcs = write('cgcs.geojson', JSON.stringify({ type: 'FeatureCollection', crs: { type: 'name', properties: { name: 'EPSG:4490' } }, features: [] }));
     assert.equal(loadSource(cgcs).declaredCrs.crs, 'cgcs2000');
-    const bad = write('badcrs.geojson', JSON.stringify({ type: 'FeatureCollection', crs: { type: 'name', properties: { name: 'EPSG:4547' } }, features: [] }));
+    const bad = write('badcrs.geojson', JSON.stringify({ type: 'FeatureCollection', crs: { type: 'name', properties: { name: 'EPSG:2436' } }, features: [] }));
     assert.equal(loadSource(bad).declaredCrs.crs, null);
-    assert.equal(loadSource(bad).declaredCrs.unsupported, 'EPSG:4547');
+    assert.equal(loadSource(bad).declaredCrs.unsupported, 'EPSG:2436');
   });
 
   test('非法 JSON 抛 GEOJSON_INVALID', () => {

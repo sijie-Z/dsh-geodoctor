@@ -69,6 +69,15 @@ ul.outputs li:last-child { border-bottom: none; }
 .compliance { background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 14px; padding: 16px 20px; font-size: 13px; color: #334155; }
 .compliance ul { margin: 0; padding-left: 18px; }
 .compliance li { margin: 6px 0; }
+.issue-filter input[type="radio"] { position: absolute; opacity: 0; pointer-events: none; }
+.issue-filter label { display: inline-block; font-size: 12px; font-weight: 600; padding: 4px 12px; margin: 0 6px 10px 0; border-radius: 999px; border: 1px solid #cbd5e1; color: #475569; background: #fff; cursor: pointer; user-select: none; }
+.issue-filter input:checked + label { background: #2563eb; border-color: #2563eb; color: #fff; }
+#gd-f-error:checked ~ .table-wrap tbody tr:not(.row-error),
+#gd-f-warning:checked ~ .table-wrap tbody tr:not(.row-warning),
+#gd-f-info:checked ~ .table-wrap tbody tr:not(.row-info) { display: none; }
+details.repro { border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px 16px; background: #f8fafc; }
+details.repro summary { cursor: pointer; font-weight: 650; font-size: 14px; color: #1e293b; }
+details.repro pre { margin: 10px 0 0; overflow-x: auto; font-size: 12px; line-height: 1.5; background: #0f172a; color: #e2e8f0; padding: 12px 14px; border-radius: 8px; }
 footer { margin-top: 22px; text-align: center; color: #94a3b8; font-size: 12px; }
 @media (max-width: 720px) { .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 640px) { .hero, .content { padding-left: 18px; padding-right: 18px; } h1 { font-size: 21px; } .brand-row { flex-wrap: wrap; } .version { margin-left: 0; } }
@@ -88,10 +97,10 @@ footer { margin-top: 22px; text-align: center; color: #94a3b8; font-size: 12px; 
         <span class="logo-dot" aria-hidden="true"></span>
         <span class="brand">GeoDoctor</span>
         <span class="brand-sub">经纬体检官 · 科研坐标体检与纠偏</span>
-        <span class="version">v0.1.1</span>
+        <span class="version">v0.2.0</span>
       </div>
       <h1>高德 POI 坐标纠偏（合成示例）</h1>
-      <p class="meta">输入文件 amap_poi_gcj02.xlsx · XLSX · 10 条记录 · 生成于 2026-12-22T13:43:38.728Z</p>
+      <p class="meta">输入文件 amap_poi_gcj02.xlsx · XLSX · 10 条记录 · 生成于 2026-12-23T08:18:59.801Z</p>
       <div class="verdict verdict-ok"><strong>体检通过</strong><span>来源坐标系已确定，全部有效样点可进入转换与出图。</span></div>
     </header>
     <div class="content">
@@ -100,7 +109,7 @@ footer { margin-top: 22px; text-align: center; color: #94a3b8; font-size: 12px; 
         <div class="card"><div class="k">剔除 / 无效行</div><div class="v">0</div><div class="s">明细见问题清单</div></div>
         <div class="card"><div class="k">问题提示</div><div class="v">0</div><div class="s">未发现问题</div></div>
         <div class="card"><div class="k">自动修正</div><div class="v">0</div><div class="s">无需修正</div></div>
-        <div class="card"><div class="k">转换位移</div><div class="v">622.0 m</div><div class="s">均值 521.6 m · 最大位移</div></div>
+        <div class="card"><div class="k">转换位移</div><div class="v">521.6 m</div><div class="s">平均位移 · 最大 622.0 m</div></div>
         <div class="card"><div class="k">来源 → 目标坐标系</div><div class="v" style="font-size:15px;line-height:1.5">GCJ-02（高德/腾讯） ×10<br>→ WGS84</div><div class="s">依据：逐行「坐标系」列，按行转换</div></div>
       </section>
 
@@ -177,23 +186,112 @@ footer { margin-top: 22px; text-align: center; color: #94a3b8; font-size: 12px; 
       </section>
 
       <section>
+        <h2>空间科学审计（建模前检查）</h2>
+        <div class="cards" aria-label="空间科学审计">
+          <div class="card">
+            <div class="k">投影畸变与推荐 EPSG</div>
+            <div class="v" style="font-size:17px">Albers Equal Area (CN)</div>
+            <div class="s">若误用 Web 墨卡托，中心纬度 31.2° 处面积畸变 <strong>+36.7%</strong>（长度 +16.9%）。研究区经度跨度达 17.6°（&gt; 6°），跨多条投影带；面积统计请用等面积投影，距离计算请用椭球测地线，避免直接用 Web 墨卡托或经纬度度值。</div>
+          </div>
+          <div class="card">
+            <div class="k">空间抽样格局（Clark-Evans）</div>
+            <div class="v" style="font-size:17px">R = 1.479</div>
+            <div class="s">倾向均匀分布（z = 2.9）。倾向均匀分布（Clark-Evans R=1.479，z=2.9，凸包面积 1581273.6 km²）。</div>
+          </div>
+          <div class="card">
+            <div class="k">GeoAI 空间数据泄露</div>
+            <div class="v" style="font-size:17px"><span class="badge sev-info">低风险</span> 块尺度 200 km</div>
+            <div class="s">低空间泄露风险：样点相对均匀（R=1.479，最近邻中位距 128.77 km）。</div>
+          </div>
+        </div>
+      </section>
+
+      <section>
         <h2>问题清单（0）</h2>
         <p class="empty">未发现任何问题。</p>
       </section>
 
       <section>
         <h2>数据预处理说明（可直接用于论文方法 / 附录）</h2>
-        <pre class="method">数据预处理说明：原始数据共 10 条记录，经 GeoDoctor 0.1.1 体检后纳入 10 条有效样点。原始坐标为 GCJ-02（高德/腾讯）（10 条），已转换为 WGS84。转换引起的水平位移均值为 521.6 m、最大为 622.0 m。GCJ-02/BD-09 偏移采用公开近似算法（境内 GCJ-02 往返误差 &lt; 0.01 m；BD-09 公式固有往返误差 &lt; 0.25 m，高纬东北角最大约 0.24 m），结果不可用于测绘或法定用途。原始文件 SHA-256 前 12 位为 7550b6b0f1fa，完整参数、剔除明细与输出文件校验值见 manifest.json。</pre>
+        <pre class="method">数据预处理说明：原始数据共 10 条记录，经 GeoDoctor 0.2.0 体检后纳入 10 条有效样点。原始坐标为 GCJ-02（高德/腾讯）（10 条），已转换为 WGS84。转换引起的水平位移均值为 521.6 m、最大为 622.0 m。GCJ-02/BD-09 偏移采用公开近似算法（境内 GCJ-02 往返误差 &lt; 0.01 m；BD-09 公式固有往返误差 &lt; 0.25 m，高纬东北角最大约 0.24 m），结果不可用于测绘或法定用途。原始文件 SHA-256 前 12 位为 7550b6b0f1fa，完整参数、剔除明细与输出文件校验值见 manifest.json（可运行 reproduce.py 或 geodoctor verify 复核）。</pre>
+      </section>
+
+      <section>
+        <details class="repro">
+          <summary>可复现核验与 Python 加载脚手架（reproduce.py · geodoctor verify）</summary>
+          <p class="note">审稿人或协作者可在输出目录运行 <code>geodoctor verify manifest.json</code> 或 <code>python reproduce.py</code> 校验 SHA-256 并以显式 CRS 加载数据。</p>
+          <pre>#!/usr/bin/env python3
+&quot;&quot;&quot;
+GeoDoctor v0.2.0 可复现数据校验与加载脚本。
+原始文件: amap_poi_gcj02.xlsx (SHA-256: 7550b6b0f1fa634f99c3a2debe857790feec459971855fbfbfe412cbfa8de8d2)
+Target CRS: EPSG:4326
+
+运行方式:
+    python reproduce.py
+依赖（按需）:
+    pip install geopandas pandas
+&quot;&quot;&quot;
+from __future__ import annotations
+
+import hashlib
+import json
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+MANIFEST_PATH = HERE / &quot;manifest.json&quot;
+GEOJSON_PATH = HERE / &quot;amap_poi_gcj02_clean.geojson&quot;
+CSV_PATH = HERE / &quot;amap_poi_gcj02_clean.csv&quot;
+
+
+def sha256_file(path: Path) -&gt; str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def verify_outputs() -&gt; dict:
+    manifest = json.loads(MANIFEST_PATH.read_text(encoding=&quot;utf-8&quot;))
+    for item in manifest.get(&quot;outputs&quot;, []):
+        rel = item.get(&quot;relativePath&quot;) or Path(item[&quot;path&quot;]).name
+        p = HERE / rel
+        if not p.exists():
+            raise FileNotFoundError(f&quot;缺失输出文件: {rel}&quot;)
+        actual = sha256_file(p)
+        if item.get(&quot;sha256&quot;) and actual != item[&quot;sha256&quot;]:
+            raise ValueError(f&quot;SHA-256 不一致: {rel} (expected {item[&#39;sha256&#39;][:12]}..., got {actual[:12]}...)&quot;)
+    print(f&quot;[OK] manifest 校验通过（{len(manifest.get(&#39;outputs&#39;, []))} 个输出文件）&quot;)
+    return manifest
+
+
+def load_data():
+    import geopandas as gpd
+    import pandas as pd
+
+    gdf = gpd.read_file(GEOJSON_PATH)
+    gdf = gdf.set_crs(&quot;EPSG:4326&quot;, allow_override=True)
+    # 推荐投影（面积/距离/核密度计算）：等面积圆锥投影（如 Albers）+ 椭球测地距离（pyproj.Geod） (Albers Equal Area (CN))
+    df = pd.read_csv(CSV_PATH, encoding=&quot;utf-8-sig&quot;)
+    print(f&quot;[OK] 已加载 GeoDataFrame: {len(gdf)} 要素；CSV: {len(df)} 行&quot;)
+    return gdf, df
+
+
+if __name__ == &quot;__main__&quot;:
+    verify_outputs()
+    try:
+        load_data()
+    except ImportError:
+        print(&quot;[INFO] 未安装 geopandas/pandas；哈希校验已完成。&quot;)
+</pre>
+        </details>
       </section>
 
       <section>
         <h2>输出文件</h2>
         <ul class="outputs">
-<li><span class="out-kind">清洗后表格（CSV）</span><span class="out-path">examples\output\amap_poi_gcj02\amap_poi_gcj02_clean.csv</span><span class="out-meta">969 B · sha256 571b809999…</span></li>
-<li><span class="out-kind">清洗后矢量（GeoJSON）</span><span class="out-path">examples\output\amap_poi_gcj02\amap_poi_gcj02_clean.geojson</span><span class="out-meta">4.1 KB · sha256 88530579ac…</span></li>
-<li><span class="out-kind">体检报告（HTML）</span><span class="out-path">examples\output\amap_poi_gcj02\report.html</span><span class="out-meta">本文件（生成中）</span></li>
-<li><span class="out-kind">体检报告（Markdown）</span><span class="out-path">examples\output\amap_poi_gcj02\report.md</span><span class="out-meta">2.5 KB · sha256 3c024346ae…</span></li>
-<li><span class="out-kind">点位示意图（SVG）</span><span class="out-path">examples\output\amap_poi_gcj02\map.svg</span><span class="out-meta">7.7 KB · sha256 36cbc86dd6…</span></li>
+<li><span class="out-kind">清洗后表格（CSV）</span><span class="out-path">amap_poi_gcj02_clean.csv</span><span class="out-meta">969 B · sha256 571b809999…</span></li>
+<li><span class="out-kind">清洗后矢量（GeoJSON）</span><span class="out-path">amap_poi_gcj02_clean.geojson</span><span class="out-meta">4.1 KB · sha256 88530579ac…</span></li>
+<li><span class="out-kind">可复现加载脚本（Python）</span><span class="out-path">reproduce.py</span><span class="out-meta">1.9 KB · sha256 2ac46770bb…</span></li>
+<li><span class="out-kind">体检报告（HTML）</span><span class="out-path">report.html</span><span class="out-meta">本文件（生成中）</span></li>
+<li><span class="out-kind">体检报告（Markdown）</span><span class="out-path">report.md</span><span class="out-meta">2.4 KB · sha256 958d1575a9…</span></li>
+<li><span class="out-kind">点位示意图（SVG）</span><span class="out-path">map.svg</span><span class="out-meta">7.7 KB · sha256 36cbc86dd6…</span></li>
         </ul>
       </section>
 

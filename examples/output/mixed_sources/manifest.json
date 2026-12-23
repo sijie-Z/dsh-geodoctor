@@ -1,9 +1,9 @@
 {
   "tool": "geodoctor",
-  "version": "0.1.1",
-  "generatedAt": "2026-12-22T13:43:38.869Z",
+  "version": "0.2.0",
+  "generatedAt": "2026-12-23T08:18:59.809Z",
   "input": {
-    "path": "examples\\mixed_sources.csv",
+    "path": "D:\\Desktop\\面试机试人才测评\\玻尔科学空间-PM作品\\examples\\mixed_sources.csv",
     "name": "mixed_sources.csv",
     "format": "csv",
     "bytes": 523,
@@ -18,13 +18,15 @@
     ],
     "encoding": "utf-8-bom",
     "delimiter": ",",
-    "sheetName": null
+    "sheetName": null,
+    "sheetAutoSelected": false,
+    "relativePath": "mixed_sources.csv"
   },
   "params": {
     "from": "per-row",
     "to": "wgs84",
     "region": "auto",
-    "title": "五源混合样点统一（合成示例）"
+    "title": "五源混合坐标系一键统一（合成示例）"
   },
   "crs": {
     "resolution": "per-row",
@@ -62,6 +64,10 @@
     "duplicateGroups": 0,
     "duplicateRows": 0,
     "outsideChinaRows": 0,
+    "spatialOutlierRows": 0,
+    "equalCoordRows": 0,
+    "centroidPlaceholderRows": 0,
+    "combinedSplitRows": 0,
     "inChinaRows": 7,
     "perRowCrsRows": 8,
     "crsCounts": {
@@ -82,46 +88,96 @@
   "fixes": {
     "swappedFixed": false,
     "dmsNormalized": 0,
+    "combinedSplitRows": 0,
     "lowPrecisionRows": 0,
     "duplicateGroups": 0,
     "outsideChinaRows": 0
+  },
+  "scienceAudit": {
+    "distortion": {
+      "centroidLon": 118.175,
+      "centroidLat": 31.464,
+      "lonSpanDeg": 6.781,
+      "latSpanDeg": 9.763,
+      "webMercatorLengthDistortionPct": 17.2,
+      "webMercatorAreaDistortionPct": 37.4,
+      "recommendedProjection": {
+        "epsg": "Albers Equal Area (CN)",
+        "name": "等面积圆锥投影（如 Albers）+ 椭球测地距离（pyproj.Geod）",
+        "alternativeEpsg": null,
+        "alternativeName": null,
+        "reason": "研究区经度跨度达 6.8°（> 6°），跨多条投影带；面积统计请用等面积投影，距离计算请用椭球测地线，避免直接用 Web 墨卡托或经纬度度值。"
+      }
+    },
+    "pattern": {
+      "status": "ok",
+      "uniquePoints": 8,
+      "sampledPoints": 8,
+      "sampled": false,
+      "hullAreaKm2": 380682.52,
+      "observedMeanNnKm": 135.24,
+      "expectedMeanNnKm": 109.07,
+      "clarkEvansR": 1.24,
+      "zScore": 1.3,
+      "classification": "random",
+      "summary": "近似随机分布（Clark-Evans R=1.24，z=1.3，凸包面积 380682.5 km²）。"
+    },
+    "leakage": {
+      "riskLevel": "low",
+      "recommendedBlockKm": 200,
+      "medianNnKm": 128.27,
+      "summary": "低空间泄露风险：样点相对均匀（R=1.24，最近邻中位距 128.27 km）。"
+    }
   },
   "excluded": [],
   "outputs": [
     {
       "kind": "clean_csv",
-      "path": "examples\\output\\mixed_sources\\mixed_sources_clean.csv",
+      "path": "D:\\Desktop\\面试机试人才测评\\玻尔科学空间-PM作品\\examples\\output\\mixed_sources\\mixed_sources_clean.csv",
+      "relativePath": "mixed_sources_clean.csv",
       "written": true,
       "bytes": 881,
       "sha256": "b3e2d5ac8ef4fdc66fad880002929a5313957cd2267a74bd869697a4321dd183"
     },
     {
       "kind": "clean_geojson",
-      "path": "examples\\output\\mixed_sources\\mixed_sources_clean.geojson",
+      "path": "D:\\Desktop\\面试机试人才测评\\玻尔科学空间-PM作品\\examples\\output\\mixed_sources\\mixed_sources_clean.geojson",
+      "relativePath": "mixed_sources_clean.geojson",
       "written": true,
       "bytes": 3485,
       "sha256": "8c31839856c8d862f6840c6f3acfa3b82a77aa76b7684a4bfa1f88e564e48ed6"
     },
     {
-      "kind": "report_html",
-      "path": "examples\\output\\mixed_sources\\report.html",
+      "kind": "reproduce_py",
+      "path": "D:\\Desktop\\面试机试人才测评\\玻尔科学空间-PM作品\\examples\\output\\mixed_sources\\reproduce.py",
+      "relativePath": "reproduce.py",
       "written": true,
-      "bytes": 18078,
-      "sha256": "2f500b41a0a265a851d3e6e66d4a1d45c92a7411a6ba7b36c6e4e98aa17144d7"
+      "bytes": 1978,
+      "sha256": "1455b7a14a799e0f05e954cf6e68fddc244b15b6371dda3ef7f34232e86ad185"
+    },
+    {
+      "kind": "report_html",
+      "path": "D:\\Desktop\\面试机试人才测评\\玻尔科学空间-PM作品\\examples\\output\\mixed_sources\\report.html",
+      "relativePath": "report.html",
+      "written": true,
+      "bytes": 23177,
+      "sha256": "ed94b93825688ddda36c1d7c133326b0f2be0d3043fc047d874634ddf20bea4d"
     },
     {
       "kind": "report_md",
-      "path": "examples\\output\\mixed_sources\\report.md",
+      "path": "D:\\Desktop\\面试机试人才测评\\玻尔科学空间-PM作品\\examples\\output\\mixed_sources\\report.md",
+      "relativePath": "report.md",
       "written": true,
-      "bytes": 2711,
-      "sha256": "4c5b732e2efe5cc4017a1e67ffe5f0168849472060323b6ee027d8afef01aadb"
+      "bytes": 2679,
+      "sha256": "98906632ebc898f70d827edc5f9b14bc29aaadfacc1af8bd668f86810405f968"
     },
     {
       "kind": "map_svg",
-      "path": "examples\\output\\mixed_sources\\map.svg",
+      "path": "D:\\Desktop\\面试机试人才测评\\玻尔科学空间-PM作品\\examples\\output\\mixed_sources\\map.svg",
+      "relativePath": "map.svg",
       "written": true,
-      "bytes": 7392,
-      "sha256": "6dc9234aa5ecbc5ffa73b93b315825e7cc92d047f6d8676cb59fa51ddea66faf"
+      "bytes": 7419,
+      "sha256": "3f776c6be8e24ad14b708ad7f85819b3af1b4c97ed2d8bb074dee7aa5c95407c"
     }
   ],
   "assessment": {
@@ -132,7 +188,7 @@
     "issues": []
   },
   "warnings": [],
-  "methodText": "数据预处理说明：原始数据共 8 条记录，经 GeoDoctor 0.1.1 体检后纳入 8 条有效样点。原始坐标涉及 5 种坐标系（WGS84 2 条、GCJ-02（高德/腾讯） 2 条、BD-09（百度） 2 条、CGCS2000 1 条、EPSG:3857（Web 墨卡托） 1 条），已统一转换为 WGS84。转换引起的水平位移均值为 441.3 m、最大为 1347.9 m。GCJ-02/BD-09 偏移采用公开近似算法（境内 GCJ-02 往返误差 < 0.01 m；BD-09 公式固有往返误差 < 0.25 m，高纬东北角最大约 0.24 m），结果不可用于测绘或法定用途。原始文件 SHA-256 前 12 位为 8e038c510cb0，完整参数、剔除明细与输出文件校验值见 manifest.json。",
+  "methodText": "数据预处理说明：原始数据共 8 条记录，经 GeoDoctor 0.2.0 体检后纳入 8 条有效样点。原始坐标涉及 5 种坐标系（WGS84 2 条、GCJ-02（高德/腾讯） 2 条、BD-09（百度） 2 条、CGCS2000 1 条、EPSG:3857（Web 墨卡托） 1 条），已统一转换为 WGS84。转换引起的水平位移均值为 441.3 m、最大为 1347.9 m。GCJ-02/BD-09 偏移采用公开近似算法（境内 GCJ-02 往返误差 < 0.01 m；BD-09 公式固有往返误差 < 0.25 m，高纬东北角最大约 0.24 m），结果不可用于测绘或法定用途。原始文件 SHA-256 前 12 位为 8e038c510cb0，完整参数、剔除明细与输出文件校验值见 manifest.json（可运行 reproduce.py 或 geodoctor verify 复核）。",
   "compliance": [
     "本报告中的示意地图只展示点位与经纬网，不含行政界线或底图，不属于标准地图。论文/公开出版若需底图或行政界线，请使用自然资源部标准地图服务（bzdt.ch.mnr.gov.cn）并按规定标注审图号，不得自行绘制或修改国界、省界。",
     "GCJ-02 / BD-09 转换为公开近似算法（境内 GCJ-02 往返误差 < 0.01 m；BD-09 公式固有往返误差 < 0.25 m），不可用于测绘、导航等法定用途；CGCS2000 与 WGS84 在本工具精度下视为一致（差异 < 0.1 m）。outOfChina 粗矩形沿用公开算法（含孟买、新加坡等境外城市，真实中国领土距矩形边界 ≥2°）。",

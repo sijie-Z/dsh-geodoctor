@@ -55,7 +55,7 @@ describe('插件元数据与 Config', () => {
   test('name / inject / metadata / Config 默认值与校验', () => {
     assert.equal(plugin.name, 'geodoctor');
     assert.deepEqual(plugin.inject, ['tools', 'skills']);
-    assert.equal(plugin.metadata.version, '0.1.1');
+    assert.equal(plugin.metadata.version, '0.2.0');
     assert.equal(plugin.metadata.skill, 'geodoctor');
     assert.equal(plugin.metadata.provider, 'geodoctor');
     assert.deepEqual(plugin.Config({}), { defaultOutputCrs: 'wgs84', outputDirName: 'geodoctor-out', maxIssuesInResult: 60 });
@@ -67,24 +67,24 @@ describe('插件元数据与 Config', () => {
 });
 
 describe('apply：注册工具与技能提供者', () => {
-  test('注册两个工具与一个 skill provider，schema 可编译', async () => {
+  test('注册四个工具与一个 skill provider，schema 可编译', async () => {
     const ctx = createFakeCtx();
     plugin.apply(ctx, plugin.Config({}));
-    assert.deepEqual([...ctx._tools.keys()].sort(), ['geodoctor_convert', 'geodoctor_inspect']);
+    assert.deepEqual([...ctx._tools.keys()].sort(), ['geodoctor_convert', 'geodoctor_diagnose_crs', 'geodoctor_inspect', 'geodoctor_verify']);
     assert.equal(ctx._providers.length, 1);
     assert.equal(ctx._providers[0].name, 'geodoctor');
 
     const inspect = ctx._tools.get('geodoctor_inspect');
     const convert = ctx._tools.get('geodoctor_convert');
     assert.ok(inspect.description.includes('只读'));
-    assert.ok(inspect.description.includes('needs_confirmation'));
+    assert.ok(inspect.description.includes('空间科学审计'));
     assert.ok(convert.description.includes('geodoctor_inspect'));
     // defineTool 把参数与输出 schema 编译为 JSON Schema：对象级 required 为数组。
     assert.equal(inspect.parameters.type, 'object');
     assert.ok(inspect.parameters.required.includes('path'));
     assert.ok(convert.parameters.required.includes('path'));
     assert.deepEqual(inspect.parameters.properties.region.enum, ['auto', 'china', 'global']);
-    assert.deepEqual(convert.parameters.properties.to.enum, ['wgs84', 'cgcs2000', 'gcj02', 'bd09', 'epsg3857']);
+    assert.equal(convert.parameters.properties.to.type, 'string');
     assert.equal(inspect.output.schema.type, 'object');
     assert.equal(inspect.output.schema.additionalProperties, false);
     assert.ok(inspect.output.schema.required.includes('verdict'));
@@ -100,7 +100,7 @@ describe('apply：注册工具与技能提供者', () => {
   test('没有 skills 服务时仍能注册工具；默认配置可省略', () => {
     const ctx = createFakeCtx({ withSkills: false });
     plugin.apply(ctx);
-    assert.equal(ctx._tools.size, 2);
+    assert.equal(ctx._tools.size, 4);
     assert.equal(ctx._providers.length, 0);
   });
 
@@ -121,9 +121,9 @@ describe('apply：注册工具与技能提供者', () => {
       process.stderr.write = originalWrite;
       delete process.env.GEODOCTOR_TRACE;
     }
-    assert.ok(logs[0].includes('geodoctor v0.1.1 ready'));
-    assert.ok(logs[0].includes('geodoctor_inspect,geodoctor_convert'));
-    assert.ok(stderrText.includes('[geodoctor] v0.1.1 loaded: tools registered = geodoctor_inspect, geodoctor_convert'));
+    assert.ok(logs[0].includes('geodoctor v0.2.0 ready'));
+    assert.ok(logs[0].includes('geodoctor_inspect,geodoctor_diagnose_crs,geodoctor_convert,geodoctor_verify'));
+    assert.ok(stderrText.includes('[geodoctor] v0.2.0 loaded: tools registered = geodoctor_inspect, geodoctor_diagnose_crs, geodoctor_convert, geodoctor_verify'));
     assert.ok(stderrText.includes('skill provider = geodoctor/geodoctor'));
     // 未设置开关时不应写 stderr
     const ctx2 = createFakeCtx();
@@ -237,7 +237,7 @@ describe('geodoctor_convert 工具', () => {
     assert.equal(json.to, 'wgs84');
     assert.equal(json.from, 'per-row');
     assert.equal(json.manifest, undefined);
-    assert.equal(json.outputs.length, 6);
+    assert.equal(json.outputs.length, 7);
     assert.ok(json.outputs.every((o) => o.written === true && typeof o.sha256 === 'string'));
     assert.equal(json.manifestPath, join(outDir, 'manifest.json'));
     assert.equal(json.reportPath, join(outDir, 'report.html'));
@@ -285,7 +285,7 @@ describe('geodoctor_convert 工具', () => {
       execAt(PROJECT_ROOT),
     );
     const json = validateOutput(convert, result);
-    assert.deepEqual(json.outputs.map((o) => o.kind), ['clean_csv', 'clean_geojson', 'manifest']);
+    assert.deepEqual(json.outputs.map((o) => o.kind), ['clean_csv', 'clean_geojson', 'reproduce_py', 'manifest']);
     assert.equal(json.reportPath, null);
     assert.ok(json.manifestPath.endsWith('manifest.json'));
     assert.equal(json.excluded.length, 5);

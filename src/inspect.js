@@ -2,14 +2,18 @@
  * 数据体检（诊断）内核：解析每一行坐标，识别反序/投影/范围/缺失/重复/精度问题，
  * 解析来源坐标系（显式、逐行、表头/文件名线索），生成证据、假设位移与结论。
  */
-import { loadSource } from './load.js';
+import { loadSource, loadSourceAsync } from './load.js';
 import { parseCoordValue, decimalPlacesOf } from './parse.js';
-import { CRS_LABELS, CRS_SOURCE_NOTES, haversineMeters, isWebMercatorRange, normalizeCrsName, toWgs84 } from './crs.js';
+import { CRS_SOURCE_NOTES, getCrsLabel, haversineMeters, isGeographic, isWebMercatorRange, normalizeCrsName, toWgs84 } from './crs.js';
+import { detectProjectedCrsHint, isProjectedCrsId, isValidProjectedRange } from './crs-proj.js';
+import { detectSpatialOutliers } from './rules/spatial-outlier.js';
+import { checkCoordinateHygiene } from './rules/coordinate-hygiene.js';
+import { runSpatialScienceAudit } from './rules/spatial-science.js';
 import { forEachPosition } from './geojson.js';
 import { GeodoctorError } from './errors.js';
 
 export const TOOL_NAME = 'geodoctor';
-export const TOOL_VERSION = '0.1.1';
+export const TOOL_VERSION = '0.2.0';
 
 /** 中国大致范围（仅用于合理性检查，不是国界/领土表达）。 */
 export const CHINA_BBOX = Object.freeze({ minLon: 73, maxLon: 136, minLat: 3, maxLat: 54 });
@@ -41,8 +45,8 @@ function round1(n) {
 }
 
 function displayPoint(record) {
-  if (record.sourceCrs === 'epsg3857') {
-    const [lon, lat] = toWgs84(record.lon, record.lat, 'epsg3857');
+  if (record.sourceCrs && !isGeographic(record.sourceCrs)) {
+    const [lon, lat] = toWgs84(record.lon, record.lat, record.sourceCrs);
     return [lon, lat];
   }
   return [record.lon, record.lat];
@@ -50,7 +54,7 @@ function displayPoint(record) {
 
 function buildHypotheses(records) {
   const candidates = ['wgs84', 'gcj02', 'bd09'];
-  const geoRecords = records.filter((r) => r.status === 'valid' && r.sourceCrs !== 'epsg3857' && Math.abs(r.lon) <= 180 && Math.abs(r.lat) <= 90);
+  const geoRecords = records.filter((r) => r.status === 'valid' && (!r.sourceCrs || isGeographic(r.sourceCrs)) && Math.abs(r.lon) <= 180 && Math.abs(r.lat) <= 90);
   if (geoRecords.length === 0) return [];
   return candidates.map((candidate) => {
     let sum = 0;
@@ -98,6 +102,16 @@ export function analyzeDataset(filePath, options = {}) {
   return dataset.kind === 'geojson' ? analyzeGeoJson(dataset, options) : analyzeTable(dataset, options);
 }
 
+/**
+ * 异步分析数据文件（完整支持 .zip 打包 Shapefile，其余格式与同步版本一致）。
+ * @param {string} filePath
+ * @param {object} [options]
+ */
+export async function analyzeDatasetAsync(filePath, options = {}) {
+  const dataset = await loadSourceAsync(filePath, options);
+  return dataset.kind === 'geojson' ? analyzeGeoJson(dataset, options) : analyzeTable(dataset, options);
+}
+
 function analyzeTable(dataset, options) {
   const { headers, rows, rowNumbers, columns } = dataset;
   const issues = [];
@@ -110,14 +124,16 @@ function analyzeTable(dataset, options) {
   const hasPerRowCrs = Array.isArray(dataset.perRowCrs);
 
   const records = rows.map((cells, i) => {
-    const pl = parseCoordValue(cells[columns.lonIndex]);
-    const pt = parseCoordValue(cells[columns.latIndex]);
+    const rawLon = dataset.combinedPairs ? dataset.combinedPairs.lonCells[i] : cells[columns.lonIndex];
+    const rawLat = dataset.combinedPairs ? dataset.combinedPairs.latCells[i] : cells[columns.latIndex];
+    const pl = parseCoordValue(rawLon);
+    const pt = parseCoordValue(rawLat);
     return {
       index: i,
       row: rowNumbers[i],
       cells,
-      rawLon: cells[columns.lonIndex],
-      rawLat: cells[columns.latIndex],
+      rawLon,
+      rawLat,
       lon: pl.value,
       lat: pt.value,
       lonKind: pl.kind,
@@ -233,14 +249,19 @@ function analyzeTable(dataset, options) {
 
   // ---- 2. 投影坐标 / 逐行校验 ----
   const finite = records.filter((r) => r.lon !== null && r.lat !== null && r.lonKind !== 'invalid' && r.latKind !== 'invalid');
-  const nonProjectedFinite = finite.filter((r) => rowCandidate(r.index) !== 'epsg3857');
+  const nonProjectedFinite = finite.filter((r) => {
+    const c = rowCandidate(r.index);
+    return c === null || isGeographic(c);
+  });
   const bigWithoutProjectedCrs = nonProjectedFinite.filter((r) => Math.abs(r.lon) > 180 || Math.abs(r.lat) > 180);
   const tableProjected = nonProjectedFinite.length > 0 && bigWithoutProjectedCrs.length / nonProjectedFinite.length >= 0.6;
   let blocking = false;
+  let projectedHint = null;
+  let projectedNeedsConfirm = false;
+  let projectedQuestion = null;
   if (tableProjected) {
-    blocking = true;
+    projectedHint = detectProjectedCrsHint(bigWithoutProjectedCrs);
     const sample = bigWithoutProjectedCrs[0];
-    const mercatorCompatible = bigWithoutProjectedCrs.every((r) => isWebMercatorRange(r.lon, r.lat));
     let maxAbsLon = 0;
     let maxAbsLat = 0;
     for (const r of finite) {
@@ -249,12 +270,43 @@ function analyzeTable(dataset, options) {
       if (absLon > maxAbsLon) maxAbsLon = absLon;
       if (absLat > maxAbsLat) maxAbsLat = absLat;
     }
-    addIssue({
-      code: 'PROJECTED_COORDS',
-      severity: 'error',
-      message: `数值量级像是投影坐标（单位：米，例如第 ${sample.row} 行：${preview(sample.lon)}, ${preview(sample.lat)}），不是经纬度。${mercatorCompatible ? '数值范围符合 Web 墨卡托：请指定 from=epsg3857 后重试。' : '本工具当前仅支持 EPSG:3857 投影输入；CGCS2000 高斯-克吕格等投影请先在 ArcGIS/QGIS 中转换为经纬度。'}`,
-      evidence: `经度列最大绝对值 ${round1(maxAbsLon)}，纬度列最大绝对值 ${round1(maxAbsLat)}`,
-    });
+    if (projectedHint.kind === 'gk_zone' && projectedHint.suggestedCrs) {
+      // 含带号高斯-克吕格：反算质心经纬度，进入温和的 needs_confirmation，不再用红色 blocked 吓用户！
+      const convertedSample = [];
+      for (const r of bigWithoutProjectedCrs.slice(0, 50)) {
+        if (!isValidProjectedRange(r.lon, r.lat, projectedHint.suggestedCrs)) continue;
+        const [lon, lat] = toWgs84(r.lon, r.lat, projectedHint.suggestedCrs);
+        if (Number.isFinite(lon) && Number.isFinite(lat) && Math.abs(lon) <= 180 && Math.abs(lat) <= 90) {
+          convertedSample.push([lon, lat]);
+        }
+      }
+      if (convertedSample.length > 0) {
+        const cLon = convertedSample.reduce((s, p) => s + p[0], 0) / convertedSample.length;
+        const cLat = convertedSample.reduce((s, p) => s + p[1], 0) / convertedSample.length;
+        projectedHint = {
+          ...projectedHint,
+          centroidLon: Math.round(cLon * 1000) / 1000,
+          centroidLat: Math.round(cLat * 1000) / 1000,
+        };
+        projectedNeedsConfirm = true;
+        projectedQuestion = `检测到米级平面坐标（东坐标含 ${projectedHint.zone} 带号），符合 ${projectedHint.label}，反算样点大致落在 ${projectedHint.centroidLon}°E, ${projectedHint.centroidLat}°N 附近。位置对得上吗？确认我就按 from="${projectedHint.suggestedCrs}" 转换为 WGS84。`;
+        addIssue({
+          code: 'PROJECTED_COORDS_DETECTED',
+          severity: 'warning',
+          message: projectedQuestion,
+          evidence: `经度列最大绝对值 ${round1(maxAbsLon)}，纬度列最大绝对值 ${round1(maxAbsLat)}`,
+        });
+      }
+    }
+    if (!projectedNeedsConfirm) {
+      blocking = true;
+      addIssue({
+        code: 'PROJECTED_COORDS',
+        severity: 'error',
+        message: `数值量级像是投影坐标（单位：米，例如第 ${sample.row} 行：${preview(sample.lon)}, ${preview(sample.lat)}），不是经纬度。${projectedHint.detail}`,
+        evidence: `经度列最大绝对值 ${round1(maxAbsLon)}，纬度列最大绝对值 ${round1(maxAbsLat)}`,
+      });
+    }
   }
 
   for (const r of records) {
@@ -282,6 +334,20 @@ function analyzeTable(dataset, options) {
       } else {
         r.status = 'valid';
       }
+      continue;
+    }
+    if (candidate && isProjectedCrsId(candidate)) {
+      if (!isValidProjectedRange(r.lon, r.lat, candidate)) {
+        r.status = 'error';
+        addCode(r, 'OUT_OF_RANGE');
+        addIssue({ code: 'OUT_OF_RANGE', severity: 'error', row: r.row, message: `投影坐标超出 ${getCrsLabel(candidate)} 的有效范围：${preview(r.lon)}, ${preview(r.lat)}` });
+      } else {
+        r.status = 'valid';
+      }
+      continue;
+    }
+    if (projectedNeedsConfirm && projectedHint?.suggestedCrs && isValidProjectedRange(r.lon, r.lat, projectedHint.suggestedCrs)) {
+      r.status = 'valid';
       continue;
     }
     if (tableProjected && (Math.abs(r.lon) > 180 || Math.abs(r.lat) > 180)) {
@@ -316,6 +382,20 @@ function analyzeTable(dataset, options) {
   const validRecords = records.filter((r) => r.status === 'valid');
 
   // ---- 3. 聚合类提醒 ----
+  if (columns.combinedSplit) {
+    addIssue({
+      code: 'COMBINED_COORD_SPLIT',
+      severity: 'info',
+      message: `已自动拆解合并坐标列「${columns.combinedName}」（成功拆分 ${columns.combinedSplitCount}/${records.length} 行），原始列保留不变。`,
+    });
+  }
+  if (dataset.sheetAutoSelected) {
+    addIssue({
+      code: 'SHEET_AUTO_SELECTED',
+      severity: 'info',
+      message: `第一个工作表未包含坐标列，已自动切换到工作表「${dataset.sheetName}」${dataset.skippedSheets?.length ? `（跳过：${dataset.skippedSheets.join('、')}）` : ''}。`,
+    });
+  }
   const dmsRows = validRecords.filter((r) => r.dms);
   if (dmsRows.length > 0) {
     for (const r of dmsRows) addCode(r, 'DMS_NORMALIZED');
@@ -394,14 +474,16 @@ function analyzeTable(dataset, options) {
     addIssue({
       code: 'CRS_INFERRED',
       severity: 'info',
-      message: `来源坐标系根据${dataset.fromHint.evidence}推断为 ${CRS_LABELS[hintCrs]}，请向用户说明该假设。`,
+      message: `来源坐标系根据${dataset.fromHint.evidence}推断为 ${getCrsLabel(hintCrs)}，请向用户说明该假设。`,
       evidence: dataset.fromHint.evidence,
     });
   }
   const missingCrs = validRecords.filter((r) => r.sourceCrs === null);
   let hypotheses = [];
   let questionForUser = null;
-  if (missingCrs.length > 0) {
+  if (projectedNeedsConfirm) {
+    questionForUser = projectedQuestion;
+  } else if (missingCrs.length > 0) {
     addIssue({
       code: 'CRS_UNKNOWN',
       severity: 'warning',
@@ -411,8 +493,10 @@ function analyzeTable(dataset, options) {
     questionForUser = buildQuestion();
   }
 
-  // ---- 5. 中国范围合理性 ----
-  const geoValid = validRecords.filter((r) => r.sourceCrs !== 'epsg3857');
+  // ---- 5. 中国范围合理性（仅对地理坐标） ----
+  const geoValid = projectedNeedsConfirm
+    ? []
+    : validRecords.filter((r) => !r.sourceCrs || isGeographic(r.sourceCrs));
   const inChina = geoValid.filter((r) => insideChina(r.lon, r.lat));
   const outside = geoValid.filter((r) => !insideChina(r.lon, r.lat));
   const regionMode = options.region ?? 'auto';
@@ -432,8 +516,52 @@ function analyzeTable(dataset, options) {
     });
   }
 
-  // ---- 6. 统计与结论 ----
-  const NON_EXCLUSION_CODES = new Set(['SWAPPED_LON_LAT', 'DMS_NORMALIZED', 'LOW_PRECISION', 'DUP_POINT', 'OUTSIDE_CHINA', 'CRS_OVERRIDE']);
+  // ---- 5b. CoordinateCleaner 对标卫生检查（cc_equ 相等 / cc_cen 省会质心占位） ----
+  const hygiene = checkCoordinateHygiene(geoValid);
+  if (hygiene.equalRows.length > 0) {
+    const eqRowSet = new Set(hygiene.equalRows.map((x) => x.row));
+    for (const r of geoValid) if (eqRowSet.has(r.row)) addCode(r, 'EQUAL_LON_LAT');
+    addIssue({
+      code: 'EQUAL_LON_LAT',
+      severity: 'warning',
+      rows: hygiene.equalRows.slice(0, 30).map((x) => x.row),
+      message: `发现 ${hygiene.equalRows.length} 行经度与纬度数值相等（如第 ${hygiene.equalRows.slice(0, 3).map((x) => x.row).join('、')} 行），常见于拖拽填充错列（参考 CoordinateCleaner cc_equ）。`,
+    });
+  }
+  if (hygiene.centroidRows.length > 0) {
+    const cenRowSet = new Set(hygiene.centroidRows.map((x) => x.row));
+    for (const r of geoValid) if (cenRowSet.has(r.row)) addCode(r, 'CENTROID_PLACEHOLDER');
+    const ex = hygiene.centroidRows.slice(0, 3).map((x) => `第 ${x.row} 行≈${x.city}中心（${x.distanceMeters} m）`).join('；');
+    addIssue({
+      code: 'CENTROID_PLACEHOLDER',
+      severity: 'warning',
+      rows: hygiene.centroidRows.slice(0, 30).map((x) => x.row),
+      message: `发现 ${hygiene.centroidRows.length} 行疑似省会/直辖市中心质心占位（${ex}）；若为地名地理编码补值请核实（参考 CoordinateCleaner cc_cen）。`,
+    });
+  }
+
+  // ---- 5c. 局地空间离群点检测（中位数 + MAD，全国分散数据自动跳过） ----
+  const spatialOutliers = detectSpatialOutliers(geoValid);
+  if (spatialOutliers.length > 0) {
+    const outlierRowSet = new Set(spatialOutliers.map((o) => o.row));
+    for (const r of geoValid) {
+      if (outlierRowSet.has(r.row)) addCode(r, 'SPATIAL_OUTLIER');
+    }
+    const examples = spatialOutliers.slice(0, 5).map((o) => `第 ${o.row} 行${o.label ? `（${o.label}）` : ''} 距中位中心 ${o.distanceKm} km`);
+    addIssue({
+      code: 'SPATIAL_OUTLIER',
+      severity: 'warning',
+      rows: spatialOutliers.slice(0, 30).map((o) => o.row),
+      message: `检测到 ${spatialOutliers.length} 个潜在空间离群点（阈值 ${spatialOutliers[0].thresholdKm} km）：${examples.join('；')}。请确认是否为录入错位或跨区飞点。`,
+    });
+  }
+
+  // ---- 6. 统计、科学审计与结论 ----
+  const NON_EXCLUSION_CODES = new Set([
+    'SWAPPED_LON_LAT', 'DMS_NORMALIZED', 'LOW_PRECISION', 'DUP_POINT', 'OUTSIDE_CHINA',
+    'CRS_OVERRIDE', 'SPATIAL_OUTLIER', 'EQUAL_LON_LAT', 'CENTROID_PLACEHOLDER',
+    'COMBINED_COORD_SPLIT', 'SHEET_AUTO_SELECTED', 'PROJECTED_COORDS_DETECTED',
+  ]);
   const errorRecords = records.filter((r) => r.status === 'error');
   // 剔除原因只列错误级代码：反序/度分秒/低精度等「已修正/提醒」代码不应当成被剔除的理由。
   const excludedRows = errorRecords.map((r) => {
@@ -455,6 +583,10 @@ function analyzeTable(dataset, options) {
     duplicateGroups: duplicateGroups.length,
     duplicateRows: duplicateRows.length,
     outsideChinaRows: regionChina ? outside.length : 0,
+    spatialOutlierRows: spatialOutliers.length,
+    equalCoordRows: hygiene.equalRows.length,
+    centroidPlaceholderRows: hygiene.centroidRows.length,
+    combinedSplitRows: columns.combinedSplit ? columns.combinedSplitCount : 0,
     inChinaRows: inChina.length,
     perRowCrsRows: validHasPerRowCrs ? validRecords.filter((r) => hasPerRowCrs && dataset.perRowCrs[r.index] != null).length : 0,
     crsCounts,
@@ -467,14 +599,22 @@ function analyzeTable(dataset, options) {
     if (validRecords.length === 0 && !issues.some((i) => i.severity === 'error')) {
       addIssue({ code: 'NO_VALID_ROWS', severity: 'error', message: '没有任何一行可以解析为有效经纬度。' });
     }
-  } else if (missingCrs.length > 0) {
+  } else if (projectedNeedsConfirm || missingCrs.length > 0) {
     verdict = 'needs_confirmation';
   } else {
     verdict = 'ready';
   }
 
+  const wgs84ForAudit = [];
   const points = validRecords.map((r) => {
-    const [lon, lat] = displayPoint(r);
+    const [lon, lat] = projectedNeedsConfirm && projectedHint?.suggestedCrs && isValidProjectedRange(r.lon, r.lat, projectedHint.suggestedCrs)
+      ? toWgs84(r.lon, r.lat, projectedHint.suggestedCrs)
+      : r.sourceCrs && !isGeographic(r.sourceCrs)
+        ? toWgs84(r.lon, r.lat, r.sourceCrs)
+        : [r.lon, r.lat];
+    if (Number.isFinite(lon) && Number.isFinite(lat) && Math.abs(lon) <= 180 && Math.abs(lat) <= 90) {
+      wgs84ForAudit.push({ lon, lat });
+    }
     const fixed = r.swapped || r.dms || r.codes.length > 0;
     const codes = r.codes.length > 0 ? `（${r.codes.join('、')}）` : '';
     return {
@@ -485,6 +625,7 @@ function analyzeTable(dataset, options) {
       title: `${r.label ? `${r.label} · ` : ''}第 ${r.row} 行${codes}`,
     };
   });
+  const scienceAudit = runSpatialScienceAudit(wgs84ForAudit, { duplicateRows: duplicateRows.length });
 
   const sources = [...new Set(validRecords.map((r) => r.sourceCrs ?? 'unknown'))].sort();
 
@@ -503,6 +644,7 @@ function analyzeTable(dataset, options) {
       encoding: dataset.encoding,
       delimiter: dataset.delimiter,
       sheetName: dataset.sheetName,
+      sheetAutoSelected: Boolean(dataset.sheetAutoSelected),
     },
     mapping: {
       kind: 'table',
@@ -512,6 +654,7 @@ function analyzeTable(dataset, options) {
       label: columns.labelName,
       notes: [...columns.notes],
       swapped: Boolean(swapEvidence),
+      combinedSplit: Boolean(columns.combinedSplit),
     },
     crs: {
       resolution,
@@ -521,8 +664,10 @@ function analyzeTable(dataset, options) {
       hintEvidence: dataset.fromHint ? dataset.fromHint.evidence : null,
       hypotheses,
       questionForUser,
+      projectedHint,
     },
     stats,
+    scienceAudit,
     issues,
     issueCounts: countIssues(issues),
     excludedRows,
@@ -555,9 +700,10 @@ function analyzeGeoJson(dataset, options) {
     });
   } else {
     crs = declaredCrs.crs;
-    resolution = declaredCrs.raw ? 'explicit' : 'geojson';
+    resolution = declaredCrs.raw ? 'explicit' : declaredCrs.formatDefault ? declaredCrs.formatDefault.toLowerCase() : 'geojson';
     if (!declaredCrs.raw) {
-      addIssue({ code: 'CRS_DEFAULT', severity: 'info', message: 'GeoJSON 未声明坐标系，按 RFC 7946 约定视为 WGS84。' });
+      const label = declaredCrs.formatDefault ? `${declaredCrs.formatDefault} 规范` : 'RFC 7946 约定';
+      addIssue({ code: 'CRS_DEFAULT', severity: 'info', message: `${declaredCrs.formatDefault ?? 'GeoJSON'} 未声明坐标系，按 ${label} 视为 WGS84。` });
     }
   }
 
@@ -604,6 +750,12 @@ function analyzeGeoJson(dataset, options) {
           rec.status = 'error';
           rec.codes.push('OUT_OF_RANGE');
           addIssue({ code: 'OUT_OF_RANGE', severity: 'error', row: fi + 1, message: `第 ${fi + 1} 个要素的投影坐标超出 EPSG:3857 范围（${preview(pos[0])}, ${preview(pos[1])}）。` });
+        }
+      } else if (crs && isProjectedCrsId(crs)) {
+        if (!isValidProjectedRange(rec.lon, rec.lat, crs)) {
+          rec.status = 'error';
+          rec.codes.push('OUT_OF_RANGE');
+          addIssue({ code: 'OUT_OF_RANGE', severity: 'error', row: fi + 1, message: `第 ${fi + 1} 个要素的投影坐标超出 ${getCrsLabel(crs)} 范围（${preview(pos[0])}, ${preview(pos[1])}）。` });
         }
       } else if (Math.abs(rec.lon) > 180 || Math.abs(rec.lat) > 90) {
         rec.status = 'error';
@@ -681,7 +833,7 @@ function analyzeGeoJson(dataset, options) {
   }
 
   // 中国范围合理性（仅对地理坐标）
-  const geoValid = validRecords.filter((r) => r.sourceCrs !== 'epsg3857');
+  const geoValid = validRecords.filter((r) => !r.sourceCrs || isGeographic(r.sourceCrs));
   const inChina = geoValid.filter((r) => insideChina(r.lon, r.lat));
   const outside = geoValid.filter((r) => !insideChina(r.lon, r.lat));
   const regionMode = options.region ?? 'auto';
@@ -752,15 +904,20 @@ function analyzeGeoJson(dataset, options) {
 
   const points = validRecords.map((r) => {
     const [lon, lat] = displayPoint(r);
+    const fixed = r.codes.length > 0;
     const codes = r.codes.length > 0 ? `（${r.codes.join('、')}）` : '';
     return {
       lon,
       lat,
-      status: r.codes.length > 0 ? 'fixed' : 'ok',
+      status: fixed ? 'fixed' : 'ok',
       label: r.label,
       title: `${r.label ? `${r.label} · ` : ''}要素 ${r.row}${codes}`,
     };
   });
+  const scienceAudit = runSpatialScienceAudit(
+    points.filter((p) => Number.isFinite(p.lon) && Number.isFinite(p.lat)),
+    { duplicateRows: 0 },
+  );
 
   return {
     tool: TOOL_NAME,
@@ -797,6 +954,7 @@ function analyzeGeoJson(dataset, options) {
       questionForUser,
     },
     stats,
+    scienceAudit,
     issues,
     issueCounts: countIssues(issues),
     excludedRows,
@@ -819,10 +977,19 @@ export function toPublicSummary(analysis, options = {}) {
   const excludedRows = analysis.excludedRows.slice(0, maxExcluded);
   const nextSteps = [];
   if (analysis.verdict === 'blocked') {
-    nextSteps.push('根据 issues 中的阻断项（error）修正输入文件或参数后重新调用 geodoctor_inspect。');
+    if (analysis.crs?.projectedHint?.suggestedCrs) {
+      nextSteps.push(`检测到投影坐标 ${analysis.crs.projectedHint.label ?? analysis.crs.projectedHint.suggestedCrs}；如确认无误，请传入 from="${analysis.crs.projectedHint.suggestedCrs}" 重新调用 geodoctor_inspect 或 geodoctor_convert。`);
+    } else {
+      nextSteps.push('根据 issues 中的阻断项（error）修正输入文件或参数后重新调用 geodoctor_inspect。');
+    }
   } else if (analysis.verdict === 'needs_confirmation') {
-    nextSteps.push('把 crs.questionForUser 与 crs.hypotheses 的位移表展示给用户，请用户确认数据来源坐标系（只问这一个问题）。');
-    nextSteps.push('确认后调用 geodoctor_convert 并传入 from=确认的坐标系；不要把假设当结论。');
+    if (analysis.crs?.projectedHint?.kind === 'gk_zone' && analysis.crs.projectedHint.suggestedCrs) {
+      nextSteps.push(`把 crs.questionForUser 展示给用户确认落点位置；确认后调用 geodoctor_convert({ path, from: "${analysis.crs.projectedHint.suggestedCrs}" })。`);
+    } else {
+      nextSteps.push('把 crs.questionForUser 与 crs.hypotheses 的位移表展示给用户，请用户确认数据来源坐标系（只问这一个问题）。');
+      nextSteps.push('若用户不确定或忘记来源：① 优先问是否有同区域参考文件或 1 个已知地标坐标，调用 geodoctor_diagnose_crs 反推；② 都没有时可调用 geodoctor_convert({ path, hypothesisPreview: true }) 导出三假设对照图层拖进 QGIS 叠底图确认。');
+      nextSteps.push('确认后调用 geodoctor_convert 并传入 from=确认的坐标系；不要把假设当结论。');
+    }
   } else {
     nextSteps.push('来源坐标系已确定；如需清洗、转换并生成报告，调用 geodoctor_convert（from 可省略）。');
   }
@@ -838,6 +1005,7 @@ export function toPublicSummary(analysis, options = {}) {
     mapping: analysis.mapping,
     crs: analysis.crs,
     stats: analysis.stats,
+    scienceAudit: analysis.scienceAudit ?? null,
     issueCounts,
     issueTotal: sorted.length,
     issues: sorted.slice(0, maxIssues),
@@ -852,7 +1020,7 @@ export function toPublicSummary(analysis, options = {}) {
 export function requireCrs(value, fieldName) {
   const crs = normalizeCrsName(value);
   if (!crs) {
-    throw new GeodoctorError('INVALID_CRS', `无法识别的${fieldName}：${value}`, '支持 wgs84、cgcs2000、gcj02、bd09、epsg3857，也可写 EPSG:4326、高德、百度 等别名。');
+    throw new GeodoctorError('INVALID_CRS', `无法识别的${fieldName}：${value}`, '支持 wgs84、cgcs2000、gcj02、bd09、epsg3857，以及 CGCS2000 3°/6° 高斯-克吕格（如 EPSG:4527）和 WGS84 UTM（如 EPSG:32650）。');
   }
   return crs;
 }

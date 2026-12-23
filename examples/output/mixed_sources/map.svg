@@ -1,9 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="880" height="560" viewBox="0 0 880 560" role="img" aria-label="五源混合样点统一（合成示例），共 8 个点位" font-family="system-ui, -apple-system, 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', sans-serif">
-  <title>五源混合样点统一（合成示例）</title>
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="560" viewBox="0 0 880 560" role="img" aria-label="五源混合坐标系一键统一（合成示例），共 8 个点位" font-family="system-ui, -apple-system, 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', sans-serif">
+  <title>五源混合坐标系一键统一（合成示例）</title>
   <desc>共 8 个点位；正常 2 个、已修正 6 个；局部等距圆柱投影示意，仅展示点位，不含行政界线。</desc>
   <rect x="0" y="0" width="880" height="560" fill="#ffffff"/>
   <g class="header">
-    <text x="32" y="42" font-size="22" font-weight="700" fill="#0f172a" font-family="system-ui, -apple-system, 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', sans-serif">五源混合样点统一（合成示例）</text>
+    <text x="32" y="42" font-size="22" font-weight="700" fill="#0f172a" font-family="system-ui, -apple-system, 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', sans-serif">五源混合坐标系一键统一（合成示例）</text>
     <text x="32" y="66" font-size="13" fill="#64748b" font-family="system-ui, -apple-system, 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', sans-serif">8 个有效样点 · 目标坐标系 WGS84 · 点位为示意投影</text>
   </g>
   <rect class="plot-bg" x="24" y="84" width="832" height="428" rx="12" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>

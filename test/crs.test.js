@@ -61,7 +61,7 @@ describe('normalizeCrsName', () => {
   });
 
   test('未知 / 空值 / 不支持的 EPSG 返回 null', () => {
-    for (const raw of [null, undefined, '', '   ', 'EPSG:4547', 'beijing54', '随便写的', 12345]) {
+    for (const raw of [null, undefined, '', '   ', 'EPSG:2436', 'beijing54', '随便写的', 12345]) {
       assert.equal(normalizeCrsName(raw), null, String(raw));
     }
   });

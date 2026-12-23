@@ -26,10 +26,13 @@ const LABEL_NAMES = new Set([
   'name', '名称', '地名', '地点', '位置', '站点', '站名', '样点', '样点名称', '采样点', '采样点名称', '点名', '样地名', 'site', 'sitename', 'station', 'stationname', 'location', 'place', 'label', 'title', 'plot', 'plotname', 'sample', 'samplename',
 ]);
 const ID_NAMES = new Set(['id', '编号', '点号', '样点编号', '采样点编号', '序号', 'no', 'code', 'siteid', 'sampleid']);
-const COMBINED_NAMES = new Set(['坐标', '坐标值', '点位坐标', '采样点坐标', '测量坐标', '平面坐标', 'points', 'location']);
+const COMBINED_NAMES = new Set([
+  '坐标', '坐标值', '点位坐标', '采样点坐标', '测量坐标', '平面坐标', '坐标串', '点坐标',
+  'points', 'location', 'wkt', 'geometry', 'geom', 'wkt坐标', 'wktgeometry', 'geomwkt', 'coord', 'coords', 'coordinates', 'latlon', 'lonlat', 'lnglat', 'latlng',
+]);
 
 function isCombinedHeader(n) {
-  return /(经纬度|latlon|lonlat)/.test(n) || COMBINED_NAMES.has(n);
+  return /(经纬度|latlon|lonlat|lnglat|latlng|^wkt|^geom)/.test(n) || COMBINED_NAMES.has(n);
 }
 
 // 说明/备注/单位类列名不参与经纬度识别（如「经度说明」「lat_note」）。

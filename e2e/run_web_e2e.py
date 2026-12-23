@@ -219,9 +219,9 @@ def main() -> int:
             # Artifacts produced by the real host during the browser conversation
             files = sorted(x.name for x in out_dir.glob("*")) if out_dir.exists() else []
             expected_files = sorted(
-                ["manifest.json", "map.svg", "messy_field_samples_clean.csv", "messy_field_samples_clean.geojson", "report.html", "report.md"]
+                ["manifest.json", "map.svg", "messy_field_samples_clean.csv", "messy_field_samples_clean.geojson", "report.html", "report.md", "reproduce.py"]
             )
-            check("Web UI 第 2 轮：6 个输出文件落盘", files == expected_files, ",".join(files))
+            check("Web UI 第 2 轮：7 个输出文件落盘", files == expected_files, ",".join(files))
             man_ok = False
             if (out_dir / "manifest.json").exists():
                 man = json.loads((out_dir / "manifest.json").read_text(encoding="utf-8"))

@@ -69,7 +69,7 @@ describe('GeodoctorSkillProvider', () => {
 
   test('SKILL.md 关键内容完备（红线、工作流、示例）', () => {
     const text = readFileSync(join(PROJECT_ROOT, 'skills', 'geodoctor', 'SKILL.md'), 'utf8');
-    for (const keyword of ['needs_confirmation', 'questionForUser', 'hypotheses', 'dryRun', '审图号', '往返误差', 'excluded', 'methodText', 'reportPath', '不编造', '标准工作流', '示例 1', '示例 3']) {
+    for (const keyword of ['needs_confirmation', 'questionForUser', 'hypotheses', 'dryRun', '审图号', '往返误差', 'excluded', 'methodText', 'reportPath', '不编造', 'geodoctor_diagnose_crs', 'geodoctor_verify', 'hypothesisPreview']) {
       assert.ok(text.includes(keyword), `SKILL.md 缺少「${keyword}」`);
     }
   });

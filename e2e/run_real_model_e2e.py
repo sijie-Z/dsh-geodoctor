@@ -108,7 +108,7 @@ def verify_outputs(out_dir: Path, source: Path) -> tuple[bool, str]:
         return False, "manifest.json 缺失"
     man = json.loads(man_path.read_text(encoding="utf-8"))
     kinds = [o["kind"] for o in man["outputs"]]
-    if kinds != ["clean_csv", "clean_geojson", "report_html", "report_md", "map_svg"]:
+    if kinds != ["clean_csv", "clean_geojson", "reproduce_py", "report_html", "report_md", "map_svg"]:
         return False, f"outputs={kinds}"
     for o in man["outputs"]:
         p = Path(o["path"])
@@ -116,7 +116,7 @@ def verify_outputs(out_dir: Path, source: Path) -> tuple[bool, str]:
             return False, f"{o['kind']} 哈希不一致"
     if man["input"]["sha256"] != sha256_file(source):
         return False, "input.sha256 不一致"
-    return True, f"5 outputs OK; meanShift={man['shift']['meanMeters']} m"
+    return True, f"6 outputs OK; meanShift={man['shift']['meanMeters']} m"
 
 
 def main() -> int:

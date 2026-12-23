@@ -1,6 +1,8 @@
 /**
- * 坐标数值解析：十进制度、度分秒（含方向字母/中文方向/全角符号）、空格或冒号分隔的 DMS。
+ * 坐标数值解析：十进制度、度分秒（含方向字母/中文方向/全角符号）、空格或冒号分隔的 DMS，
+ * 以及合并坐标列与 WKT/EWKT（复用开源 wellknown）。
  */
+import { parse as parseWkt } from 'wellknown';
 
 const EMPTY_TOKENS = new Set(['', '-', '--', '—', '–', 'na', 'n/a', 'null', 'none', 'nan', '无', '空', '缺失', '/', '?', '？']);
 
@@ -159,4 +161,79 @@ export function decimalPlacesOf(raw) {
   let places = m[4] !== undefined ? m[4].length : m[5] !== undefined ? m[5].length : 0;
   if (m[6]) places -= Number(m[6]);
   return Math.max(0, places);
+}
+
+/**
+ * 解析单列合并坐标或 WKT / EWKT 写法，拆出原始 (lonRaw, latRaw) 与可选 srid。
+ * 支持：
+ * - EWKT / WKT：SRID=4326;POINT(116.404 39.915)、POINT Z (116.404 39.915 50)
+ * - 带括号/方括号：(116.404, 39.915)、[116.404, 39.915]
+ * - 逗号/分号/顿号/斜杠：116.404, 39.915、116°23′29″E, 39°54′15″N
+ * - 带标签：经度:116.404 纬度:39.915、lon=116.404, lat=39.915
+ * - 空白分隔的两个数值：116.404 39.915
+ *
+ * @param {unknown} raw
+ * @returns {{ kind: 'pair'|'empty'|'invalid', lonRaw: string, latRaw: string, srid?: string|null, format?: 'ewkt'|'wkt'|'delimited'|'labeled'|'whitespace' }}
+ */
+export function parseCombinedCoord(raw) {
+  if (raw === null || raw === undefined) return { kind: 'empty', lonRaw: '', latRaw: '' };
+  let s = normalizeCoordText(raw).trim();
+  if (EMPTY_TOKENS.has(s.toLowerCase())) return { kind: 'empty', lonRaw: '', latRaw: '' };
+
+  // 1) EWKT / WKT（复用开源 wellknown，支持 POINT / POINT Z / 逗号空格等写法）
+  let srid = null;
+  let wktBody = s;
+  const sridMatch = /^srid\s*=\s*(\d+)\s*;\s*(.+)$/i.exec(s);
+  if (sridMatch) {
+    srid = sridMatch[1];
+    wktBody = sridMatch[2].trim();
+  }
+  if (/^point(?:\s+[zm]{1,2})?\s*\(/i.test(wktBody)) {
+    const geom = parseWkt(wktBody);
+    if (geom && geom.type === 'Point' && Array.isArray(geom.coordinates) && geom.coordinates.length >= 2) {
+      const [lon, lat] = geom.coordinates;
+      if (Number.isFinite(lon) && Number.isFinite(lat)) {
+        return { kind: 'pair', lonRaw: String(lon), latRaw: String(lat), srid, format: srid ? 'ewkt' : 'wkt' };
+      }
+    }
+    return { kind: 'invalid', lonRaw: String(raw), latRaw: '' };
+  }
+
+  // 2) 带前缀标签（如「经度:116.404 纬度:39.915」/「lon=116.4, lat=39.9」；注意 normalizeCoordText 会把「度」替换为「°」）
+  const labeledLon = /(?:经[度°]|lon|lng|longitude|E)\s*[:=：]\s*([+-]?\d+(?:\.\d+)?(?:\s*°[^,;，；\s]*)?)/i.exec(s);
+  const labeledLat = /(?:纬[度°]|lat|latitude|N)\s*[:=：]\s*([+-]?\d+(?:\.\d+)?(?:\s*°[^,;，；\s]*)?)/i.exec(s);
+  if (labeledLon && labeledLat) {
+    const p1 = parseCoordValue(labeledLon[1]);
+    const p2 = parseCoordValue(labeledLat[1]);
+    if (p1.value !== null && p2.value !== null && p1.kind !== 'invalid' && p2.kind !== 'invalid') {
+      return { kind: 'pair', lonRaw: labeledLon[1].trim(), latRaw: labeledLat[1].trim(), srid: null, format: 'labeled' };
+    }
+  }
+
+  // 3) 去掉外层成对括号 / 方括号
+  if ((s.startsWith('(') && s.endsWith(')')) || (s.startsWith('[') && s.endsWith(']')) || (s.startsWith('（') && s.endsWith('）'))) {
+    s = s.slice(1, -1).trim();
+  }
+
+  // 4) 逗号 / 分号 / 顿号 / 竖线分隔
+  const sepParts = s.split(/[,;，；、|]+/).map((p) => p.trim()).filter(Boolean);
+  if (sepParts.length === 2) {
+    const p1 = parseCoordValue(sepParts[0]);
+    const p2 = parseCoordValue(sepParts[1]);
+    if (p1.value !== null && p2.value !== null && p1.kind !== 'invalid' && p2.kind !== 'invalid') {
+      return { kind: 'pair', lonRaw: sepParts[0], latRaw: sepParts[1], srid: null, format: 'delimited' };
+    }
+  }
+
+  // 5) 空白分隔的两段（避免把三段式 DMS「116 23 29」误拆）
+  const wsParts = s.split(/\s+/).filter(Boolean);
+  if (wsParts.length === 2) {
+    const p1 = parseCoordValue(wsParts[0]);
+    const p2 = parseCoordValue(wsParts[1]);
+    if (p1.value !== null && p2.value !== null && p1.kind !== 'invalid' && p2.kind !== 'invalid') {
+      return { kind: 'pair', lonRaw: wsParts[0], latRaw: wsParts[1], srid: null, format: 'whitespace' };
+    }
+  }
+
+  return { kind: 'invalid', lonRaw: String(raw), latRaw: '' };
 }

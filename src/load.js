@@ -10,6 +10,18 @@ import { isZipBuffer, readXlsx } from './xlsx.js';
 import { detectColumns, normalizeHeader } from './columns.js';
 import { normalizeCrsName, extractCrsHintFromText } from './crs.js';
 import { detectGeoJsonCrs, summarizeGeoJson } from './geojson.js';
+import { parseCombinedCoord } from './parse.js';
+import { parseKmlOrGpx } from './adapters/kml-gpx.js';
+import { parseShapefileZip } from './adapters/shapefile.js';
+
+/** 剥离 Windows 拖拽路径自带的首尾引号与不可见空白字符。 */
+export function cleanInputPath(rawPath) {
+  let s = String(rawPath ?? '').replace(/[\u200B-\u200D\uFEFF]/g, '').trim();
+  if ((s.startsWith('"') && s.endsWith('"')) || (s.startsWith("'") && s.endsWith("'"))) {
+    s = s.slice(1, -1).trim();
+  }
+  return s;
+}
 
 /** 计算 Buffer 的 SHA-256（小写十六进制）。 */
 export function sha256Hex(buffer) {
@@ -28,11 +40,18 @@ export function detectFormat(filePath, buffer) {
     throw new GeodoctorError('XLS_LEGACY_UNSUPPORTED', '暂不支持旧版 .xls 二进制格式。', '请在 Excel/WPS 中「另存为 .xlsx 或 .csv」后重试。');
   }
   if (ext === '.xlsx' || ext === '.xlsm') return 'xlsx';
+  if (ext === '.zip') return 'shapefile';
+  if (ext === '.kml') return 'kml';
+  if (ext === '.gpx') return 'gpx';
   if (['.csv', '.tsv', '.txt'].includes(ext)) return 'csv';
   if (['.geojson', '.json'].includes(ext)) return 'geojson';
   if (buffer.length >= 2 && isZipBuffer(buffer)) return 'xlsx';
   const head = Buffer.from(buffer.subarray(0, 1024)).toString('utf8').trimStart();
   if (head.startsWith('{') || head.startsWith('[')) return 'geojson';
+  if (head.startsWith('<')) {
+    if (/<gpx[\s>]/i.test(head)) return 'gpx';
+    if (/<kml[\s>]/i.test(head)) return 'kml';
+  }
   return 'csv';
 }
 
@@ -91,7 +110,8 @@ function resolveOptions(options, headers) {
  * @param {string} filePath
  * @param {{ sheet?: string|number, header?: boolean, delimiter?: string, encoding?: string, lonColumn?: string|number, latColumn?: string|number, from?: string }} [options]
  */
-export function loadSource(filePath, options = {}) {
+export function loadSource(rawFilePath, options = {}) {
+  const filePath = cleanInputPath(rawFilePath);
   if (!filePath || typeof filePath !== 'string') {
     throw new GeodoctorError('INVALID_INPUT', '请提供数据文件路径。');
   }
@@ -113,12 +133,19 @@ export function loadSource(filePath, options = {}) {
       throw new GeodoctorError(
         'INVALID_CRS',
         `无法识别的坐标系：${options.from}`,
-        '支持 wgs84、cgcs2000、gcj02、bd09、epsg3857，也可写 EPSG:4326、高德、百度 等别名。',
+        '支持 wgs84、cgcs2000、gcj02、bd09、epsg3857，以及 CGCS2000 3°/6° 高斯-克吕格（如 EPSG:4527）和 WGS84 UTM（如 EPSG:32650）。',
       );
     }
   }
 
   const format = detectFormat(filePath, buffer);
+  if (format === 'shapefile') {
+    throw new GeodoctorError(
+      'ASYNC_REQUIRED',
+      'Shapefile（.zip）需要使用异步入口 loadSourceAsync / analyzeDatasetAsync。',
+      '在 DSH 插件或 CLI 中会自动走异步管线。',
+    );
+  }
   const base = {
     inputPath: filePath,
     fileName: basename(filePath),
@@ -141,7 +168,16 @@ export function loadSource(filePath, options = {}) {
     return { ...base, kind: 'geojson', geo: obj, geoInfo, declaredCrs: declared };
   }
 
+  if (format === 'kml' || format === 'gpx') {
+    const text = decodeText(buffer, { encoding: options.encoding }).text;
+    const obj = parseKmlOrGpx(text, format);
+    const geoInfo = summarizeGeoJson(obj);
+    const declared = { crs: 'wgs84', raw: null, unsupported: null, formatDefault: format.toUpperCase() };
+    return { ...base, kind: 'geojson', geo: obj, geoInfo, declaredCrs: declared };
+  }
+
   if (format === 'xlsx') {
+    const hasExplicitSheet = options.sheet !== undefined && options.sheet !== null && String(options.sheet).trim() !== '';
     let xlsx;
     try {
       xlsx = readXlsx(buffer, { sheet: options.sheet });
@@ -155,6 +191,51 @@ export function loadSource(filePath, options = {}) {
     try {
       return buildTableDataset(base, matrix, { ...options, encoding: 'xlsx', sheetName: xlsx.sheetName, sheetNames: xlsx.sheetNames });
     } catch (error) {
+      if (
+        !hasExplicitSheet &&
+        error instanceof GeodoctorError &&
+        (error.code === 'EMPTY_FILE' || error.code === 'NO_POINT_COLUMNS') &&
+        xlsx.sheetNames.length > 1
+      ) {
+        const candidates = [];
+        const skippedSheets = [xlsx.sheetName];
+        for (let idx = 0; idx < xlsx.sheetNames.length; idx += 1) {
+          const name = xlsx.sheetNames[idx];
+          if (name === xlsx.sheetName) continue;
+          try {
+            const alt = readXlsx(buffer, { sheet: name });
+            const altMatrix = alt.rows.map((row) => row.map((cell) => (cell === null || cell === undefined ? '' : String(cell))));
+            const ds = buildTableDataset(base, altMatrix, {
+              ...options,
+              encoding: 'xlsx',
+              sheetName: alt.sheetName,
+              sheetNames: alt.sheetNames,
+            });
+            candidates.push({ index: idx, name: alt.sheetName, dataset: ds });
+          } catch {
+            skippedSheets.push(name);
+          }
+        }
+        if (candidates.length === 1) {
+          const picked = candidates[0].dataset;
+          picked.sheetAutoSelected = true;
+          picked.skippedSheets = skippedSheets;
+          picked.columns.notes.push(
+            `第一个工作表「${xlsx.sheetName}」未识别出坐标列，已自动切换到工作表「${picked.sheetName}」。`,
+          );
+          return picked;
+        }
+        if (candidates.length > 1) {
+          const summary = candidates
+            .map((c) => `${c.index}:${c.name}（${c.dataset.columns.lonName} / ${c.dataset.columns.latName}）`)
+            .join('、');
+          throw new GeodoctorError(
+            'MULTI_SHEET_AMBIGUOUS',
+            `工作簿中有多个工作表都包含坐标列：${summary}。`,
+            `请通过 sheet 参数指定要体检的工作表（如 sheet: "${candidates[0].name}"）。`,
+          );
+        }
+      }
       if (error instanceof GeodoctorError && (error.code === 'EMPTY_FILE' || error.code === 'NO_POINT_COLUMNS') && xlsx.sheetNames.length > 1) {
         const list = xlsx.sheetNames.map((name, i) => `${i}:${name}`).join('、');
         error.hint = `${error.hint ? `${error.hint} ` : ''}该工作簿包含多个工作表（${list}），可用 sheet 参数指定要读取的工作表。`;
@@ -166,6 +247,59 @@ export function loadSource(filePath, options = {}) {
   const decoded = decodeText(buffer, { encoding: options.encoding });
   const parsed = parseCsv(decoded.text, { delimiter: normalizeDelimiterOption(options.delimiter) });
   return buildTableDataset(base, parsed.rows, { ...options, encoding: decoded.encoding, delimiter: parsed.delimiter, rowLines: parsed.rowLines });
+}
+
+/**
+ * 异步装载数据源（完整支持 .zip 打包 Shapefile，其余格式直接复用同步 loadSource）。
+ * @param {string} rawFilePath
+ * @param {object} [options]
+ */
+export async function loadSourceAsync(rawFilePath, options = {}) {
+  const filePath = cleanInputPath(rawFilePath);
+  if (!filePath || typeof filePath !== 'string') {
+    throw new GeodoctorError('INVALID_INPUT', '请提供数据文件路径。');
+  }
+  let stat;
+  try {
+    stat = statSync(filePath);
+  } catch {
+    throw new GeodoctorError('FILE_NOT_FOUND', `找不到文件：${filePath}`, '请检查路径是否正确（相对路径以当前工作目录为准）。');
+  }
+  if (!stat.isFile()) throw new GeodoctorError('FILE_NOT_FOUND', `不是文件：${filePath}`);
+  const buffer = readFileSync(filePath);
+  if (buffer.length === 0) throw new GeodoctorError('EMPTY_FILE', `文件为空：${filePath}`);
+
+  const format = detectFormat(filePath, buffer);
+  if (format !== 'shapefile') {
+    return loadSource(filePath, options);
+  }
+
+  let explicitFrom = null;
+  if (options.from !== undefined && options.from !== null && String(options.from).trim() !== '') {
+    explicitFrom = normalizeCrsName(options.from);
+    if (!explicitFrom) {
+      throw new GeodoctorError(
+        'INVALID_CRS',
+        `无法识别的坐标系：${options.from}`,
+        '支持 wgs84、cgcs2000、gcj02、bd09、epsg3857，以及 CGCS2000 高斯-克吕格 / WGS84 UTM EPSG 代码。',
+      );
+    }
+  }
+  const { geo, declaredCrs, layerCount } = await parseShapefileZip(buffer);
+  const geoInfo = summarizeGeoJson(geo);
+  return {
+    inputPath: filePath,
+    fileName: basename(filePath),
+    format: 'shapefile',
+    bytes: buffer.length,
+    sha256: sha256Hex(buffer),
+    explicitFrom,
+    kind: 'geojson',
+    geo,
+    geoInfo,
+    declaredCrs,
+    layerCount,
+  };
 }
 
 /** 统一分隔符写法：'tab' / '\\t' -> 制表符；空值 -> 自动嗅探。 */
@@ -272,10 +406,41 @@ function buildTableDataset(base, matrix, options) {
   }
 
   const overrides = resolveOptions(options, headers);
-  const lonIndex = overrides.lonIndex ?? detected.lonIndex;
-  const latIndex = overrides.latIndex ?? detected.latIndex;
-  const lonSource = overrides.lonSource ?? detected.lonSource;
-  const latSource = overrides.latSource ?? detected.latSource;
+  let lonIndex = overrides.lonIndex ?? detected.lonIndex;
+  let latIndex = overrides.latIndex ?? detected.latIndex;
+  let lonSource = overrides.lonSource ?? detected.lonSource;
+  let latSource = overrides.latSource ?? detected.latSource;
+  let combinedSplit = false;
+  let combinedPairs = null;
+  let combinedSplitCount = 0;
+  let combinedSridHint = null;
+
+  // 若无独立经纬列且用户未手动覆盖，但识别到了合并坐标列 / WKT 列，自动尝试拆解。
+  if ((lonIndex === null || latIndex === null) && overrides.lonIndex === undefined && overrides.latIndex === undefined && detected.combinedIndex !== null) {
+    const colIdx = detected.combinedIndex;
+    const parsedPairs = rows.map((cells) => parseCombinedCoord(cells[colIdx]));
+    const hitCount = parsedPairs.filter((p) => p.kind === 'pair').length;
+    if (hitCount > 0) {
+      combinedSplit = true;
+      combinedSplitCount = hitCount;
+      combinedPairs = {
+        columnName: detected.combinedName,
+        lonCells: parsedPairs.map((p) => (p.kind === 'pair' ? p.lonRaw : p.kind === 'empty' ? '' : p.lonRaw)),
+        latCells: parsedPairs.map((p) => (p.kind === 'pair' ? p.latRaw : '')),
+      };
+      lonIndex = colIdx;
+      latIndex = colIdx;
+      lonSource = 'combined';
+      latSource = 'combined';
+      detected.notes.push(`自动拆解合并坐标列「${detected.combinedName}」（成功拆分 ${hitCount}/${rows.length} 行，原始列保留不变）。`);
+      // 若 EWKT 含一致的 SRID 声明，提取为线索
+      const srids = [...new Set(parsedPairs.map((p) => p.srid).filter(Boolean))];
+      if (srids.length === 1) {
+        const sridCrs = normalizeCrsName(`EPSG:${srids[0]}`);
+        if (sridCrs) combinedSridHint = { crs: sridCrs, evidence: `EWKT SRID=${srids[0]}`, source: 'ewkt' };
+      }
+    }
+  }
 
   if (lonIndex === null || latIndex === null) {
     const combined = detected.combinedIndex !== null ? `检测到合并坐标列「${detected.combinedName}」，请先拆成经度、纬度两列。` : '';
@@ -297,7 +462,7 @@ function buildTableDataset(base, matrix, options) {
       `可用列：${headers.map((h, i) => `${i}:${h}`).join('，')}。请用 lonColumn / latColumn 指定列名或 0 起始的列序号。${twoRowHint ? ` ${twoRowHint}` : ''}`,
     );
   }
-  if (lonIndex === latIndex) {
+  if (!combinedSplit && lonIndex === latIndex) {
     throw new GeodoctorError('NO_POINT_COLUMNS', '经度列与纬度列指向了同一列，请用 lonColumn / latColumn 分别指定。');
   }
 
@@ -318,6 +483,8 @@ function buildTableDataset(base, matrix, options) {
   if (detected.headerCrs && fileHint && detected.headerCrs.crs !== fileHint.crs) {
     // 两个线索互相矛盾时不擅自选一个，交给用户显式确认（needs_confirmation）。
     detected.notes.push(`表头线索（${detected.headerCrs.crs}）与文件名线索（${fileHint.crs}）不一致，无法自动判断来源坐标系，请用 from 显式指定。`);
+  } else if (combinedSridHint) {
+    fromHint = combinedSridHint;
   } else if (detected.headerCrs) {
     fromHint = { ...detected.headerCrs, source: 'header' };
   } else if (fileHint) {
@@ -335,11 +502,14 @@ function buildTableDataset(base, matrix, options) {
     delimiter: options.delimiter ?? null,
     sheetName: options.sheetName ?? null,
     sheetNames: options.sheetNames ?? null,
+    sheetAutoSelected: false,
+    skippedSheets: null,
+    combinedPairs,
     columns: {
       lonIndex,
       latIndex,
-      lonName: headers[lonIndex],
-      latName: headers[latIndex],
+      lonName: combinedSplit ? `${detected.combinedName}（经度）` : headers[lonIndex],
+      latName: combinedSplit ? `${detected.combinedName}（纬度）` : headers[latIndex],
       lonSource,
       latSource,
       crsColumnIndex: detected.crsColumnIndex,
@@ -348,6 +518,8 @@ function buildTableDataset(base, matrix, options) {
       labelName: detected.labelName,
       combinedIndex: detected.combinedIndex,
       combinedName: detected.combinedName,
+      combinedSplit,
+      combinedSplitCount,
       headerCrs: detected.headerCrs,
       notes: [...detected.notes],
     },

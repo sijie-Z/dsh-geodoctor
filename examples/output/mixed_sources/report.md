@@ -1,9 +1,9 @@
-# GeoDoctor 体检报告 · 五源混合样点统一（合成示例）
+# GeoDoctor 体检报告 · 五源混合坐标系一键统一（合成示例）
 
 - 输入文件：`mixed_sources.csv`（CSV，8 条记录）
 - 结论：**体检通过** — 来源坐标系已确定，全部有效样点可进入转换与出图。
-- 生成时间：2026-12-22T13:43:38.869Z
-- 工具版本：GeoDoctor 0.1.1
+- 生成时间：2026-12-23T08:18:59.809Z
+- 工具版本：GeoDoctor 0.2.0
 
 ## 概览
 
@@ -20,15 +20,16 @@
 
 ## 数据预处理说明
 
-> 数据预处理说明：原始数据共 8 条记录，经 GeoDoctor 0.1.1 体检后纳入 8 条有效样点。原始坐标涉及 5 种坐标系（WGS84 2 条、GCJ-02（高德/腾讯） 2 条、BD-09（百度） 2 条、CGCS2000 1 条、EPSG:3857（Web 墨卡托） 1 条），已统一转换为 WGS84。转换引起的水平位移均值为 441.3 m、最大为 1347.9 m。GCJ-02/BD-09 偏移采用公开近似算法（境内 GCJ-02 往返误差 < 0.01 m；BD-09 公式固有往返误差 < 0.25 m，高纬东北角最大约 0.24 m），结果不可用于测绘或法定用途。原始文件 SHA-256 前 12 位为 8e038c510cb0，完整参数、剔除明细与输出文件校验值见 manifest.json。
+> 数据预处理说明：原始数据共 8 条记录，经 GeoDoctor 0.2.0 体检后纳入 8 条有效样点。原始坐标涉及 5 种坐标系（WGS84 2 条、GCJ-02（高德/腾讯） 2 条、BD-09（百度） 2 条、CGCS2000 1 条、EPSG:3857（Web 墨卡托） 1 条），已统一转换为 WGS84。转换引起的水平位移均值为 441.3 m、最大为 1347.9 m。GCJ-02/BD-09 偏移采用公开近似算法（境内 GCJ-02 往返误差 < 0.01 m；BD-09 公式固有往返误差 < 0.25 m，高纬东北角最大约 0.24 m），结果不可用于测绘或法定用途。原始文件 SHA-256 前 12 位为 8e038c510cb0，完整参数、剔除明细与输出文件校验值见 manifest.json（可运行 reproduce.py 或 geodoctor verify 复核）。
 
 ## 输出文件
 
-- 清洗后表格（CSV）：`examples\output\mixed_sources\mixed_sources_clean.csv`
-- 清洗后矢量（GeoJSON）：`examples\output\mixed_sources\mixed_sources_clean.geojson`
-- 体检报告（HTML）：`examples\output\mixed_sources\report.html`
-- 体检报告（Markdown）：`examples\output\mixed_sources\report.md`
-- 点位示意图（SVG）：`examples\output\mixed_sources\map.svg`
+- 清洗后表格（CSV）：`mixed_sources_clean.csv`
+- 清洗后矢量（GeoJSON）：`mixed_sources_clean.geojson`
+- 可复现加载脚本（Python）：`reproduce.py`
+- 体检报告（HTML）：`report.html`
+- 体检报告（Markdown）：`report.md`
+- 点位示意图（SVG）：`map.svg`
 
 ## 合规与隐私
 

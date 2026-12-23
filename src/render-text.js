@@ -1,7 +1,7 @@
 /**
  * 面向人与模型的纯文本渲染（CLI 与 DSH 工具共用）。
  */
-import { CRS_LABELS } from './crs.js';
+import { getCrsLabel } from './crs.js';
 
 const SEV_TAG = { error: '[ERROR]', warning: '[WARN] ', info: '[INFO] ' };
 const VERDICT_TEXT = {
@@ -11,7 +11,7 @@ const VERDICT_TEXT = {
 };
 
 function label(crs) {
-  return CRS_LABELS[crs] ?? crs ?? '未标明';
+  return getCrsLabel(crs);
 }
 
 function rowsText(issue) {
@@ -73,6 +73,11 @@ export function renderInspectText(summary) {
     lines.push('下一步：');
     for (const step of summary.nextSteps) lines.push(`  - ${step}`);
   }
+  const leak = summary.scienceAudit?.leakage;
+  if (leak?.riskLevel === 'high') {
+    lines.push('');
+    lines.push(`科研提醒：${leak.summary}`);
+  }
   return lines.join('\n');
 }
 
@@ -100,5 +105,44 @@ export function renderConvertText(result) {
     lines.push('提醒：');
     for (const w of result.warnings) lines.push(`  - ${w}`);
   }
+  return lines.join('\n');
+}
+
+/** 渲染锚点残差反推（diagnose_crs）结果。 */
+export function renderDiagnoseText(result) {
+  const lines = [];
+  lines.push(`GeoDoctor 坐标系反推 · ${result.targetName ?? ''}`);
+  lines.push(`结论：${result.verdict}（置信度：${result.confidence}，配对锚点：${result.matchedAnchors}）`);
+  lines.push(`摘要：${result.summary}`);
+  if (Array.isArray(result.rankings) && result.rankings.length > 0) {
+    lines.push('');
+    lines.push('候选坐标系残差对比（按 RMSE 升序）：');
+    for (const r of result.rankings) {
+      lines.push(`  - ${r.label}：RMSE ${r.rmseMeters.toFixed(2)} m / 均值 ${r.meanMeters.toFixed(2)} m / 最大 ${r.maxMeters.toFixed(2)} m（${r.matchedCount} 点，ΔE=${r.meanDeltaEastMeters.toFixed(1)}m ΔN=${r.meanDeltaNorthMeters.toFixed(1)}m）`);
+    }
+  }
+  if (Array.isArray(result.mixedSubgroups) && result.mixedSubgroups.length > 0) {
+    lines.push('');
+    lines.push('疑似混合坐标系子群：');
+    for (const g of result.mixedSubgroups) {
+      lines.push(`  - ${g.label}：${g.count} 点（行 ${g.rows.slice(0, 12).join('、')}），均差 ${g.meanResidualMeters.toFixed(2)} m`);
+    }
+  }
+  return lines.join('\n');
+}
+
+/** 渲染审计包完整性核验（verify）结果。 */
+export function renderVerifyText(result) {
+  const lines = [];
+  const verdictMap = {
+    verified: '通过（verified）— 所有输出文件哈希与 manifest 一致',
+    tampered: '异常（tampered）— 检测到文件被修改或校验值不匹配',
+    incomplete: '不完整（incomplete）— 存在缺失的输出文件',
+  };
+  lines.push(`GeoDoctor 完整性核验 · ${result.manifestPath}`);
+  lines.push(`结论：${verdictMap[result.verdict] ?? result.verdict}`);
+  lines.push(`检查结果：${result.passedCount}/${result.checkedCount} 个输出文件通过；原始文件状态：${result.inputCheck?.status ?? 'unavailable'}`);
+  if (result.mismatches?.length) lines.push(`哈希不一致：${result.mismatches.join('、')}`);
+  if (result.missingFiles?.length) lines.push(`缺失文件：${result.missingFiles.join('、')}`);
   return lines.join('\n');
 }

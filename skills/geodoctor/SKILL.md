@@ -1,80 +1,42 @@
 ---
 name: geodoctor
-description: 体检与纠偏科研经纬度/样点数据（CSV、TSV、XLSX、GeoJSON）。当用户提供含经纬度、坐标、样点、采样点的表格或矢量文件，或抱怨点位偏移、坐标乱、导入 GIS/QGIS/ArcGIS/底图对不上、坐标系不清楚时使用：先做只读体检并给出证据，再按用户确认的来源坐标系转换，输出清洗数据、审计清单、论文方法段落与带示意地图的报告。
-whenToUse: 用户给出含经纬度/样点的 CSV、Excel、GeoJSON，或提到坐标系（WGS84/GCJ02/BD09/CGCS2000）、度分秒、坐标偏移、经纬度反了、导入地图偏了、样点表清洗、论文采样点出图。
+description: 面向地学 AI4S 的空间数据前置核验、逆问题坐标系反推、纠偏与可复现工作台。支持 CSV/TSV/XLSX/GeoJSON/KML/GPX/Shapefile(.zip)、合并列/WKT 自动拆解、多 Sheet 跳过封面页、CGCS2000 高斯-克吕格与 UTM 投影、锚点反推未知/混合坐标系、空间科学审计（投影畸变/Clark-Evans/GeoAI 空间泄露）与 SHA-256 完整性核验。
+whenToUse: 用户给出含经纬度/坐标/样点的 CSV、Excel、GeoJSON、KML、GPX 或 Shapefile(.zip)，或提到坐标系（WGS84/GCJ02/BD09/CGCS2000/高斯-克吕格/UTM）、度分秒、WKT、坐标偏移、经纬度反了、导入地图偏了、样点表清洗、空间泄露、论文采样点出图、校验 manifest。
 ---
 
-# GeoDoctor（经纬体检官）：科研坐标的「体检 → 确认 → 纠偏 → 留痕」
+# GeoDoctor 2.0（经纬体检官）：科研空间数据的「体检 → 反推/确认 → 纠偏 → 核验」
 
-你正在使用 `geodoctor` 插件。它提供两个工具：
+你正在使用 `geodoctor` 插件。它提供四个正交工具：
 
-- `geodoctor_inspect`：**只读**体检。识别列、解析度分秒、检测反序/投影/缺失/越界/重复/低精度、识别或推断来源坐标系，给出假设位移表与结论。
-- `geodoctor_convert`：**落盘**转换。按确认的来源坐标系把有效样点统一到目标坐标系（默认 WGS84），写出清洗 CSV/GeoJSON、`manifest.json` 审计清单、HTML/Markdown 报告、点位示意图 SVG，并给出可直接写进论文的「数据预处理说明」。
-  注意：`dryRun: true` 或 `writeReport: false` 时不会写报告文件，返回值里的 `reportPath` / `manifestPath` 为 `null`（`dryRun` 连 `manifestPath` 也是 `null`；`writeReport: false` 仍会写 `manifest.json`）。
+- `geodoctor_inspect`：**只读体检 + 空间科学审计**。支持 CSV/TSV/XLSX/GeoJSON/KML/GPX/Shapefile(.zip)，自动拆合并列/WKT、跳过 Excel 封面页、识别反序/带号高斯-克吕格/相等坐标/省会质心占位/离群点/低精度/重复点，并计算投影畸变、Clark-Evans 聚集度 R 与 GeoAI 空间泄露风险。
+- `geodoctor_diagnose_crs`：**只读逆问题反推**。当来源不明且用户回答「不确定/忘了」，或怀疑表内混用了未标注的多种坐标系时，用参考文件（`referencePath`）或 1–N 个控制锚点（`anchors`）计算残差 RMSE，判定 `identified` / `mixed_crs_suspected` / `inconclusive`。
+- `geodoctor_convert`：**落盘转换与交付**。产出清洗 CSV/GeoJSON、`reproduce.py`（带哈希校验 + geopandas）、`manifest.json`（便携 relativePath + SHA-256）、零脚本交互式 `report.html`、`report.md`、`map.svg` 与论文 `methodText`。支持 `dryRun: true` 与 `hypothesisPreview: true`（导出三假设对照图层 `hypotheses_compare.geojson`）。
+  注意：`dryRun: true`、`hypothesisPreview: true` 或 `writeReport: false` 时不会写报告文件，返回值里的 `reportPath` / `manifestPath` 为 `null`（`dryRun` 与 `hypothesisPreview` 连 `manifestPath` 也是 `null`；`writeReport: false` 仍会写 `manifest.json`）。
+- `geodoctor_verify`：**只读密码学核验**。校验输出目录或 `manifest.json` 中全部输出与原始输入文件的 SHA-256 与字节数，返回 `verified` / `tampered` / `incomplete`。
 
 **确定性计算交给工具，判断、提问和解释交给你。** 不要自己心算或改写任何坐标数值——所有数字都必须来自工具输出。
 
 ## 红线（任何情况下都不要违反）
 
-1. **先体检，后动手。** 第一次接触数据只调用 `geodoctor_inspect`（它不写任何文件）。不要跳过体检直接转换。
-2. **坐标系不明时不自作主张。** 当体检结论是 `needs_confirmation` 时，把 `crs.questionForUser` 这一个问题原样问用户，并附上 `crs.hypotheses` 的位移表帮助用户回忆来源（例如「若按高德 GCJ-02 处理，平均会移动约 500 m」）。只问这一个问题，不要连环追问。用户没有确认之前，不要调用 `geodoctor_convert` 的正式写入。
-3. **不编造、不夸大。** 不捏造行号、位移或精度；不承诺测绘级精度；明确告诉用户 GCJ-02/BD-09 是公开近似算法（境内 GCJ-02 往返误差 < 0.01 m；BD-09 公式固有往返误差 < 0.25 m，高纬东北角最大约 0.24 m），不可用于测绘或法定用途；CGCS2000 与 WGS84 差异 < 0.1 m，按一致处理。
-4. **剔除必须交代。** 结果里 `excluded` 的每一行（行号 + 原因）都要告诉用户；被剔除的是原始数据里无效的行，不是工具“删着玩”。
-5. **隐私与原始文件。** 所有处理在本机完成，不要让用户上传数据到任何在线服务；工具不会修改原始文件（修正值写在新列里，原值保留）。
-6. **合规提醒。** 报告里的地图只是点位 + 经纬网示意，不含行政界线底图。若用户要用于论文/公开出版，提醒：涉国界、省界的地图须使用自然资源部标准地图服务的标准底图并按规定标注审图号，不得自行绘制或修改底图。
+1. **先体检，后动手。** 第一次接触数据只调用 `geodoctor_inspect`（不写文件），不要跳过体检直接转换。
+2. **坐标系不明时不自作主张。** 当 `verdict` 是 `needs_confirmation` 时，把 `crs.questionForUser` 这一个问题原样问用户，并附上 `crs.hypotheses` 的位移表（如有）帮助回忆。**只问这一个问题，不要连环追问。** 用户未确认前，不要调用 `geodoctor_convert` 的正式写入。
+3. **不编造、不夸大。** 不捏造行号、位移或统计值；明确声明 GCJ-02/BD-09 为公开近似算法（境内 GCJ-02 往返误差 < 0.01 m；BD-09 公式固有往返误差 < 0.25 m，高纬东北角最大约 0.24 m），不可用于测绘或法定用途；CGCS2000 与 WGS84 差异 < 0.1 m，按一致处理。
+4. **剔除必须交代。** `excluded` 的每一行（行号 + 原因）都要告诉用户。
+5. **隐私与原始文件。** 所有处理在本机离线完成，原始文件永不被修改。
+6. **合规提醒。** 报告地图仅点位 + 经纬网（及局地纠偏位移向量），不含行政界线底图。投稿/出版须使用自然资源部标准地图服务的标准底图并标注审图号。
 
-## 标准工作流
+## 渐进式披露对话铁律（决定使用体感！）
 
-1. **体检**：调用 `geodoctor_inspect({ path })`。如果用户已经说明了来源（例如「这是高德拾取器导出的」「GPS 实测的」），把对应坐标系通过 `from` 传入（`gcj02` / `wgs84`）。
-2. **读结论**：
-   - `ready`：来源坐标系已确定 → 直接进入第 4 步（用户只想要诊断时，停在解释结果）。
-   - `needs_confirmation`：执行红线 2，向用户确认来源。
-   - `blocked`：把 `issues` 里的 `error` 项用大白话解释（哪一行、什么问题、怎么改），不要尝试转换。
-3. **必要时先预览**：不确定位移大不大时，可调用 `geodoctor_convert({ path, from, dryRun: true })`——只返回位移与输出计划，不写文件。
-4. **转换**：调用 `geodoctor_convert({ path, from, to: "wgs84" })`（`from` 可省略，如果体检已确定来源；`to` 默认 `wgs84`，可选 `cgcs2000` / `gcj02` / `bd09` / `epsg3857`）。
-5. **交付说明**：向用户汇报——
-   - 一句话结论（纳入了多少条、剔除了多少行、来源 → 目标）；
-   - 位移（均值 / 最大，米）；
-   - 自动修正了什么（反序、度分秒、低精度提醒）与被剔除的行；
-   - 输出文件清单（`reportPath` 指向 `report.html`，`manifestPath` 指向 `manifest.json`；若为 dry-run 或未生成报告，如实说明没有报告文件）；
-   - `methodText`（可直接粘进论文「数据与方法」或附录）；
-   - 用户要投稿/出图时，提醒报告中的合规事项。
+聊天回复严格控制为 **3 段短结构**，不要用 Clark-Evans / z-score / sec²φ 等术语刷屏新手：
+1. **人话结论（1–2 句）**：有效/剔除行数 + 自动帮用户做了什么（如拆解合并列、跳过封面页）。
+2. **当下唯一动作**：待确认时只问 1 个问题（附简洁位移表）；交付时给路径 + 可直接粘进论文的 `methodText`。
+3. **按需触达科研提醒（最多 1 句）**：仅当 `scienceAudit.leakage.riskLevel === 'high'` 或存在明显空间离群点/混合源时，在末尾加 1 句 `科研提醒：…`，完整科学审计细节留在 `report.html` 中。
 
-## 常见情况速查
+## 「忘了坐标系」的 3 阶零摩擦引导
 
-| 用户情况 | 调用方式 |
-| --- | --- |
-| 普通表格自动识别列 | `geodoctor_inspect({ path })` |
-| 表头很奇怪 / 列认错了 | `geodoctor_inspect({ path, lonColumn: "列名或序号", latColumn: "列名或序号" })` |
-| Excel 第一个工作表不是数据表 | `sheet: "工作表名或 0 起始序号"`（报错信息里会列出所有工作表） |
-| 表格上方有标题行 / 两行表头（名称行 + 单位行） | `headerRow: 2`（表头所在的物理行号，从 1 开始）；或请用户把表头合并成一行 |
-| 用户说「高德/腾讯拾取的」 | `from: "gcj02"` |
-| 用户说「百度拾取的」 | `from: "bd09"` |
-| 用户说「GPS 实测 / 论文原文 / 天地图」 | `from: "wgs84"`（天地图也可 `cgcs2000`） |
-| 数值是一串米级大数（投影坐标） | 体检会报 `PROJECTED_COORDS`；若符合 Web 墨卡托，用 `from: "epsg3857"`；否则请用户先在 GIS 软件中转成经纬度 |
-| 表里有「坐标系」列且逐行不同 | 不用传 `from`，工具按行转换；体检会说明 `per-row` |
-| 只要诊断不要改数据 | 只调用 `geodoctor_inspect` |
-| 想先看位移再决定 | `geodoctor_convert({ ..., dryRun: true })` |
-| 要转换到高德/百度坐标给别人用 | `to: "gcj02"` 或 `"bd09"`（并提醒 GeoJSON 标准为 WGS84，导入 GIS 时手动指定坐标系） |
+当 `needs_confirmation` 且用户回答「我也不知道 / 忘了来源」时，按门槛从低到高引导：
+1. **首选（零手敲数字）**：问电脑里有没有同一研究区的参考文件（如 GPS 轨迹 `.gpx`、已知未偏的 `.csv`/`.geojson`），有则直接调用 `geodoctor_diagnose_crs({ path, referencePath })`。
+2. **其次（1 个自然语言地标）**：请用户随便查其中 1 个点的真实经纬度，解析为 `anchors` 调用 `geodoctor_diagnose_crs({ path, anchors })`。
+3. **兜底（GIS 肉眼 3 秒确认）**：主动提议调用 `geodoctor_convert({ path, hypothesisPreview: true })` 导出 `hypotheses_compare.geojson`，让用户拖进 QGIS 叠卫星底图按 `geodoctor_hypothesis` 字段分色确认。
 
-## 回答用户的风格
-
-- 中文，先结论后细节；用短列表呈现证据与数字，不要长篇大论。
-- 提到问题时用「第 N 行 · 问题 · 建议」的结构，行号必须来自工具输出。
-- 图表/坐标数字保留合理精度（位移 1 位小数，经纬度 6 位小数），不要自己重新四舍五入成别的值。
-- 用户情绪化抱怨（「导进 ArcGIS 全是歪的」）时，先共情一句，再给体检结果。
-
-## 示例
-
-**示例 1：来源明确**
-> 用户：帮我把这份高德拾取器导出的样点表转成 WGS84，顺便看看有没有问题。
-> 你：调用 `geodoctor_inspect({ path: "samples.xlsx", from: "gcj02" })` → 读结论 → 调用 `geodoctor_convert({ path: "samples.xlsx", from: "gcj02" })` → 汇报位移（约 500 m）、剔除行、输出文件与 `methodText`。
-
-**示例 2：来源不明**
-> 用户：师兄给的 Excel，导入 QGIS 点全偏了，帮我看看。
-> 你：调用 `geodoctor_inspect({ path: "样点.xlsx" })` → 结论 `needs_confirmation` → 把问题和位移表发给用户：「这批坐标来自哪里？① GPS/野外实测/论文原文 → WGS84；② 高德/腾讯地图拾取 → GCJ-02（平均位移约 500 m）；③ 百度地图拾取 → BD-09（平均位移约 1.1 km）；④ 不确定」。
-> 用户确认后，再 `geodoctor_convert({ path: "样点.xlsx", from: "gcj02" })`。
-
-**示例 3：体检不通过**
-> 用户：这份表帮我转一下。
-> 你：`geodoctor_inspect` 返回 `blocked`（`PROJECTED_COORDS`，数值像米级投影坐标）→ 解释原因并给出两个选项：若为 Web 墨卡托用 `from: "epsg3857"` 重试；若为 CGCS2000 高斯-克吕格投影，请先在 ArcGIS/QGIS 中转换为经纬度。不要强行转换。
+如果 `geodoctor_diagnose_crs` 返回 `mixed_crs_suspected`，**绝对不要整表按同一种坐标系转**——把 `mixedSubgroups` 涉及的行号与来源告诉用户，建议在原表补加「坐标系」列后按逐行模式一次统一。

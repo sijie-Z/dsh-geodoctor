@@ -2,6 +2,28 @@
 
 本项目遵循语义化版本。格式参考 Keep a Changelog。
 
+## [0.2.0] — 2026-12-23
+
+面向地学 AI4S 的重大架构升级：从「单表经纬度清洗转换工具」升维为「空间数据前置核验、逆问题诊断与可复现工作台」。
+
+### Added
+
+- **4 个正交 DeepSeek Harness 工具**（新增 2 个）：
+  - `geodoctor_diagnose_crs`：大地测量逆问题反推（支持 `referencePath` 参考文件零手敲对拍与 1–N 个控制锚点 RMSE/系统偏差计算），内置**混合未知坐标系子群检测（`mixed_crs_suspected`）**与境外无偏移守卫。
+  - `geodoctor_verify`：密码学完整性核验（校验输出目录或 `manifest.json` 全部输出与原始输入文件的 SHA-256 与字节数，支持跨机器便携复验）。
+- **开源复用矩阵**（纯 JS、无原生编译依赖）：`proj4`（CGCS2000 3°/6° 高斯-克吕格与 WGS84 UTM，含带号自动识别与国内测绘 X/Y 轴序互换探测）、`@tmcw/togeojson` + `@xmldom/xmldom`（野外 GPX / KML）、`shpjs`（`.zip` Shapefile + `.prj`）、`wellknown`（WKT / EWKT 解析）。
+- **建模前空间科学审计（`scienceAudit`）**：Web 墨卡托投影畸变数学审计与局部最优投影推荐、Monotone Chain 凸包 + Clark-Evans 最近邻指数 $R$ 与 $z$-score、GeoAI 空间数据泄露风险评估与 Spatial Block CV 推荐块尺度。
+- **对标 `ropensci/CoordinateCleaner` 卫生规则**：新增 `EQUAL_LON_LAT`（`cc_equ`）与 `CENTROID_PLACEHOLDER`（`cc_cen`，公开省会/直辖市中心占位提醒）；以及局地空间离群点鲁棒检测 `SPATIAL_OUTLIER`（中位数 + MAD，含全国样本 `q75 > 500 km` 守卫）。
+- **真实数据接入与使用体感升级**：合并坐标列/WKT 自动拆解、Excel 多 Sheet 自动跳过封面页、Windows 拖拽路径引号剥离、含带号高斯-克吕格反算质心经纬度进入 `needs_confirmation`（不再冷冰冰 `blocked`）、`hypothesisPreview: true` 导出三假设对照图层 `hypotheses_compare.geojson`。
+- **可复现交付与零 `<script>` 交互报告**：每次转换自动产出 `reproduce.py`（SHA-256 校验 + `geopandas` 加载 + 推荐投影与 Block CV 注释）；`report.html` 新增纯 CSS radio 问题级别筛选、空间科学审计 3 卡片区、原生 `<details>` 复现折叠块与便携 `relativePath` 脱敏路径；`map.svg` 在局地纠偏像素位移 ≥ 3 px 时绘制位移向量。
+- **新示例与测试**：新增 `cgcs2000_gk_zone40.csv`、`combined_wkt_samples.csv`、`field_track.gpx`、`examples/output/messy_needs_confirmation/report.html`；新增 5 组单元测试文件，测试总数提升至 **335 项全过**，示例断言提升至 **28 项全过**。
+
+### Fixed
+
+- 修正 `提交说明.md` 中关于真实模型 E2E 状态的矛盾表述。
+- 修复 `detectProjectedCrsHint` 中东经 117°–125° 附近 Web 墨卡托与 6° 带 13 带数值区间重叠的问题（优先识别无歧义的 3° 带与中国范围 Web 墨卡托）。
+- 修复 `parseCombinedCoord` 中 `normalizeCoordText` 把「经度/纬度」转成「经°/纬°」导致标签写法解析失败的问题。
+
 ## [0.1.1] — 2026-12-22
 
 兼容性修复：DeepSeek Harness 桌面端升级到 0.3.0-rc.4 后，0.1.0 被宿主判为不兼容而跳过加载（`skipping profile bundle "dsh-geodoctor" ... incompatible with dsh 0.3.0-rc.4`）。

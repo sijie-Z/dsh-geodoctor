@@ -69,6 +69,15 @@ ul.outputs li:last-child { border-bottom: none; }
 .compliance { background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 14px; padding: 16px 20px; font-size: 13px; color: #334155; }
 .compliance ul { margin: 0; padding-left: 18px; }
 .compliance li { margin: 6px 0; }
+.issue-filter input[type="radio"] { position: absolute; opacity: 0; pointer-events: none; }
+.issue-filter label { display: inline-block; font-size: 12px; font-weight: 600; padding: 4px 12px; margin: 0 6px 10px 0; border-radius: 999px; border: 1px solid #cbd5e1; color: #475569; background: #fff; cursor: pointer; user-select: none; }
+.issue-filter input:checked + label { background: #2563eb; border-color: #2563eb; color: #fff; }
+#gd-f-error:checked ~ .table-wrap tbody tr:not(.row-error),
+#gd-f-warning:checked ~ .table-wrap tbody tr:not(.row-warning),
+#gd-f-info:checked ~ .table-wrap tbody tr:not(.row-info) { display: none; }
+details.repro { border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px 16px; background: #f8fafc; }
+details.repro summary { cursor: pointer; font-weight: 650; font-size: 14px; color: #1e293b; }
+details.repro pre { margin: 10px 0 0; overflow-x: auto; font-size: 12px; line-height: 1.5; background: #0f172a; color: #e2e8f0; padding: 12px 14px; border-radius: 8px; }
 footer { margin-top: 22px; text-align: center; color: #94a3b8; font-size: 12px; }
 @media (max-width: 720px) { .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 640px) { .hero, .content { padding-left: 18px; padding-right: 18px; } h1 { font-size: 21px; } .brand-row { flex-wrap: wrap; } .version { margin-left: 0; } }
@@ -88,19 +97,19 @@ footer { margin-top: 22px; text-align: center; color: #94a3b8; font-size: 12px; 
         <span class="logo-dot" aria-hidden="true"></span>
         <span class="brand">GeoDoctor</span>
         <span class="brand-sub">经纬体检官 · 科研坐标体检与纠偏</span>
-        <span class="version">v0.1.1</span>
+        <span class="version">v0.2.0</span>
       </div>
       <h1>野外样点体检（合成示例）</h1>
-      <p class="meta">输入文件 messy_field_samples.csv · CSV · 19 条记录 · 生成于 2026-12-22T13:43:38.573Z</p>
+      <p class="meta">输入文件 messy_field_samples.csv · CSV · 19 条记录 · 生成于 2026-12-23T08:18:59.780Z</p>
       <div class="verdict verdict-ok"><strong>可转换 · 另有 5 行将被剔除</strong><span>来源坐标系已确定，有效样点可进入转换与出图；有 5 行无效坐标不会进入结果（明细见问题清单与 excluded）。</span></div>
     </header>
     <div class="content">
       <section class="cards" aria-label="概览">
         <div class="card"><div class="k">有效样点</div><div class="v">14</div><div class="s">共 19 条记录</div></div>
         <div class="card"><div class="k">剔除 / 无效行</div><div class="v">5</div><div class="s">明细见问题清单</div></div>
-        <div class="card"><div class="k">问题提示</div><div class="v">9</div><div class="s">阻断项置顶显示</div></div>
+        <div class="card"><div class="k">问题提示</div><div class="v">10</div><div class="s">阻断项置顶显示</div></div>
         <div class="card"><div class="k">自动修正</div><div class="v">2</div><div class="s">度分秒归一化 2 条</div></div>
-        <div class="card"><div class="k">转换位移</div><div class="v">0 m</div><div class="s">均值 0.0 m · 最大位移</div></div>
+        <div class="card"><div class="k">转换位移</div><div class="v">0 m</div><div class="s">平均位移 · 最大 0.0 m</div></div>
         <div class="card"><div class="k">来源 → 目标坐标系</div><div class="v" style="font-size:15px;line-height:1.5">WGS84 ×14<br>→ WGS84</div><div class="s">依据：用户显式指定（from）</div></div>
       </section>
 
@@ -110,7 +119,7 @@ footer { margin-top: 22px; text-align: center; color: #94a3b8; font-size: 12px; 
         <h2>样点示意</h2>
         <div class="map-frame"><svg xmlns="http://www.w3.org/2000/svg" width="880" height="560" viewBox="0 0 880 560" role="img" aria-label="野外样点体检（合成示例），共 14 个点位" font-family="system-ui, -apple-system, 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', sans-serif">
   <title>野外样点体检（合成示例）</title>
-  <desc>共 14 个点位；正常 6 个、已修正 8 个；局部等距圆柱投影示意，仅展示点位，不含行政界线。</desc>
+  <desc>共 14 个点位；正常 5 个、已修正 9 个；局部等距圆柱投影示意，仅展示点位，不含行政界线。</desc>
   <rect x="0" y="0" width="880" height="560" fill="#ffffff"/>
   <g class="header">
     <text x="32" y="42" font-size="22" font-weight="700" fill="#0f172a" font-family="system-ui, -apple-system, 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', sans-serif">野外样点体检（合成示例）</text>
@@ -141,7 +150,7 @@ footer { margin-top: 22px; text-align: center; color: #94a3b8; font-size: 12px; 
     <circle cx="830.26" cy="384.42" r="4" fill="#2563eb" stroke="#ffffff" stroke-width="1.5"><title>上海佘山 · 第 6 行</title></circle>
     <circle cx="808.02" cy="380.20" r="4" fill="#d97706" stroke="#ffffff" stroke-width="1.5"><title>合肥巢湖 · 第 7 行（LOW_PRECISION）</title></circle>
     <circle cx="800.22" cy="312.69" r="4" fill="#2563eb" stroke="#ffffff" stroke-width="1.5"><title>北京颐和园 · 第 8 行</title></circle>
-    <circle cx="805.88" cy="320.07" r="4" fill="#2563eb" stroke="#ffffff" stroke-width="1.5"><title>天津海河 · 第 9 行</title></circle>
+    <circle cx="805.88" cy="320.07" r="4" fill="#d97706" stroke="#ffffff" stroke-width="1.5"><title>天津海河 · 第 9 行（CENTROID_PLACEHOLDER）</title></circle>
     <circle cx="624.87" cy="282.14" r="4" fill="#2563eb" stroke="#ffffff" stroke-width="1.5"><title>乌鲁木齐红山 · 第 10 行</title></circle>
     <circle cx="646.28" cy="396.01" r="4" fill="#2563eb" stroke="#ffffff" stroke-width="1.5"><title>拉萨布达拉宫 · 第 11 行</title></circle>
     <circle cx="825.58" cy="383.49" r="4" fill="#d97706" stroke="#ffffff" stroke-width="1.5"><title>重复点A · 第 12 行（DUP_POINT）</title></circle>
@@ -179,81 +188,181 @@ footer { margin-top: 22px; text-align: center; color: #94a3b8; font-size: 12px; 
       </section>
 
       <section>
-        <h2>问题清单（9）</h2>
-        <div class="table-wrap"><table>
+        <h2>空间科学审计（建模前检查）</h2>
+        <div class="cards" aria-label="空间科学审计">
+          <div class="card">
+            <div class="k">投影畸变与推荐 EPSG</div>
+            <div class="v" style="font-size:17px">Albers Equal Area (CN)</div>
+            <div class="s">若误用 Web 墨卡托，中心纬度 31.269° 处面积畸变 <strong>+36.9%</strong>（长度 +17%）。研究区经度跨度达 121.6°（&gt; 6°），跨多条投影带；面积统计请用等面积投影，距离计算请用椭球测地线，避免直接用 Web 墨卡托或经纬度度值。</div>
+          </div>
+          <div class="card">
+            <div class="k">空间抽样格局（Clark-Evans）</div>
+            <div class="v" style="font-size:17px">R = 1.846</div>
+            <div class="s">倾向均匀分布（z = 5.61）。倾向均匀分布（Clark-Evans R=1.846，z=5.61，凸包面积 10097973.8 km²）。</div>
+          </div>
+          <div class="card">
+            <div class="k">GeoAI 空间数据泄露</div>
+            <div class="v" style="font-size:17px"><span class="badge sev-error">高风险</span> 块尺度 200 km</div>
+            <div class="s">高空间泄露风险：含 3 行重复点，用于 GeoAI / 生态位建模时请禁用随机 K-Fold，建议改用 Spatial Block CV（推荐块尺度约 200 km）。</div>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2>问题清单（10）</h2>
+        <div class="issue-filter">
+    <input type="radio" id="gd-f-all" name="gd-sev" checked><label for="gd-f-all">全部 (10)</label>
+    <input type="radio" id="gd-f-error" name="gd-sev"><label for="gd-f-error">阻断 (5)</label>
+    <input type="radio" id="gd-f-warning" name="gd-sev"><label for="gd-f-warning">提醒 (4)</label>
+    <input type="radio" id="gd-f-info" name="gd-sev"><label for="gd-f-info">信息 (1)</label>
+    <div class="table-wrap"><table>
     <thead><tr><th>级别</th><th>代码</th><th>位置</th><th>说明</th></tr></thead>
     <tbody>
-<tr>
+<tr class="row-error">
         <td><span class="badge sev-error">阻断</span></td>
         <td><code>MISSING_COORD</code></td>
         <td class="rows">第 14 行</td>
         <td>经度为空；纬度为空</td>
       </tr>
-<tr>
+<tr class="row-error">
         <td><span class="badge sev-error">阻断</span></td>
         <td><code>MISSING_COORD</code></td>
         <td class="rows">第 15 行</td>
         <td>纬度为空</td>
       </tr>
-<tr>
+<tr class="row-error">
         <td><span class="badge sev-error">阻断</span></td>
         <td><code>UNPARSEABLE_COORD</code></td>
         <td class="rows">第 16 行</td>
         <td>经度「东经一百二十度」无法解析（无法识别为十进制度或度分秒）</td>
       </tr>
-<tr>
+<tr class="row-error">
         <td><span class="badge sev-error">阻断</span></td>
         <td><code>ZERO_COORD</code></td>
         <td class="rows">第 17 行</td>
         <td>坐标为 (0, 0)，通常是缺失值的占位，不能作为有效样点。</td>
       </tr>
-<tr>
+<tr class="row-error">
         <td><span class="badge sev-error">阻断</span></td>
         <td><code>OUT_OF_RANGE</code></td>
         <td class="rows">第 18 行</td>
         <td>坐标超出经纬度范围：经度 116.4，纬度 95.2（经度应在 ±180、纬度应在 ±90 以内）。</td>
       </tr>
-<tr>
+<tr class="row-warning">
         <td><span class="badge sev-warning">提醒</span></td>
         <td><code>LOW_PRECISION</code></td>
         <td class="rows">第 7 行、第 20 行</td>
         <td>2 行坐标小数位不足 4 位（量化误差约 ≥ 100 米），建议至少保留 6 位小数（约 0.1 米）。</td>
       </tr>
-<tr>
+<tr class="row-warning">
         <td><span class="badge sev-warning">提醒</span></td>
         <td><code>DUP_POINT</code></td>
         <td class="rows">第 3 行、第 12 行、第 13 行</td>
         <td>发现 1 组重复坐标（共 3 行）：第 3、12、13 行。请确认是否重复采样或重复录入。</td>
       </tr>
-<tr>
+<tr class="row-warning">
         <td><span class="badge sev-warning">提醒</span></td>
         <td><code>OUTSIDE_CHINA</code></td>
         <td class="rows">第 19 行</td>
         <td>1 个点落在中国大致范围（经度 73–136°E，纬度 3–54°N）之外（如第 19 行）；可能是录入/符号错误，也有可能确实是境外样点。</td>
       </tr>
-<tr>
+<tr class="row-warning">
+        <td><span class="badge sev-warning">提醒</span></td>
+        <td><code>CENTROID_PLACEHOLDER</code></td>
+        <td class="rows">第 9 行</td>
+        <td>发现 1 行疑似省会/直辖市中心质心占位（第 9 行≈天津中心（8.6 m））；若为地名地理编码补值请核实（参考 CoordinateCleaner cc_cen）。</td>
+      </tr>
+<tr class="row-info">
         <td><span class="badge sev-info">信息</span></td>
         <td><code>DMS_NORMALIZED</code></td>
         <td class="rows">第 2 行、第 5 行</td>
         <td>2 行的度分秒坐标已归一化为十进制度。示例：第 2 行 120°37′30″E / 31°18′30″N → 120.625000, 31.308333；第 5 行 120°08′E / 30°14′N → 120.133333, 30.233333</td>
       </tr>
-    </tbody>
-  </table></div>
+    </tbody></table></div></div>
       </section>
 
       <section>
         <h2>数据预处理说明（可直接用于论文方法 / 附录）</h2>
-        <pre class="method">数据预处理说明：原始数据共 19 条记录，经 GeoDoctor 0.1.1 体检后纳入 14 条有效样点（剔除 5 条：坐标缺失 2 条、无法解析 1 条、零坐标占位 1 条、超出范围 1 条）。原始坐标均为 WGS84，无需坐标转换。体检同时度分秒归一化 2 条、低精度提醒 2 条。原始文件 SHA-256 前 12 位为 b1b840d299c7，完整参数、剔除明细与输出文件校验值见 manifest.json。</pre>
+        <pre class="method">数据预处理说明：原始数据共 19 条记录，经 GeoDoctor 0.2.0 体检后纳入 14 条有效样点（剔除 5 条：坐标缺失 2 条、无法解析 1 条、零坐标占位 1 条、超出范围 1 条）。原始坐标均为 WGS84，无需坐标转换。体检同时度分秒归一化 2 条、低精度提醒 2 条。原始文件 SHA-256 前 12 位为 b1b840d299c7，完整参数、剔除明细与输出文件校验值见 manifest.json（可运行 reproduce.py 或 geodoctor verify 复核）。</pre>
+      </section>
+
+      <section>
+        <details class="repro">
+          <summary>可复现核验与 Python 加载脚手架（reproduce.py · geodoctor verify）</summary>
+          <p class="note">审稿人或协作者可在输出目录运行 <code>geodoctor verify manifest.json</code> 或 <code>python reproduce.py</code> 校验 SHA-256 并以显式 CRS 加载数据。</p>
+          <pre>#!/usr/bin/env python3
+&quot;&quot;&quot;
+GeoDoctor v0.2.0 可复现数据校验与加载脚本。
+原始文件: messy_field_samples.csv (SHA-256: b1b840d299c7086b395f61f8d5e5e02d042b7950e8a76d834a05a7a5d51e5762)
+Target CRS: EPSG:4326
+
+运行方式:
+    python reproduce.py
+依赖（按需）:
+    pip install geopandas pandas
+&quot;&quot;&quot;
+from __future__ import annotations
+
+import hashlib
+import json
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+MANIFEST_PATH = HERE / &quot;manifest.json&quot;
+GEOJSON_PATH = HERE / &quot;messy_field_samples_clean.geojson&quot;
+CSV_PATH = HERE / &quot;messy_field_samples_clean.csv&quot;
+
+
+def sha256_file(path: Path) -&gt; str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def verify_outputs() -&gt; dict:
+    manifest = json.loads(MANIFEST_PATH.read_text(encoding=&quot;utf-8&quot;))
+    for item in manifest.get(&quot;outputs&quot;, []):
+        rel = item.get(&quot;relativePath&quot;) or Path(item[&quot;path&quot;]).name
+        p = HERE / rel
+        if not p.exists():
+            raise FileNotFoundError(f&quot;缺失输出文件: {rel}&quot;)
+        actual = sha256_file(p)
+        if item.get(&quot;sha256&quot;) and actual != item[&quot;sha256&quot;]:
+            raise ValueError(f&quot;SHA-256 不一致: {rel} (expected {item[&#39;sha256&#39;][:12]}..., got {actual[:12]}...)&quot;)
+    print(f&quot;[OK] manifest 校验通过（{len(manifest.get(&#39;outputs&#39;, []))} 个输出文件）&quot;)
+    return manifest
+
+
+def load_data():
+    import geopandas as gpd
+    import pandas as pd
+
+    gdf = gpd.read_file(GEOJSON_PATH)
+    gdf = gdf.set_crs(&quot;EPSG:4326&quot;, allow_override=True)
+    # 推荐投影（面积/距离/核密度计算）：等面积圆锥投影（如 Albers）+ 椭球测地距离（pyproj.Geod） (Albers Equal Area (CN))
+    # GeoAI 空间泄露风险：high；建议采用 Spatial Block CV（推荐块尺度约 200 km）
+    df = pd.read_csv(CSV_PATH, encoding=&quot;utf-8-sig&quot;)
+    print(f&quot;[OK] 已加载 GeoDataFrame: {len(gdf)} 要素；CSV: {len(df)} 行&quot;)
+    return gdf, df
+
+
+if __name__ == &quot;__main__&quot;:
+    verify_outputs()
+    try:
+        load_data()
+    except ImportError:
+        print(&quot;[INFO] 未安装 geopandas/pandas；哈希校验已完成。&quot;)
+</pre>
+        </details>
       </section>
 
       <section>
         <h2>输出文件</h2>
         <ul class="outputs">
-<li><span class="out-kind">清洗后表格（CSV）</span><span class="out-path">examples\output\messy_field_samples\messy_field_samples_clean.csv</span><span class="out-meta">1.4 KB · sha256 f48a0f7194…</span></li>
-<li><span class="out-kind">清洗后矢量（GeoJSON）</span><span class="out-path">examples\output\messy_field_samples\messy_field_samples_clean.geojson</span><span class="out-meta">6.4 KB · sha256 86644a1e0f…</span></li>
-<li><span class="out-kind">体检报告（HTML）</span><span class="out-path">examples\output\messy_field_samples\report.html</span><span class="out-meta">本文件（生成中）</span></li>
-<li><span class="out-kind">体检报告（Markdown）</span><span class="out-path">examples\output\messy_field_samples\report.md</span><span class="out-meta">4.0 KB · sha256 aeb0f532a6…</span></li>
-<li><span class="out-kind">点位示意图（SVG）</span><span class="out-path">examples\output\messy_field_samples\map.svg</span><span class="out-meta">8.0 KB · sha256 1f64814b07…</span></li>
+<li><span class="out-kind">清洗后表格（CSV）</span><span class="out-path">messy_field_samples_clean.csv</span><span class="out-meta">1.5 KB · sha256 63d6dc625d…</span></li>
+<li><span class="out-kind">清洗后矢量（GeoJSON）</span><span class="out-path">messy_field_samples_clean.geojson</span><span class="out-meta">6.4 KB · sha256 86644a1e0f…</span></li>
+<li><span class="out-kind">可复现加载脚本（Python）</span><span class="out-path">reproduce.py</span><span class="out-meta">2.0 KB · sha256 aa8d86e583…</span></li>
+<li><span class="out-kind">体检报告（HTML）</span><span class="out-path">report.html</span><span class="out-meta">本文件（生成中）</span></li>
+<li><span class="out-kind">体检报告（Markdown）</span><span class="out-path">report.md</span><span class="out-meta">4.2 KB · sha256 8a84cc6c2c…</span></li>
+<li><span class="out-kind">点位示意图（SVG）</span><span class="out-path">map.svg</span><span class="out-meta">8.0 KB · sha256 bdbdf7def5…</span></li>
         </ul>
       </section>
 

@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GeoDoctor 体检报告 · messy_field_samples.csv</title>
+<style>
+:root { color-scheme: light; }
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  background: #eef2f8;
+  color: #0f172a;
+  font-family: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif;
+  font-size: 15px;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+}
+.page { max-width: 1060px; margin: 28px auto 48px; padding: 0 20px; }
+.sheet { background: #ffffff; border: 1px solid #dbe3ef; border-radius: 18px; box-shadow: 0 18px 48px rgba(15, 23, 42, 0.08); overflow: hidden; }
+.hero { padding: 30px 34px 26px; background: linear-gradient(135deg, #eaf2ff 0%, #ffffff 62%); border-bottom: 1px solid #e2e8f0; }
+.brand-row { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+.logo-dot { width: 12px; height: 12px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #60a5fa, #2563eb 70%); box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.14); }
+.brand { font-weight: 800; letter-spacing: 0.02em; font-size: 16px; }
+.brand-sub { color: #475569; font-size: 13px; }
+.version { margin-left: auto; font-size: 12px; color: #64748b; border: 1px solid #cbd5e1; border-radius: 999px; padding: 2px 10px; background: rgba(255, 255, 255, 0.7); }
+h1 { font-size: 26px; line-height: 1.3; margin: 0 0 8px; letter-spacing: -0.01em; }
+h2 { font-size: 17px; margin: 0 0 12px; letter-spacing: -0.005em; }
+.meta { margin: 0 0 18px; color: #64748b; font-size: 13px; }
+.verdict { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: baseline; padding: 12px 16px; border-radius: 12px; font-size: 14px; border: 1px solid transparent; }
+.verdict strong { font-size: 15px; }
+.verdict-ok { background: #ecfdf5; border-color: #a7f3d0; color: #065f46; }
+.verdict-warn { background: #fffbeb; border-color: #fde68a; color: #92400e; }
+.verdict-bad { background: #fef2f2; border-color: #fecaca; color: #991b1b; }
+.content { padding: 26px 34px 34px; }
+.cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 26px; }
+.card { border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px 16px; background: #f8fafc; }
+.card .k { font-size: 12px; color: #64748b; margin-bottom: 4px; }
+.card .v { font-size: 22px; font-weight: 750; letter-spacing: -0.02em; }
+.card .s { font-size: 12px; color: #64748b; margin-top: 2px; }
+section { margin-top: 28px; }
+.panel { border: 1px solid #e2e8f0; border-radius: 14px; padding: 18px 20px; background: #ffffff; }
+.warn-panel { background: #fffbeb; border-color: #fde68a; }
+.warn-panel h2 { color: #92400e; }
+.question { font-weight: 600; margin: 0 0 12px; }
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th { text-align: left; font-weight: 650; color: #475569; padding: 8px 10px; border-bottom: 1px solid #cbd5e1; white-space: nowrap; }
+td { padding: 8px 10px; border-bottom: 1px solid #eef2f7; vertical-align: top; }
+tr:last-child td { border-bottom: none; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+td.rows { color: #475569; max-width: 200px; }
+code { font-family: ui-monospace, "Cascadia Mono", Consolas, "Liberation Mono", monospace; font-size: 12px; background: #f1f5f9; border-radius: 6px; padding: 1px 6px; }
+.badge { display: inline-block; font-size: 12px; font-weight: 650; border-radius: 999px; padding: 1px 9px; white-space: nowrap; }
+.sev-error { background: #fee2e2; color: #991b1b; }
+.sev-warning { background: #fef3c7; color: #92400e; }
+.sev-info { background: #e0f2fe; color: #075985; }
+.note { color: #64748b; font-size: 12px; margin: 8px 0 0; }
+.empty { color: #64748b; margin: 0; }
+.map-frame { border: 1px solid #e2e8f0; border-radius: 14px; background: #f8fafc; padding: 10px; overflow: hidden; }
+.map-frame svg { display: block; width: 100%; height: auto; }
+.method { white-space: pre-wrap; word-break: break-word; background: #f8fafc; border: 1px solid #e2e8f0; border-left: 4px solid #2563eb; border-radius: 10px; padding: 14px 16px; margin: 0; font-family: inherit; font-size: 14px; }
+ul.outputs { list-style: none; margin: 0; padding: 0; }
+ul.outputs li { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; padding: 8px 0; border-bottom: 1px solid #eef2f7; font-size: 13px; }
+ul.outputs li:last-child { border-bottom: none; }
+.out-kind { font-weight: 650; min-width: 170px; }
+.out-path { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 12px; color: #334155; word-break: break-all; }
+.out-meta { color: #64748b; font-size: 12px; margin-left: auto; white-space: nowrap; }
+.compliance { background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 14px; padding: 16px 20px; font-size: 13px; color: #334155; }
+.compliance ul { margin: 0; padding-left: 18px; }
+.compliance li { margin: 6px 0; }
+.issue-filter input[type="radio"] { position: absolute; opacity: 0; pointer-events: none; }
+.issue-filter label { display: inline-block; font-size: 12px; font-weight: 600; padding: 4px 12px; margin: 0 6px 10px 0; border-radius: 999px; border: 1px solid #cbd5e1; color: #475569; background: #fff; cursor: pointer; user-select: none; }
+.issue-filter input:checked + label { background: #2563eb; border-color: #2563eb; color: #fff; }
+#gd-f-error:checked ~ .table-wrap tbody tr:not(.row-error),
+#gd-f-warning:checked ~ .table-wrap tbody tr:not(.row-warning),
+#gd-f-info:checked ~ .table-wrap tbody tr:not(.row-info) { display: none; }
+details.repro { border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px 16px; background: #f8fafc; }
+details.repro summary { cursor: pointer; font-weight: 650; font-size: 14px; color: #1e293b; }
+details.repro pre { margin: 10px 0 0; overflow-x: auto; font-size: 12px; line-height: 1.5; background: #0f172a; color: #e2e8f0; padding: 12px 14px; border-radius: 8px; }
+footer { margin-top: 22px; text-align: center; color: #94a3b8; font-size: 12px; }
+@media (max-width: 720px) { .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .hero, .content { padding-left: 18px; padding-right: 18px; } h1 { font-size: 21px; } .brand-row { flex-wrap: wrap; } .version { margin-left: 0; } }
+@media print {
+  body { background: #fff; }
+  .page { max-width: none; margin: 0; padding: 0; }
+  .sheet { box-shadow: none; border: none; }
+  section { break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="sheet">
+    <header class="hero">
+      <div class="brand-row">
+        <span class="logo-dot" aria-hidden="true"></span>
+        <span class="brand">GeoDoctor</span>
+        <span class="brand-sub">经纬体检官 · 科研坐标体检与纠偏</span>
+        <span class="version">v0.2.0</span>
+      </div>
+      <h1>野外样点待确认（needs_confirmation 示例）</h1>
+      <p class="meta">输入文件 messy_field_samples.csv · CSV · 19 条记录 · 生成于 2026-12-23T08:18:59.818Z</p>
+      <div class="verdict verdict-warn"><strong>需要确认来源坐标系</strong><span>有效样点已解析，但来源坐标系尚未确认；在确认之前不应直接转换。</span></div>
+    </header>
+    <div class="content">
+      <section class="cards" aria-label="概览">
+        <div class="card"><div class="k">有效样点</div><div class="v">14</div><div class="s">共 19 条记录</div></div>
+        <div class="card"><div class="k">剔除 / 无效行</div><div class="v">5</div><div class="s">明细见问题清单</div></div>
+        <div class="card"><div class="k">问题提示</div><div class="v">11</div><div class="s">阻断项置顶显示</div></div>
+        <div class="card"><div class="k">自动修正</div><div class="v">2</div><div class="s">度分秒归一化 2 条</div></div>
+        <div class="card"><div class="k">转换位移</div><div class="v">0 m</div><div class="s">平均位移 · 最大 0.0 m</div></div>
+        <div class="card"><div class="k">来源 → 目标坐标系</div><div class="v" style="font-size:15px;line-height:1.5">未标明<br>→ WGS84</div><div class="s">依据：用户显式指定（from）</div></div>
+      </section>
+
+      <section class="panel warn-panel">
+    <h2>来源坐标系待确认</h2>
+    <p class="question">这批坐标来自哪里？① GPS/野外实测/论文原文 → WGS84；② 高德/腾讯地图拾取 → GCJ-02；③ 百度地图拾取 → BD-09；④ 不确定。</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>假设来源</th><th>若按此假设转换为 WGS84 的平均位移</th><th>最大位移</th><th>典型来源</th></tr></thead>
+      <tbody>
+<tr><td><strong>WGS84</strong></td><td class="num">0.0 m</td><td class="num">0.0 m</td><td>GPS/北斗设备实测、野外采样、天地图、OSM、多数论文附录</td></tr>
+<tr><td><strong>GCJ-02（高德/腾讯）</strong></td><td class="num">443.8 m</td><td class="num">561.1 m</td><td>高德/腾讯地图坐标拾取器、部分国内 POI 与在线底图导出</td></tr>
+<tr><td><strong>BD-09（百度）</strong></td><td class="num">1134.2 m</td><td class="num">1351.3 m</td><td>百度地图坐标拾取器、百度 POI 导出</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+      <section>
+        <h2>样点示意</h2>
+        <div class="map-frame"><svg xmlns="http://www.w3.org/2000/svg" width="880" height="560" viewBox="0 0 880 560" role="img" aria-label="野外样点待确认（needs_confirmation 示例），共 14 个点位" font-family="system-ui, -apple-system, 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', sans-serif">
+  <title>野外样点待确认（needs_confirmation 示例）</title>
+  <desc>共 14 个点位；正常 5 个、已修正 9 个；局部等距圆柱投影示意，仅展示点位，不含行政界线。</desc>
+  <rect x="0" y="0" width="880" height="560" fill="#ffffff"/>
+  <g class="header">
+    <text x="32" y="42" font-size="22" font-weight="700" fill="#0f172a" font-family="system-ui, -apple-system, 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', sans-serif">野外样点待确认（needs_confirmation 示例）</text>
+    <text x="32" y="66" font-size="13" fill="#64748b" font-family="system-ui, -apple-system, 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', sans-serif">待确认来源 · 14 个有效点位示意</text>
+  </g>
+  <rect class="plot-bg" x="24" y="84" width="832" height="428" rx="12" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <g class="graticule">
+    <line x1="88.00" y1="393.25" x2="832.00" y2="393.25" stroke="#e2e8f0" stroke-width="1"/>
+    <text x="80.00" y="397.25" text-anchor="end" font-size="11" fill="#64748b" font-family="system-ui, -apple-system, 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', sans-serif">30°N</text>
+    <line x1="88.00" y1="312.69" x2="832.00" y2="312.69" stroke="#e2e8f0" stroke-width="1"/>
+    <text x="80.00" y="316.69" text-anchor="end" font-size="11" fill="#64748b" font-family="system-ui, -apple-system, 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', sans-serif">40°N</text>
+    <line x1="88.00" y1="232.13" x2="832.00" y2="232.13" stroke="#e2e8f0" stroke-width="1"/>
+    <text x="80.00" y="236.13" text-anchor="end" font-size="11" fill="#64748b" font-family="system-ui, -apple-system, 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', sans-serif">50°N</text>
+    <line x1="88.00" y1="151.57" x2="832.00" y2="151.57" stroke="#e2e8f0" stroke-width="1"/>
+    <text x="80.00" y="155.57" text-anchor="end" font-size="11" fill="#64748b" font-family="system-ui, -apple-system, 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', sans-serif">60°N</text>
+    <line x1="88.78" y1="148.00" x2="88.78" y2="468.00" stroke="#e2e8f0" stroke-width="1"/>
+    <text x="88.78" y="528" text-anchor="middle" font-size="11" fill="#64748b" font-family="system-ui, -apple-system, 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', sans-serif">0°E</text>
+    <line x1="394.71" y1="148.00" x2="394.71" y2="468.00" stroke="#e2e8f0" stroke-width="1"/>
+    <text x="394.71" y="528" text-anchor="middle" font-size="11" fill="#64748b" font-family="system-ui, -apple-system, 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', sans-serif">50°E</text>
+    <line x1="700.63" y1="148.00" x2="700.63" y2="468.00" stroke="#e2e8f0" stroke-width="1"/>
+    <text x="700.63" y="528" text-anchor="middle" font-size="11" fill="#64748b" font-family="system-ui, -apple-system, 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', sans-serif">100°E</text>
+  </g>
+  <g class="points">
+    <circle cx="826.83" cy="382.71" r="4" fill="#d97706" stroke="#ffffff" stroke-width="1.5"><title>苏州金鸡湖 · 第 2 行（DMS_NORMALIZED）</title></circle>
+    <circle cx="825.58" cy="383.49" r="4" fill="#d97706" stroke="#ffffff" stroke-width="1.5"><title>苏州太湖 · 第 3 行（DUP_POINT）</title></circle>
+    <circle cx="815.64" cy="376.57" r="4" fill="#2563eb" stroke="#ffffff" stroke-width="1.5"><title>南京玄武湖 · 第 4 行</title></circle>
+    <circle cx="823.82" cy="391.37" r="4" fill="#d97706" stroke="#ffffff" stroke-width="1.5"><title>杭州西湖 · 第 5 行（DMS_NORMALIZED）</title></circle>
+    <circle cx="830.26" cy="384.42" r="4" fill="#2563eb" stroke="#ffffff" stroke-width="1.5"><title>上海佘山 · 第 6 行</title></circle>
+    <circle cx="808.02" cy="380.20" r="4" fill="#d97706" stroke="#ffffff" stroke-width="1.5"><title>合肥巢湖 · 第 7 行（LOW_PRECISION）</title></circle>
+    <circle cx="800.22" cy="312.69" r="4" fill="#2563eb" stroke="#ffffff" stroke-width="1.5"><title>北京颐和园 · 第 8 行</title></circle>
+    <circle cx="805.88" cy="320.07" r="4" fill="#d97706" stroke="#ffffff" stroke-width="1.5"><title>天津海河 · 第 9 行（CENTROID_PLACEHOLDER）</title></circle>
+    <circle cx="624.87" cy="282.14" r="4" fill="#2563eb" stroke="#ffffff" stroke-width="1.5"><title>乌鲁木齐红山 · 第 10 行</title></circle>
+    <circle cx="646.28" cy="396.01" r="4" fill="#2563eb" stroke="#ffffff" stroke-width="1.5"><title>拉萨布达拉宫 · 第 11 行</title></circle>
+    <circle cx="825.58" cy="383.49" r="4" fill="#d97706" stroke="#ffffff" stroke-width="1.5"><title>重复点A · 第 12 行（DUP_POINT）</title></circle>
+    <circle cx="825.58" cy="383.49" r="4" fill="#d97706" stroke="#ffffff" stroke-width="1.5"><title>重复点B · 第 13 行（DUP_POINT）</title></circle>
+    <circle cx="88.00" cy="219.99" r="4" fill="#d97706" stroke="#ffffff" stroke-width="1.5"><title>境外点 · 第 19 行（OUTSIDE_CHINA）</title></circle>
+    <circle cx="832.00" cy="383.35" r="4" fill="#d97706" stroke="#ffffff" stroke-width="1.5"><title>低精度点 · 第 20 行（LOW_PRECISION）</title></circle>
+  </g>
+  <g class="labels">
+    <text x="775.00" y="375.71" font-size="11" fill="#334155" font-family="system-ui, -apple-system, 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', sans-serif">苏州金鸡湖</text>
+    <text x="775.00" y="305.69" font-size="11" fill="#334155" font-family="system-ui, -apple-system, 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', sans-serif">北京颐和园</text>
+    <text x="631.87" y="275.14" font-size="11" fill="#334155" font-family="system-ui, -apple-system, 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', sans-serif">乌鲁木齐红山</text>
+    <text x="653.28" y="389.01" font-size="11" fill="#334155" font-family="system-ui, -apple-system, 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', sans-serif">拉萨布达拉宫</text>
+    <text x="95.00" y="212.99" font-size="11" fill="#334155" font-family="system-ui, -apple-system, 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', sans-serif">境外点</text>
+  </g>
+  <g class="legend">
+    <rect x="40.00" y="96.00" width="130.00" height="28.00" rx="6" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
+    <circle cx="57.00" cy="110.00" r="5" fill="#2563eb" stroke="#ffffff" stroke-width="1.5"/>
+    <text x="67.00" y="114.00" font-size="12" fill="#334155" font-family="system-ui, -apple-system, 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', sans-serif">正常</text>
+    <circle cx="112.00" cy="110.00" r="5" fill="#d97706" stroke="#ffffff" stroke-width="1.5"/>
+    <text x="122.00" y="114.00" font-size="12" fill="#334155" font-family="system-ui, -apple-system, 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', sans-serif">已修正</text>
+  </g>
+  <g class="north-arrow">
+    <text x="816.00" y="108.00" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a" font-family="system-ui, -apple-system, 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', sans-serif">N</text>
+    <polygon points="816.00,114.00 810.00,134.00 822.00,134.00" fill="#0f172a"/>
+    <line x1="816.00" y1="134.00" x2="816.00" y2="146.00" stroke="#0f172a" stroke-width="2"/>
+  </g>
+  <g class="scale-bar">
+    <rect x="40.00" y="478.00" width="168.90" height="28" rx="6" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
+    <text x="52.00" y="490.00" font-size="11" font-weight="600" fill="#0f172a" font-family="system-ui, -apple-system, 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', sans-serif">2000 km</text>
+    <rect class="scale-seg" x="52.00" y="495.00" width="72.45" height="6" fill="#0f172a" stroke="#0f172a" stroke-width="1"/>
+    <rect class="scale-seg" x="124.45" y="495.00" width="72.45" height="6" fill="#ffffff" stroke="#0f172a" stroke-width="1"/>
+  </g>
+  <text class="note" x="32" y="546" font-size="11" fill="#94a3b8" font-family="system-ui, -apple-system, 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', sans-serif">示意地图：仅展示点位，不含行政界线；底图与审图号要求见报告说明。</text>
+</svg></div>
+      </section>
+
+      <section>
+        <h2>空间科学审计（建模前检查）</h2>
+        <div class="cards" aria-label="空间科学审计">
+          <div class="card">
+            <div class="k">投影畸变与推荐 EPSG</div>
+            <div class="v" style="font-size:17px">Albers Equal Area (CN)</div>
+            <div class="s">若误用 Web 墨卡托，中心纬度 31.269° 处面积畸变 <strong>+36.9%</strong>（长度 +17%）。研究区经度跨度达 121.6°（&gt; 6°），跨多条投影带；面积统计请用等面积投影，距离计算请用椭球测地线，避免直接用 Web 墨卡托或经纬度度值。</div>
+          </div>
+          <div class="card">
+            <div class="k">空间抽样格局（Clark-Evans）</div>
+            <div class="v" style="font-size:17px">R = 1.846</div>
+            <div class="s">倾向均匀分布（z = 5.61）。倾向均匀分布（Clark-Evans R=1.846，z=5.61，凸包面积 10097973.8 km²）。</div>
+          </div>
+          <div class="card">
+            <div class="k">GeoAI 空间数据泄露</div>
+            <div class="v" style="font-size:17px"><span class="badge sev-error">高风险</span> 块尺度 200 km</div>
+            <div class="s">高空间泄露风险：含 3 行重复点，用于 GeoAI / 生态位建模时请禁用随机 K-Fold，建议改用 Spatial Block CV（推荐块尺度约 200 km）。</div>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2>问题清单（11）</h2>
+        <div class="issue-filter">
+    <input type="radio" id="gd-f-all" name="gd-sev" checked><label for="gd-f-all">全部 (11)</label>
+    <input type="radio" id="gd-f-error" name="gd-sev"><label for="gd-f-error">阻断 (5)</label>
+    <input type="radio" id="gd-f-warning" name="gd-sev"><label for="gd-f-warning">提醒 (5)</label>
+    <input type="radio" id="gd-f-info" name="gd-sev"><label for="gd-f-info">信息 (1)</label>
+    <div class="table-wrap"><table>
+    <thead><tr><th>级别</th><th>代码</th><th>位置</th><th>说明</th></tr></thead>
+    <tbody>
+<tr class="row-error">
+        <td><span class="badge sev-error">阻断</span></td>
+        <td><code>MISSING_COORD</code></td>
+        <td class="rows">第 14 行</td>
+        <td>经度为空；纬度为空</td>
+      </tr>
+<tr class="row-error">
+        <td><span class="badge sev-error">阻断</span></td>
+        <td><code>MISSING_COORD</code></td>
+        <td class="rows">第 15 行</td>
+        <td>纬度为空</td>
+      </tr>
+<tr class="row-error">
+        <td><span class="badge sev-error">阻断</span></td>
+        <td><code>UNPARSEABLE_COORD</code></td>
+        <td class="rows">第 16 行</td>
+        <td>经度「东经一百二十度」无法解析（无法识别为十进制度或度分秒）</td>
+      </tr>
+<tr class="row-error">
+        <td><span class="badge sev-error">阻断</span></td>
+        <td><code>ZERO_COORD</code></td>
+        <td class="rows">第 17 行</td>
+        <td>坐标为 (0, 0)，通常是缺失值的占位，不能作为有效样点。</td>
+      </tr>
+<tr class="row-error">
+        <td><span class="badge sev-error">阻断</span></td>
+        <td><code>OUT_OF_RANGE</code></td>
+        <td class="rows">第 18 行</td>
+        <td>坐标超出经纬度范围：经度 116.4，纬度 95.2（经度应在 ±180、纬度应在 ±90 以内）。</td>
+      </tr>
+<tr class="row-warning">
+        <td><span class="badge sev-warning">提醒</span></td>
+        <td><code>LOW_PRECISION</code></td>
+        <td class="rows">第 7 行、第 20 行</td>
+        <td>2 行坐标小数位不足 4 位（量化误差约 ≥ 100 米），建议至少保留 6 位小数（约 0.1 米）。</td>
+      </tr>
+<tr class="row-warning">
+        <td><span class="badge sev-warning">提醒</span></td>
+        <td><code>DUP_POINT</code></td>
+        <td class="rows">第 3 行、第 12 行、第 13 行</td>
+        <td>发现 1 组重复坐标（共 3 行）：第 3、12、13 行。请确认是否重复采样或重复录入。</td>
+      </tr>
+<tr class="row-warning">
+        <td><span class="badge sev-warning">提醒</span></td>
+        <td><code>CRS_UNKNOWN</code></td>
+        <td class="rows">—</td>
+        <td>14 个有效样点未标明坐标系。请向用户确认数据来源；在确认前不要假定 WGS84 直接转换。</td>
+      </tr>
+<tr class="row-warning">
+        <td><span class="badge sev-warning">提醒</span></td>
+        <td><code>OUTSIDE_CHINA</code></td>
+        <td class="rows">第 19 行</td>
+        <td>1 个点落在中国大致范围（经度 73–136°E，纬度 3–54°N）之外（如第 19 行）；可能是录入/符号错误，也有可能确实是境外样点。</td>
+      </tr>
+<tr class="row-warning">
+        <td><span class="badge sev-warning">提醒</span></td>
+        <td><code>CENTROID_PLACEHOLDER</code></td>
+        <td class="rows">第 9 行</td>
+        <td>发现 1 行疑似省会/直辖市中心质心占位（第 9 行≈天津中心（8.6 m））；若为地名地理编码补值请核实（参考 CoordinateCleaner cc_cen）。</td>
+      </tr>
+<tr class="row-info">
+        <td><span class="badge sev-info">信息</span></td>
+        <td><code>DMS_NORMALIZED</code></td>
+        <td class="rows">第 2 行、第 5 行</td>
+        <td>2 行的度分秒坐标已归一化为十进制度。示例：第 2 行 120°37′30″E / 31°18′30″N → 120.625000, 31.308333；第 5 行 120°08′E / 30°14′N → 120.133333, 30.233333</td>
+      </tr>
+    </tbody></table></div></div>
+      </section>
+
+      <section>
+        <h2>数据预处理说明（可直接用于论文方法 / 附录）</h2>
+        <pre class="method">（待用户确认来源坐标系后执行转换并生成正式方法段落与 SHA-256 审计清单。）</pre>
+      </section>
+
+      
+
+      <section>
+        <h2>输出文件</h2>
+        <ul class="outputs">
+
+        </ul>
+      </section>
+
+      <section class="compliance">
+        <h2>合规与隐私</h2>
+        <ul>
+<li>来源坐标系未确认之前不执行坐标转换；本报告仅用于展示体检证据与各假设位移表。</li>
+<li>示意图仅展示点位与经纬网，不含行政界线底图。</li>
+        </ul>
+      </section>
+    </div>
+  </div>
+  <footer>GeoDoctor · 经纬体检官 · 本地处理，未上传任何数据 · 原始文件未被修改</footer>
+</div>
+</body>
+</html>

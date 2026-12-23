@@ -2,8 +2,8 @@
 
 - 输入文件：`messy_field_samples.csv`（CSV，19 条记录）
 - 结论：**可转换 · 另有 5 行将被剔除** — 来源坐标系已确定，有效样点可进入转换与出图；有 5 行无效坐标不会进入结果（明细见问题清单与 excluded）。
-- 生成时间：2026-12-22T13:43:38.573Z
-- 工具版本：GeoDoctor 0.1.1
+- 生成时间：2026-12-23T08:18:59.780Z
+- 工具版本：GeoDoctor 0.2.0
 
 ## 概览
 
@@ -18,7 +18,7 @@
 | 来源坐标系 | WGS84 ×14 → WGS84 |
 | 转换位移 | 均值 0.0 m，最大 0.0 m |
 
-## 问题清单（9）
+## 问题清单（10）
 
 | 级别 | 代码 | 位置 | 说明 |
 | --- | --- | --- | --- |
@@ -30,6 +30,7 @@
 | 提醒 | `LOW_PRECISION` | 第 7 行、第 20 行 | 2 行坐标小数位不足 4 位（量化误差约 ≥ 100 米），建议至少保留 6 位小数（约 0.1 米）。 |
 | 提醒 | `DUP_POINT` | 第 3 行、第 12 行、第 13 行 | 发现 1 组重复坐标（共 3 行）：第 3、12、13 行。请确认是否重复采样或重复录入。 |
 | 提醒 | `OUTSIDE_CHINA` | 第 19 行 | 1 个点落在中国大致范围（经度 73–136°E，纬度 3–54°N）之外（如第 19 行）；可能是录入/符号错误，也有可能确实是境外样点。 |
+| 提醒 | `CENTROID_PLACEHOLDER` | 第 9 行 | 发现 1 行疑似省会/直辖市中心质心占位（第 9 行≈天津中心（8.6 m））；若为地名地理编码补值请核实（参考 CoordinateCleaner cc_cen）。 |
 | 信息 | `DMS_NORMALIZED` | 第 2 行、第 5 行 | 2 行的度分秒坐标已归一化为十进制度。示例：第 2 行 120°37′30″E / 31°18′30″N → 120.625000, 31.308333；第 5 行 120°08′E / 30°14′N → 120.133333, 30.233333 |
 
 ## 被剔除的行（5）
@@ -42,15 +43,16 @@
 
 ## 数据预处理说明
 
-> 数据预处理说明：原始数据共 19 条记录，经 GeoDoctor 0.1.1 体检后纳入 14 条有效样点（剔除 5 条：坐标缺失 2 条、无法解析 1 条、零坐标占位 1 条、超出范围 1 条）。原始坐标均为 WGS84，无需坐标转换。体检同时度分秒归一化 2 条、低精度提醒 2 条。原始文件 SHA-256 前 12 位为 b1b840d299c7，完整参数、剔除明细与输出文件校验值见 manifest.json。
+> 数据预处理说明：原始数据共 19 条记录，经 GeoDoctor 0.2.0 体检后纳入 14 条有效样点（剔除 5 条：坐标缺失 2 条、无法解析 1 条、零坐标占位 1 条、超出范围 1 条）。原始坐标均为 WGS84，无需坐标转换。体检同时度分秒归一化 2 条、低精度提醒 2 条。原始文件 SHA-256 前 12 位为 b1b840d299c7，完整参数、剔除明细与输出文件校验值见 manifest.json（可运行 reproduce.py 或 geodoctor verify 复核）。
 
 ## 输出文件
 
-- 清洗后表格（CSV）：`examples\output\messy_field_samples\messy_field_samples_clean.csv`
-- 清洗后矢量（GeoJSON）：`examples\output\messy_field_samples\messy_field_samples_clean.geojson`
-- 体检报告（HTML）：`examples\output\messy_field_samples\report.html`
-- 体检报告（Markdown）：`examples\output\messy_field_samples\report.md`
-- 点位示意图（SVG）：`examples\output\messy_field_samples\map.svg`
+- 清洗后表格（CSV）：`messy_field_samples_clean.csv`
+- 清洗后矢量（GeoJSON）：`messy_field_samples_clean.geojson`
+- 可复现加载脚本（Python）：`reproduce.py`
+- 体检报告（HTML）：`report.html`
+- 体检报告（Markdown）：`report.md`
+- 点位示意图（SVG）：`map.svg`
 
 ## 合规与隐私
 

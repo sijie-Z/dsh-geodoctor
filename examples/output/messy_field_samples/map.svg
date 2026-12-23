@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="880" height="560" viewBox="0 0 880 560" role="img" aria-label="野外样点体检（合成示例），共 14 个点位" font-family="system-ui, -apple-system, 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', sans-serif">
   <title>野外样点体检（合成示例）</title>
-  <desc>共 14 个点位；正常 6 个、已修正 8 个；局部等距圆柱投影示意，仅展示点位，不含行政界线。</desc>
+  <desc>共 14 个点位；正常 5 个、已修正 9 个；局部等距圆柱投影示意，仅展示点位，不含行政界线。</desc>
   <rect x="0" y="0" width="880" height="560" fill="#ffffff"/>
   <g class="header">
     <text x="32" y="42" font-size="22" font-weight="700" fill="#0f172a" font-family="system-ui, -apple-system, 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', sans-serif">野外样点体检（合成示例）</text>
@@ -31,7 +31,7 @@
     <circle cx="830.26" cy="384.42" r="4" fill="#2563eb" stroke="#ffffff" stroke-width="1.5"><title>上海佘山 · 第 6 行</title></circle>
     <circle cx="808.02" cy="380.20" r="4" fill="#d97706" stroke="#ffffff" stroke-width="1.5"><title>合肥巢湖 · 第 7 行（LOW_PRECISION）</title></circle>
     <circle cx="800.22" cy="312.69" r="4" fill="#2563eb" stroke="#ffffff" stroke-width="1.5"><title>北京颐和园 · 第 8 行</title></circle>
-    <circle cx="805.88" cy="320.07" r="4" fill="#2563eb" stroke="#ffffff" stroke-width="1.5"><title>天津海河 · 第 9 行</title></circle>
+    <circle cx="805.88" cy="320.07" r="4" fill="#d97706" stroke="#ffffff" stroke-width="1.5"><title>天津海河 · 第 9 行（CENTROID_PLACEHOLDER）</title></circle>
     <circle cx="624.87" cy="282.14" r="4" fill="#2563eb" stroke="#ffffff" stroke-width="1.5"><title>乌鲁木齐红山 · 第 10 行</title></circle>
     <circle cx="646.28" cy="396.01" r="4" fill="#2563eb" stroke="#ffffff" stroke-width="1.5"><title>拉萨布达拉宫 · 第 11 行</title></circle>
     <circle cx="825.58" cy="383.49" r="4" fill="#d97706" stroke="#ffffff" stroke-width="1.5"><title>重复点A · 第 12 行（DUP_POINT）</title></circle>

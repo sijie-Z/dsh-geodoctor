@@ -2,8 +2,8 @@
 
 - 输入文件：`amap_poi_gcj02.xlsx`（XLSX，10 条记录）
 - 结论：**体检通过** — 来源坐标系已确定，全部有效样点可进入转换与出图。
-- 生成时间：2026-12-22T13:43:38.728Z
-- 工具版本：GeoDoctor 0.1.1
+- 生成时间：2026-12-23T08:18:59.801Z
+- 工具版本：GeoDoctor 0.2.0
 
 ## 概览
 
@@ -20,15 +20,16 @@
 
 ## 数据预处理说明
 
-> 数据预处理说明：原始数据共 10 条记录，经 GeoDoctor 0.1.1 体检后纳入 10 条有效样点。原始坐标为 GCJ-02（高德/腾讯）（10 条），已转换为 WGS84。转换引起的水平位移均值为 521.6 m、最大为 622.0 m。GCJ-02/BD-09 偏移采用公开近似算法（境内 GCJ-02 往返误差 < 0.01 m；BD-09 公式固有往返误差 < 0.25 m，高纬东北角最大约 0.24 m），结果不可用于测绘或法定用途。原始文件 SHA-256 前 12 位为 7550b6b0f1fa，完整参数、剔除明细与输出文件校验值见 manifest.json。
+> 数据预处理说明：原始数据共 10 条记录，经 GeoDoctor 0.2.0 体检后纳入 10 条有效样点。原始坐标为 GCJ-02（高德/腾讯）（10 条），已转换为 WGS84。转换引起的水平位移均值为 521.6 m、最大为 622.0 m。GCJ-02/BD-09 偏移采用公开近似算法（境内 GCJ-02 往返误差 < 0.01 m；BD-09 公式固有往返误差 < 0.25 m，高纬东北角最大约 0.24 m），结果不可用于测绘或法定用途。原始文件 SHA-256 前 12 位为 7550b6b0f1fa，完整参数、剔除明细与输出文件校验值见 manifest.json（可运行 reproduce.py 或 geodoctor verify 复核）。
 
 ## 输出文件
 
-- 清洗后表格（CSV）：`examples\output\amap_poi_gcj02\amap_poi_gcj02_clean.csv`
-- 清洗后矢量（GeoJSON）：`examples\output\amap_poi_gcj02\amap_poi_gcj02_clean.geojson`
-- 体检报告（HTML）：`examples\output\amap_poi_gcj02\report.html`
-- 体检报告（Markdown）：`examples\output\amap_poi_gcj02\report.md`
-- 点位示意图（SVG）：`examples\output\amap_poi_gcj02\map.svg`
+- 清洗后表格（CSV）：`amap_poi_gcj02_clean.csv`
+- 清洗后矢量（GeoJSON）：`amap_poi_gcj02_clean.geojson`
+- 可复现加载脚本（Python）：`reproduce.py`
+- 体检报告（HTML）：`report.html`
+- 体检报告（Markdown）：`report.md`
+- 点位示意图（SVG）：`map.svg`
 
 ## 合规与隐私
 

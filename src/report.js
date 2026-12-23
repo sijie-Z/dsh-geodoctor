@@ -1,7 +1,9 @@
 /**
- * 报告渲染：自包含 HTML（内联 CSS + 内联 SVG）与 Markdown。纯函数，所有动态文本做 HTML 转义。
+ * 报告渲染：自包含 HTML（内联 CSS + 内联 SVG，严格零 <script>）与 Markdown。
+ * 支持纯 CSS radio 问题级别筛选、空间科学审计卡片、可折叠 reproduce.py 与便携路径显示。
  */
-import { CRS_LABELS } from './crs.js';
+import { basename } from 'node:path';
+import { getCrsLabel } from './crs.js';
 
 const SEVERITY_LABEL = { error: '阻断', warning: '提醒', info: '信息' };
 const SEVERITY_CLASS = { error: 'sev-error', warning: 'sev-warning', info: 'sev-info' };
@@ -36,11 +38,23 @@ function sourceBasisText(manifest) {
 const OUTPUT_LABELS = {
   clean_csv: '清洗后表格（CSV）',
   clean_geojson: '清洗后矢量（GeoJSON）',
+  reproduce_py: '可复现加载脚本（Python）',
   manifest: '审计清单（manifest.json）',
   report_html: '体检报告（HTML）',
   report_md: '体检报告（Markdown）',
   map_svg: '点位示意图（SVG）',
+  hypotheses_geojson: '三假设对照图层（GeoJSON）',
 };
+
+function displayOutputPath(output) {
+  if (output?.relativePath) return output.relativePath;
+  if (typeof output?.path === 'string' && output.path !== '') {
+    // 脱敏本机绝对路径（Windows 盘符或 Unix 根路径只显示文件名）
+    if (/^[A-Za-z]:[\\/]/.test(output.path) || output.path.startsWith('/')) return basename(output.path);
+    return output.path;
+  }
+  return '';
+}
 
 /** HTML 转义（文本与属性通用）。 */
 export function escapeHtml(value) {
@@ -53,7 +67,7 @@ export function escapeHtml(value) {
 }
 
 function crsLabel(crs) {
-  return CRS_LABELS[crs] ?? crs ?? '未标明';
+  return getCrsLabel(crs);
 }
 
 function formatBytes(bytes) {
@@ -81,7 +95,8 @@ function renderIssueTable(issues, maxRows = 120, meta = {}) {
   const rows = shown
     .map((issue) => {
       const sev = issue.severity ?? 'info';
-      return `<tr>
+      const cls = sev === 'error' || sev === 'warning' || sev === 'info' ? `row-${sev}` : 'row-info';
+      return `<tr class="${cls}">
         <td><span class="badge ${SEVERITY_CLASS[sev] ?? 'sev-info'}">${escapeHtml(SEVERITY_LABEL[sev] ?? sev)}</span></td>
         <td><code>${escapeHtml(issue.code)}</code></td>
         <td class="rows">${escapeHtml(issueRowsText(issue))}</td>
@@ -89,6 +104,21 @@ function renderIssueTable(issues, maxRows = 120, meta = {}) {
       </tr>`;
     })
     .join('\n');
+  const sevCounts = { error: 0, warning: 0, info: 0 };
+  for (const issue of shown) {
+    const s = issue.severity ?? 'info';
+    if (s in sevCounts) sevCounts[s] += 1;
+  }
+  const distinctLevels = Object.values(sevCounts).filter((n) => n > 0).length;
+  const filterWrapStart = distinctLevels >= 2
+    ? `<div class="issue-filter">
+    <input type="radio" id="gd-f-all" name="gd-sev" checked><label for="gd-f-all">全部 (${shown.length})</label>
+    <input type="radio" id="gd-f-error" name="gd-sev"><label for="gd-f-error">阻断 (${sevCounts.error})</label>
+    <input type="radio" id="gd-f-warning" name="gd-sev"><label for="gd-f-warning">提醒 (${sevCounts.warning})</label>
+    <input type="radio" id="gd-f-info" name="gd-sev"><label for="gd-f-info">信息 (${sevCounts.info})</label>
+    <div class="table-wrap"><table>`
+    : `<div class="table-wrap"><table>`;
+  const filterWrapEnd = distinctLevels >= 2 ? `</tbody></table></div></div>` : `</tbody></table></div>`;
   let more = '';
   if (issues.length > maxRows) {
     const tail = truncated
@@ -98,12 +128,49 @@ function renderIssueTable(issues, maxRows = 120, meta = {}) {
   } else if (truncated) {
     more = `<p class="note">共 ${total} 条问题；本报告与 manifest.json 仅保留前 ${issues.length} 条，完整列表请用 CLI 加 --json 重新运行体检。</p>`;
   }
-  return `<div class="table-wrap"><table>
+  return `${filterWrapStart}
     <thead><tr><th>级别</th><th>代码</th><th>位置</th><th>说明</th></tr></thead>
     <tbody>
 ${rows}
-    </tbody>
-  </table></div>${more}`;
+    ${filterWrapEnd}${more}`;
+}
+
+function renderScienceAudit(audit) {
+  if (!audit || typeof audit !== 'object') return '';
+  const { distortion, pattern, leakage } = audit;
+  const riskBadge = {
+    high: '<span class="badge sev-error">高风险</span>',
+    medium: '<span class="badge sev-warning">中风险</span>',
+    low: '<span class="badge sev-info">低风险</span>',
+    unknown: '<span class="badge sev-info">样本不足</span>',
+  };
+  const patLabel = {
+    clustered: '显著空间聚集',
+    dispersed: '倾向均匀分布',
+    random: '近似随机分布',
+    insufficient_points: '样本不足',
+  };
+  const rec = distortion?.recommendedProjection;
+  return `<section>
+        <h2>空间科学审计（建模前检查）</h2>
+        <div class="cards" aria-label="空间科学审计">
+          <div class="card">
+            <div class="k">投影畸变与推荐 EPSG</div>
+            <div class="v" style="font-size:17px">${escapeHtml(rec?.epsg ?? '—')}</div>
+            <div class="s">若误用 Web 墨卡托，中心纬度 ${distortion?.centroidLat ?? '—'}° 处面积畸变 <strong>+${distortion?.webMercatorAreaDistortionPct ?? 0}%</strong>（长度 +${distortion?.webMercatorLengthDistortionPct ?? 0}%）。${escapeHtml(rec?.reason ?? '')}</div>
+          </div>
+          <div class="card">
+            <div class="k">空间抽样格局（Clark-Evans）</div>
+            <div class="v" style="font-size:17px">${pattern?.clarkEvansR !== null && pattern?.clarkEvansR !== undefined ? `R = ${pattern.clarkEvansR}` : '—'}</div>
+            <div class="s">${escapeHtml(patLabel[pattern?.classification] ?? '—')}${pattern?.zScore !== null && pattern?.zScore !== undefined ? `（z = ${pattern.zScore}）` : ''}。${escapeHtml(pattern?.summary ?? '')}</div>
+          </div>
+          <div class="card">
+            <div class="k">GeoAI 空间数据泄露</div>
+            <div class="v" style="font-size:17px">${riskBadge[leakage?.riskLevel] ?? ''} ${leakage?.recommendedBlockKm ? `块尺度 ${leakage.recommendedBlockKm} km` : ''}</div>
+            <div class="s">${escapeHtml(leakage?.summary ?? '')}</div>
+          </div>
+        </div>
+      </section>`;
 }
 
 function renderHypotheses(manifest) {
@@ -196,6 +263,15 @@ ul.outputs li:last-child { border-bottom: none; }
 .compliance { background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 14px; padding: 16px 20px; font-size: 13px; color: #334155; }
 .compliance ul { margin: 0; padding-left: 18px; }
 .compliance li { margin: 6px 0; }
+.issue-filter input[type="radio"] { position: absolute; opacity: 0; pointer-events: none; }
+.issue-filter label { display: inline-block; font-size: 12px; font-weight: 600; padding: 4px 12px; margin: 0 6px 10px 0; border-radius: 999px; border: 1px solid #cbd5e1; color: #475569; background: #fff; cursor: pointer; user-select: none; }
+.issue-filter input:checked + label { background: #2563eb; border-color: #2563eb; color: #fff; }
+#gd-f-error:checked ~ .table-wrap tbody tr:not(.row-error),
+#gd-f-warning:checked ~ .table-wrap tbody tr:not(.row-warning),
+#gd-f-info:checked ~ .table-wrap tbody tr:not(.row-info) { display: none; }
+details.repro { border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px 16px; background: #f8fafc; }
+details.repro summary { cursor: pointer; font-weight: 650; font-size: 14px; color: #1e293b; }
+details.repro pre { margin: 10px 0 0; overflow-x: auto; font-size: 12px; line-height: 1.5; background: #0f172a; color: #e2e8f0; padding: 12px 14px; border-radius: 8px; }
 footer { margin-top: 22px; text-align: center; color: #94a3b8; font-size: 12px; }
 @media (max-width: 720px) { .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 640px) { .hero, .content { padding-left: 18px; padding-right: 18px; } h1 { font-size: 21px; } .brand-row { flex-wrap: wrap; } .version { margin-left: 0; } }
@@ -236,12 +312,22 @@ export function renderReportHtml(manifest, mapPoints, options = {}) {
           o.kind === 'report_html' && o.bytes === null
             ? '本文件（生成中）'
             : `${formatBytes(o.bytes)}${o.sha256 ? ` · sha256 ${escapeHtml(String(o.sha256).slice(0, 10))}…` : ''}`;
-        return `<li><span class="out-kind">${escapeHtml(OUTPUT_LABELS[o.kind] ?? o.kind)}</span><span class="out-path">${escapeHtml(o.path)}</span><span class="out-meta">${metaText}</span></li>`;
+        return `<li><span class="out-kind">${escapeHtml(OUTPUT_LABELS[o.kind] ?? o.kind)}</span><span class="out-path">${escapeHtml(displayOutputPath(o))}</span><span class="out-meta">${metaText}</span></li>`;
       },
     )
     .join('\n');
   const complianceItems = (manifest.compliance ?? []).map((c) => `<li>${escapeHtml(c)}</li>`).join('\n');
   const hypothesesBlock = renderHypotheses(manifest);
+  const scienceBlock = renderScienceAudit(manifest.scienceAudit);
+  const reproBlock = options.reproduceScript
+    ? `<section>
+        <details class="repro">
+          <summary>可复现核验与 Python 加载脚手架（reproduce.py · geodoctor verify）</summary>
+          <p class="note">审稿人或协作者可在输出目录运行 <code>geodoctor verify manifest.json</code> 或 <code>python reproduce.py</code> 校验 SHA-256 并以显式 CRS 加载数据。</p>
+          <pre>${escapeHtml(options.reproduceScript)}</pre>
+        </details>
+      </section>`
+    : '';
   const title = manifest.params?.title ?? manifest.input?.name ?? 'GeoDoctor 报告';
 
   return `<!doctype html>
@@ -272,7 +358,7 @@ export function renderReportHtml(manifest, mapPoints, options = {}) {
         <div class="card"><div class="k">剔除 / 无效行</div><div class="v">${escapeHtml(String(stats.errorRows ?? 0))}</div><div class="s">明细见问题清单</div></div>
         <div class="card"><div class="k">问题提示</div><div class="v">${escapeHtml(String(totalIssues))}</div><div class="s">${totalIssues === 0 ? '未发现问题' : '阻断项置顶显示'}</div></div>
         <div class="card"><div class="k">自动修正</div><div class="v">${escapeHtml(String((stats.dmsNormalized ?? 0) + (stats.swappedFixed ? 1 : 0)))}</div><div class="s">${escapeHtml(fixedParts.join('，') || '无需修正')}</div></div>
-        <div class="card"><div class="k">转换位移</div><div class="v">${shift.maxMeters > 0 ? `${shift.maxMeters.toFixed(1)} m` : '0 m'}</div><div class="s">均值 ${shift.meanMeters.toFixed(1)} m · 最大位移</div></div>
+        <div class="card"><div class="k">转换位移</div><div class="v">${shift.meanMeters > 0 ? `${shift.meanMeters.toFixed(1)} m` : '0 m'}</div><div class="s">平均位移 · 最大 ${shift.maxMeters.toFixed(1)} m</div></div>
         <div class="card"><div class="k">来源 → 目标坐标系</div><div class="v" style="font-size:15px;line-height:1.5">${escapeHtml(sourceText)}<br>→ ${escapeHtml(crsLabel(manifest.params?.to))}</div><div class="s">${escapeHtml(sourceBasisText(manifest))}</div></div>
       </section>
 
@@ -283,6 +369,8 @@ export function renderReportHtml(manifest, mapPoints, options = {}) {
         <div class="map-frame">${svg || '<p class="empty">未生成地图。</p>'}</div>
       </section>
 
+      ${scienceBlock}
+
       <section>
         <h2>问题清单（${totalIssues}）</h2>
         ${renderIssueTable(issues, 120, { total: totalIssues, truncated: issuesTruncated })}
@@ -292,6 +380,8 @@ export function renderReportHtml(manifest, mapPoints, options = {}) {
         <h2>数据预处理说明（可直接用于论文方法 / 附录）</h2>
         <pre class="method">${escapeHtml(manifest.methodText ?? '')}</pre>
       </section>
+
+      ${reproBlock}
 
       <section>
         <h2>输出文件</h2>
@@ -376,7 +466,7 @@ export function renderReportMarkdown(manifest) {
   lines.push('');
   lines.push('## 输出文件');
   lines.push('');
-  for (const o of manifest.outputs ?? []) lines.push(`- ${OUTPUT_LABELS[o.kind] ?? o.kind}：\`${o.path}\``);
+  for (const o of manifest.outputs ?? []) lines.push(`- ${OUTPUT_LABELS[o.kind] ?? o.kind}：\`${displayOutputPath(o)}\``);
   lines.push('');
   lines.push('## 合规与隐私');
   lines.push('');

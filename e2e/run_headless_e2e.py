@@ -175,7 +175,7 @@ def verify_manifest(out_dir: Path, source_file: Path) -> tuple[bool, str]:
     man = json.loads(man_path.read_text(encoding="utf-8"))
     outs = man.get("outputs", [])
     kinds = [o["kind"] for o in outs]
-    expected_kinds = ["clean_csv", "clean_geojson", "report_html", "report_md", "map_svg"]
+    expected_kinds = ["clean_csv", "clean_geojson", "reproduce_py", "report_html", "report_md", "map_svg"]
     if kinds != expected_kinds:
         return False, f"outputs kinds={kinds}"
     for o in outs:
@@ -345,9 +345,9 @@ def main() -> int:
         print("\n=== Host → model request inspection ===", flush=True)
         reqs = load_requests()
         agent_reqs = [r for r in reqs if (r.get("body") or {}).get("tools")]
-        check("宿主向模型暴露了 geodoctor_inspect / geodoctor_convert 工具", bool(agent_reqs) and all(
+        check("宿主向模型暴露了 geodoctor 全部 4 个工具", bool(agent_reqs) and all(
             any(t.get("function", t).get("name") == name for t in agent_reqs[0]["body"]["tools"])
-            for name in ("geodoctor_inspect", "geodoctor_convert")
+            for name in ("geodoctor_inspect", "geodoctor_diagnose_crs", "geodoctor_convert", "geodoctor_verify")
         ), f"{len(agent_reqs[0]['body']['tools']) if agent_reqs else 0} 个工具")
         if agent_reqs:
             tools = {t.get("function", t).get("name"): t.get("function", t) for t in agent_reqs[0]["body"]["tools"]}

@@ -134,6 +134,9 @@ function normalizePoints(points) {
     result.push({
       lon: clamp(lon, -180, 180),
       lat: clamp(lat, -90, 90),
+      ...(Number.isFinite(raw.origLon) && Number.isFinite(raw.origLat)
+        ? { origLon: clamp(raw.origLon, -180, 180), origLat: clamp(raw.origLat, -90, 90) }
+        : {}),
       status,
       label,
       title,
@@ -455,6 +458,26 @@ export function buildSvgMap(points, options = {}) {
     out.push(`    <text x="${fmt(x)}" y="${plotBottom + 16}" text-anchor="middle" font-size="11" fill="${COLORS.muted}" ${FONT_ATTR}>${escapeXml(formatLonLabel(value, lonTicks.decimals))}</text>`);
   }
   out.push('  </g>');
+
+  // ---- 局地纠偏位移向量（像素位移 ≥ 3px 时绘制浅灰虚线 + 原位置空心小圆点） ----
+  const shiftVectors = [];
+  for (const marker of markers) {
+    if (!Number.isFinite(marker.origLon) || !Number.isFinite(marker.origLat)) continue;
+    const ox = projectX(marker.origLon);
+    const oy = projectY(marker.origLat);
+    const distPx = Math.hypot(marker.cx - ox, marker.cy - oy);
+    if (distPx >= 3 && distPx <= Math.max(innerW, innerH)) {
+      shiftVectors.push({ ox, oy, cx: marker.cx, cy: marker.cy });
+    }
+  }
+  if (shiftVectors.length > 0) {
+    out.push('  <g class="shift-vectors">');
+    for (const v of shiftVectors) {
+      out.push(`    <line x1="${fmt(v.ox)}" y1="${fmt(v.oy)}" x2="${fmt(v.cx)}" y2="${fmt(v.cy)}" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="3,2"/>`);
+      out.push(`    <circle cx="${fmt(v.ox)}" cy="${fmt(v.oy)}" r="2.5" fill="#ffffff" stroke="#64748b" stroke-width="1"/>`);
+    }
+    out.push('  </g>');
+  }
 
   // ---- 点位 ----
   out.push('  <g class="points">');

@@ -17,7 +17,7 @@ const check = (name, ok, detail = '') => {
 
 check('package.json dsh.bundle.patch 指向存在文件', Boolean(pkg.dsh?.bundle?.patch) && existsSync(join(ROOT, pkg.dsh.bundle.patch)));
 check('engines.dsh 已声明', typeof pkg.engines?.dsh === 'string' && pkg.engines.dsh.includes('0.2.0'));
-check('零 runtime 依赖（dependencies 为空）', !pkg.dependencies || Object.keys(pkg.dependencies).length === 0);
+check('零 runtime 依赖（dependencies 为空，已预打包到 dist/）', !pkg.dependencies || Object.keys(pkg.dependencies).length === 0);
 check('bin.geodoctor 指向存在文件', existsSync(join(ROOT, pkg.bin?.geodoctor ?? '')));
 check('SKILL.md 存在', existsSync(join(ROOT, 'skills', 'geodoctor', 'SKILL.md')));
 check('README / CHANGELOG / LICENSE 存在', ['README.md', 'CHANGELOG.md', 'LICENSE'].every((f) => existsSync(join(ROOT, f))));
@@ -34,13 +34,24 @@ const files = info.files.map((f) => f.path);
 const tarball = join(ROOT, 'release', info.filename);
 const sizeKb = Math.round(statSync(tarball).size / 1024);
 check('tarball 已生成', existsSync(tarball), `${info.filename} · ${sizeKb} KB`);
-check('tarball 体积 < 500 KB', sizeKb < 500, `${sizeKb} KB`);
+check('tarball 体积 < 2 MB（含预打包开源地理库）', sizeKb < 2048, `${sizeKb} KB`);
 for (const required of [
   'package.json',
+  'dist/index.js',
+  'dist/geodoctor.js',
   'index.js',
   'cordis.patch.yml',
   'bin/geodoctor.js',
   'src/crs.js',
+  'src/crs-proj.js',
+  'src/diagnose-crs.js',
+  'src/verify.js',
+  'src/reproduce.js',
+  'src/adapters/kml-gpx.js',
+  'src/adapters/shapefile.js',
+  'src/rules/spatial-outlier.js',
+  'src/rules/coordinate-hygiene.js',
+  'src/rules/spatial-science.js',
   'src/parse.js',
   'src/inspect.js',
   'src/convert.js',

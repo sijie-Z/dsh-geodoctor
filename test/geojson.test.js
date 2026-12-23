@@ -35,9 +35,9 @@ describe('detectGeoJsonCrs', () => {
   });
 
   test('不支持的 crs 如实报告', () => {
-    const r = detectGeoJsonCrs({ type: 'FeatureCollection', crs: { type: 'name', properties: { name: 'EPSG:4547' } }, features: [] });
+    const r = detectGeoJsonCrs({ type: 'FeatureCollection', crs: { type: 'name', properties: { name: 'EPSG:2436' } }, features: [] });
     assert.equal(r.crs, null);
-    assert.equal(r.unsupported, 'EPSG:4547');
+    assert.equal(r.unsupported, 'EPSG:2436');
   });
 });
 
