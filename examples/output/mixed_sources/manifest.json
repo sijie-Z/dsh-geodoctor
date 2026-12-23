@@ -1,7 +1,7 @@
 {
   "tool": "geodoctor",
-  "version": "0.2.0",
-  "generatedAt": "2026-12-23T08:18:59.809Z",
+  "version": "0.2.1",
+  "generatedAt": "2026-12-23T13:21:30.767Z",
   "input": {
     "path": "D:\\Desktop\\面试机试人才测评\\玻尔科学空间-PM作品\\examples\\mixed_sources.csv",
     "name": "mixed_sources.csv",
@@ -153,15 +153,15 @@
       "relativePath": "reproduce.py",
       "written": true,
       "bytes": 1978,
-      "sha256": "1455b7a14a799e0f05e954cf6e68fddc244b15b6371dda3ef7f34232e86ad185"
+      "sha256": "71134f5bade1ca72ff084304c781d2cfe0d3f70306c31dc76d83e78edb2f9c53"
     },
     {
       "kind": "report_html",
       "path": "D:\\Desktop\\面试机试人才测评\\玻尔科学空间-PM作品\\examples\\output\\mixed_sources\\report.html",
       "relativePath": "report.html",
       "written": true,
-      "bytes": 23177,
-      "sha256": "ed94b93825688ddda36c1d7c133326b0f2be0d3043fc047d874634ddf20bea4d"
+      "bytes": 29863,
+      "sha256": "8a666344048f4ef479b10837ae400cb1f48d8632ce6be715f12b3c4d63a12d97"
     },
     {
       "kind": "report_md",
@@ -169,15 +169,15 @@
       "relativePath": "report.md",
       "written": true,
       "bytes": 2679,
-      "sha256": "98906632ebc898f70d827edc5f9b14bc29aaadfacc1af8bd668f86810405f968"
+      "sha256": "acbafedd8e3f742662f572bb4ebdc2102b0d27b7c8767506176a00b275ae4801"
     },
     {
       "kind": "map_svg",
       "path": "D:\\Desktop\\面试机试人才测评\\玻尔科学空间-PM作品\\examples\\output\\mixed_sources\\map.svg",
       "relativePath": "map.svg",
       "written": true,
-      "bytes": 7419,
-      "sha256": "3f776c6be8e24ad14b708ad7f85819b3af1b4c97ed2d8bb074dee7aa5c95407c"
+      "bytes": 8054,
+      "sha256": "9486726751d6b9f28c0c51a6648442f56f6fc804d824f232abfbf2802555caf9"
     }
   ],
   "assessment": {
@@ -188,7 +188,7 @@
     "issues": []
   },
   "warnings": [],
-  "methodText": "数据预处理说明：原始数据共 8 条记录，经 GeoDoctor 0.2.0 体检后纳入 8 条有效样点。原始坐标涉及 5 种坐标系（WGS84 2 条、GCJ-02（高德/腾讯） 2 条、BD-09（百度） 2 条、CGCS2000 1 条、EPSG:3857（Web 墨卡托） 1 条），已统一转换为 WGS84。转换引起的水平位移均值为 441.3 m、最大为 1347.9 m。GCJ-02/BD-09 偏移采用公开近似算法（境内 GCJ-02 往返误差 < 0.01 m；BD-09 公式固有往返误差 < 0.25 m，高纬东北角最大约 0.24 m），结果不可用于测绘或法定用途。原始文件 SHA-256 前 12 位为 8e038c510cb0，完整参数、剔除明细与输出文件校验值见 manifest.json（可运行 reproduce.py 或 geodoctor verify 复核）。",
+  "methodText": "数据预处理说明：原始数据共 8 条记录，经 GeoDoctor 0.2.1 体检后纳入 8 条有效样点。原始坐标涉及 5 种坐标系（WGS84 2 条、GCJ-02（高德/腾讯） 2 条、BD-09（百度） 2 条、CGCS2000 1 条、EPSG:3857（Web 墨卡托） 1 条），已统一转换为 WGS84。转换引起的水平位移均值为 441.3 m、最大为 1347.9 m。GCJ-02/BD-09 偏移采用公开近似算法（境内 GCJ-02 往返误差 < 0.01 m；BD-09 公式固有往返误差 < 0.25 m，高纬东北角最大约 0.24 m），结果不可用于测绘或法定用途。原始文件 SHA-256 前 12 位为 8e038c510cb0，完整参数、剔除明细与输出文件校验值见 manifest.json（可运行 reproduce.py 或 geodoctor verify 复核）。",
   "compliance": [
     "本报告中的示意地图只展示点位与经纬网，不含行政界线或底图，不属于标准地图。论文/公开出版若需底图或行政界线，请使用自然资源部标准地图服务（bzdt.ch.mnr.gov.cn）并按规定标注审图号，不得自行绘制或修改国界、省界。",
     "GCJ-02 / BD-09 转换为公开近似算法（境内 GCJ-02 往返误差 < 0.01 m；BD-09 公式固有往返误差 < 0.25 m），不可用于测绘、导航等法定用途；CGCS2000 与 WGS84 在本工具精度下视为一致（差异 < 0.1 m）。outOfChina 粗矩形沿用公开算法（含孟买、新加坡等境外城市，真实中国领土距矩形边界 ≥2°）。",

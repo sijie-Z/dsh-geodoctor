@@ -8,21 +8,21 @@
   </g>
   <rect class="plot-bg" x="24" y="84" width="832" height="428" rx="12" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
   <g class="graticule">
-    <line x1="88.00" y1="433.37" x2="832.00" y2="433.37" stroke="#e2e8f0" stroke-width="1"/>
+    <line x1="88.00" y1="433.37" x2="832.00" y2="433.37" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3,3"/>
     <text x="80.00" y="437.37" text-anchor="end" font-size="11" fill="#64748b" font-family="system-ui, -apple-system, 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', sans-serif">25°N</text>
-    <line x1="88.00" y1="338.25" x2="832.00" y2="338.25" stroke="#e2e8f0" stroke-width="1"/>
+    <line x1="88.00" y1="338.25" x2="832.00" y2="338.25" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3,3"/>
     <text x="80.00" y="342.25" text-anchor="end" font-size="11" fill="#64748b" font-family="system-ui, -apple-system, 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', sans-serif">30°N</text>
-    <line x1="88.00" y1="243.12" x2="832.00" y2="243.12" stroke="#e2e8f0" stroke-width="1"/>
+    <line x1="88.00" y1="243.12" x2="832.00" y2="243.12" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3,3"/>
     <text x="80.00" y="247.12" text-anchor="end" font-size="11" fill="#64748b" font-family="system-ui, -apple-system, 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', sans-serif">35°N</text>
-    <line x1="96.94" y1="148.00" x2="96.94" y2="468.00" stroke="#e2e8f0" stroke-width="1"/>
+    <line x1="96.94" y1="148.00" x2="96.94" y2="468.00" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3,3"/>
     <text x="96.94" y="528" text-anchor="middle" font-size="11" fill="#64748b" font-family="system-ui, -apple-system, 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', sans-serif">90°E</text>
-    <line x1="259.00" y1="148.00" x2="259.00" y2="468.00" stroke="#e2e8f0" stroke-width="1"/>
+    <line x1="259.00" y1="148.00" x2="259.00" y2="468.00" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3,3"/>
     <text x="259.00" y="528" text-anchor="middle" font-size="11" fill="#64748b" font-family="system-ui, -apple-system, 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', sans-serif">100°E</text>
-    <line x1="421.06" y1="148.00" x2="421.06" y2="468.00" stroke="#e2e8f0" stroke-width="1"/>
+    <line x1="421.06" y1="148.00" x2="421.06" y2="468.00" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3,3"/>
     <text x="421.06" y="528" text-anchor="middle" font-size="11" fill="#64748b" font-family="system-ui, -apple-system, 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', sans-serif">110°E</text>
-    <line x1="583.11" y1="148.00" x2="583.11" y2="468.00" stroke="#e2e8f0" stroke-width="1"/>
+    <line x1="583.11" y1="148.00" x2="583.11" y2="468.00" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3,3"/>
     <text x="583.11" y="528" text-anchor="middle" font-size="11" fill="#64748b" font-family="system-ui, -apple-system, 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', sans-serif">120°E</text>
-    <line x1="745.17" y1="148.00" x2="745.17" y2="468.00" stroke="#e2e8f0" stroke-width="1"/>
+    <line x1="745.17" y1="148.00" x2="745.17" y2="468.00" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3,3"/>
     <text x="745.17" y="528" text-anchor="middle" font-size="11" fill="#64748b" font-family="system-ui, -apple-system, 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', sans-serif">130°E</text>
   </g>
   <g class="points">
@@ -38,13 +38,13 @@
     <circle cx="317.66" cy="319.22" r="4" fill="#d97706" stroke="#ffffff" stroke-width="1.5"><title>成都都江堰 · 第 11 行</title></circle>
   </g>
   <g class="labels">
-    <text x="600.24" y="306.36" font-size="11" fill="#334155" font-family="system-ui, -apple-system, 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', sans-serif">苏州金鸡湖</text>
-    <text x="570.60" y="291.84" font-size="11" fill="#334155" font-family="system-ui, -apple-system, 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', sans-serif">南京玄武湖</text>
-    <text x="592.28" y="326.81" font-size="11" fill="#334155" font-family="system-ui, -apple-system, 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', sans-serif">杭州西湖</text>
-    <text x="529.76" y="159.00" font-size="11" fill="#334155" font-family="system-ui, -apple-system, 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', sans-serif">北京颐和园</text>
-    <text x="499.52" y="320.79" font-size="11" fill="#334155" font-family="system-ui, -apple-system, 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', sans-serif">武汉东湖</text>
-    <text x="481.54" y="461.00" font-size="11" fill="#334155" font-family="system-ui, -apple-system, 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', sans-serif">广州白云山</text>
-    <text x="324.66" y="312.22" font-size="11" fill="#334155" font-family="system-ui, -apple-system, 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', sans-serif">成都都江堰</text>
+    <text x="600.24" y="306.36" font-size="11" fill="#334155" stroke="#f8fafc" stroke-width="3" stroke-linejoin="round" paint-order="stroke" font-family="system-ui, -apple-system, 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', sans-serif">苏州金鸡湖</text>
+    <text x="570.60" y="291.84" font-size="11" fill="#334155" stroke="#f8fafc" stroke-width="3" stroke-linejoin="round" paint-order="stroke" font-family="system-ui, -apple-system, 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', sans-serif">南京玄武湖</text>
+    <text x="592.28" y="326.81" font-size="11" fill="#334155" stroke="#f8fafc" stroke-width="3" stroke-linejoin="round" paint-order="stroke" font-family="system-ui, -apple-system, 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', sans-serif">杭州西湖</text>
+    <text x="529.76" y="159.00" font-size="11" fill="#334155" stroke="#f8fafc" stroke-width="3" stroke-linejoin="round" paint-order="stroke" font-family="system-ui, -apple-system, 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', sans-serif">北京颐和园</text>
+    <text x="499.52" y="320.79" font-size="11" fill="#334155" stroke="#f8fafc" stroke-width="3" stroke-linejoin="round" paint-order="stroke" font-family="system-ui, -apple-system, 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', sans-serif">武汉东湖</text>
+    <text x="481.54" y="461.00" font-size="11" fill="#334155" stroke="#f8fafc" stroke-width="3" stroke-linejoin="round" paint-order="stroke" font-family="system-ui, -apple-system, 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', sans-serif">广州白云山</text>
+    <text x="324.66" y="312.22" font-size="11" fill="#334155" stroke="#f8fafc" stroke-width="3" stroke-linejoin="round" paint-order="stroke" font-family="system-ui, -apple-system, 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', sans-serif">成都都江堰</text>
   </g>
   <g class="legend">
     <rect x="40.00" y="96.00" width="75.00" height="28.00" rx="6" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>

@@ -17,8 +17,8 @@ export function normalizeHeader(header) {
 
 const LON_CORE = new Set(['经度', '东经', 'lon', 'lng', 'long', 'longitude']);
 const LAT_CORE = new Set(['纬度', '北纬', 'lat', 'latitude']);
-const XY_LON = new Set(['x', 'x坐标', 'xcoord', 'easting', '东坐标', '横坐标']);
-const XY_LAT = new Set(['y', 'y坐标', 'ycoord', 'northing', '北坐标', '纵坐标']);
+const XY_LON = new Set(['x', 'x坐标', 'xcoord', 'easting', 'east', '东坐标', '东向', '横坐标']);
+const XY_LAT = new Set(['y', 'y坐标', 'ycoord', 'northing', 'north', '北坐标', '北向', '纵坐标']);
 const CRS_COLUMN_NAMES = new Set([
   'crs', '坐标系', '坐标系统', '坐标参考系', 'coordsys', 'coordinatesystem', 'srs', 'datum', '基准面', '空间参考', 'spatialreference', 'coordcrs', 'crs名称', '坐标系名称',
 ]);
@@ -28,7 +28,10 @@ const LABEL_NAMES = new Set([
 const ID_NAMES = new Set(['id', '编号', '点号', '样点编号', '采样点编号', '序号', 'no', 'code', 'siteid', 'sampleid']);
 const COMBINED_NAMES = new Set([
   '坐标', '坐标值', '点位坐标', '采样点坐标', '测量坐标', '平面坐标', '坐标串', '点坐标',
-  'points', 'location', 'wkt', 'geometry', 'geom', 'wkt坐标', 'wktgeometry', 'geomwkt', 'coord', 'coords', 'coordinates', 'latlon', 'lonlat', 'lnglat', 'latlng',
+  '位置坐标', '地理坐标', '经纬坐标', '原始坐标',
+  'points', 'point', 'loc', 'location', 'pos', 'position', 'wkt', 'geometry', 'geom',
+  'wkt坐标', 'wktgeometry', 'geomwkt', 'coord', 'coords', 'coordinates', 'rawcoord', 'rawcoords',
+  'coordstr', 'pointstr', 'latlon', 'lonlat', 'lnglat', 'latlng',
 ]);
 
 function isCombinedHeader(n) {
@@ -132,12 +135,24 @@ export function detectColumns(headers) {
     }
     if (lonSource === 'xy' || latSource === 'xy') pushXyNote();
   }
+  // 测绘/规划表常见的单字母配对 E/N（仅在成对同时出现且未命中更高优先级列时启用，避免误伤无关列）。
+  if (lonIndex === null && latIndex === null) {
+    const eIdx = norm.indexOf('e');
+    const nIdx = norm.indexOf('n');
+    if (eIdx >= 0 && nIdx >= 0 && eIdx !== nIdx) {
+      lonIndex = eIdx;
+      latIndex = nIdx;
+      lonSource = 'xy';
+      latSource = 'xy';
+      notes.push(`检测到测绘/平面坐标列「${raw[eIdx]} / ${raw[nIdx]}」，按 E=东向、N=北向理解；若实际是投影坐标请确认后指定坐标系。`);
+    }
+  }
   if (lonIndex !== null && latIndex !== null && lonIndex === latIndex) {
     latIndex = null;
     latSource = 'none';
   }
   if ((lonIndex === null || latIndex === null) && combinedIndex !== null) {
-    notes.push(`检测到合并坐标列「${raw[combinedIndex]}」，当前版本需要经度、纬度分两列；请先拆分。`);
+    notes.push(`检测到合并坐标列「${raw[combinedIndex]}」，将自动尝试拆解为经度、纬度。`);
   }
 
   if (labelIndex === null && idIndex !== null) labelIndex = idIndex;

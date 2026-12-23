@@ -75,7 +75,7 @@ describe('S3 manifest 写回真实哈希；报告内显示「本文件（生成�
     const reportHtml = disk.outputs.find((o) => o.kind === 'report_html');
     assert.ok(reportHtml.sha256 && reportHtml.bytes > 0);
     const html = readFileSync(reportHtml.path, 'utf8');
-    assert.ok(html.includes('本文件（生成中）'));
+    assert.ok(html.includes('本报告文件'));
     // 报告自身显示 5 个输出文件（含 report/md/svg）
     assert.ok(html.includes('体检报告（HTML）'));
     assert.ok(html.includes('体检报告（Markdown）'));

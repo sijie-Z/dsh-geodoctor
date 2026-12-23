@@ -67,6 +67,25 @@ describe('detectColumns', () => {
 
     const combined2 = detectColumns(['站点', '采样点经纬度']);
     assert.equal(combined2.combinedIndex, 1);
+
+    const combinedLoc = detectColumns(['id', 'loc']);
+    assert.equal(combinedLoc.combinedIndex, 1);
+    assert.equal(combinedLoc.combinedName, 'loc');
+    assert.ok(combinedLoc.notes.some((n) => n.includes('自动尝试拆解')));
+    assert.ok(combinedLoc.notes.every((n) => !n.includes('请先拆分')));
+  });
+
+  test('测绘/规划表 E/N 成对识别；孤立单字母 E 或 N 不误判', () => {
+    const en = detectColumns(['id', 'plot_name', 'E', 'N', 'area_ha']);
+    assert.equal(en.lonIndex, 2);
+    assert.equal(en.latIndex, 3);
+    assert.equal(en.lonSource, 'xy');
+    assert.equal(en.latSource, 'xy');
+    assert.ok(en.notes.some((n) => n.includes('E / N')));
+
+    const loneE = detectColumns(['id', 'E', 'score']);
+    assert.equal(loneE.lonIndex, null);
+    assert.equal(loneE.latIndex, null);
   });
 
   test('表头自带坐标系线索：经度_GCJ02 / 高德经度 / 百度经度', () => {

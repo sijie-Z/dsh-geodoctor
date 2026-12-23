@@ -1,5 +1,5 @@
 /**
- * 端到端示例回归：对 examples/ 下 8 个合成示例逐一断言体检结论、剔除行、位移范围与收敛精度。
+ * 端到端示例回归：对 examples/ 下 12 个合成场景逐一断言体检结论、剔除行、位移范围与收敛精度。
  * 运行：npm run demo        （输出写到 .scratch/demo-out/，不污染 examples/output）
  */
 import { rmSync } from 'node:fs';

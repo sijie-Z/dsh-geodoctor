@@ -11,7 +11,7 @@ import { defineTool } from '@deepseek-ai/dsh-tools';
 import Schema from '@deepseek-ai/schemastery';
 import { analyzeDatasetAsync, toPublicSummary, TOOL_VERSION } from './src/inspect.js';
 import { convertDatasetAsync } from './src/convert.js';
-import { diagnoseCrs } from './src/diagnose-crs.js';
+import { diagnoseCrsAsync } from './src/diagnose-crs.js';
 import { verifyAuditBundle } from './src/verify.js';
 import { cleanInputPath } from './src/load.js';
 import { CRS_IDS } from './src/crs.js';
@@ -167,7 +167,7 @@ function throwIfAborted(exec) {
 }
 
 /**
- * 安装插件：注册两个工具与随包技能。
+ * 安装插件：注册四个工具与随包技能。
  * @param {any} ctx Cordis 插件上下文
  * @param {Partial<typeof DEFAULTS>} [config]
  */
@@ -255,7 +255,7 @@ export function apply(ctx, config = {}) {
         const cwd = resolveCwd(exec);
         const inputPath = resolveFromCwd(args.path, cwd);
         const refPath = typeof args.referencePath === 'string' && args.referencePath.trim() !== '' ? resolveFromCwd(args.referencePath, cwd) : undefined;
-        const result = diagnoseCrs(inputPath, {
+        const result = await diagnoseCrsAsync(inputPath, {
           referencePath: refPath,
           referenceCrs: args.referenceCrs,
           anchors: args.anchors,

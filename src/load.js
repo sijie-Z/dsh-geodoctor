@@ -105,6 +105,28 @@ function resolveOptions(options, headers) {
   return resolved;
 }
 
+function sniffCombinedColumn(rows, headers, skipIndices = new Set()) {
+  const sample = rows.slice(0, 30);
+  let best = null;
+  for (let colIdx = 0; colIdx < headers.length; colIdx += 1) {
+    if (skipIndices.has(colIdx)) continue;
+    let nonEmpty = 0;
+    let pairCount = 0;
+    for (const cells of sample) {
+      const raw = String(cells[colIdx] ?? '').trim();
+      if (raw === '') continue;
+      nonEmpty += 1;
+      if (parseCombinedCoord(raw).kind === 'pair') pairCount += 1;
+    }
+    if (nonEmpty === 0) continue;
+    const ratio = pairCount / nonEmpty;
+    if (ratio >= 0.6 && (!best || pairCount > best.pairCount || (pairCount === best.pairCount && ratio > best.ratio))) {
+      best = { colIdx, pairCount, ratio };
+    }
+  }
+  return best ? best.colIdx : null;
+}
+
 /**
  * 读取数据源（CSV / XLSX / GeoJSON），返回统一的 dataset 结构。
  * @param {string} filePath
@@ -415,35 +437,51 @@ function buildTableDataset(base, matrix, options) {
   let combinedSplitCount = 0;
   let combinedSridHint = null;
 
-  // 若无独立经纬列且用户未手动覆盖，但识别到了合并坐标列 / WKT 列，自动尝试拆解。
-  if ((lonIndex === null || latIndex === null) && overrides.lonIndex === undefined && overrides.latIndex === undefined && detected.combinedIndex !== null) {
-    const colIdx = detected.combinedIndex;
-    const parsedPairs = rows.map((cells) => parseCombinedCoord(cells[colIdx]));
-    const hitCount = parsedPairs.filter((p) => p.kind === 'pair').length;
-    if (hitCount > 0) {
-      combinedSplit = true;
-      combinedSplitCount = hitCount;
-      combinedPairs = {
-        columnName: detected.combinedName,
-        lonCells: parsedPairs.map((p) => (p.kind === 'pair' ? p.lonRaw : p.kind === 'empty' ? '' : p.lonRaw)),
-        latCells: parsedPairs.map((p) => (p.kind === 'pair' ? p.latRaw : '')),
-      };
-      lonIndex = colIdx;
-      latIndex = colIdx;
-      lonSource = 'combined';
-      latSource = 'combined';
-      detected.notes.push(`自动拆解合并坐标列「${detected.combinedName}」（成功拆分 ${hitCount}/${rows.length} 行，原始列保留不变）。`);
-      // 若 EWKT 含一致的 SRID 声明，提取为线索
-      const srids = [...new Set(parsedPairs.map((p) => p.srid).filter(Boolean))];
-      if (srids.length === 1) {
-        const sridCrs = normalizeCrsName(`EPSG:${srids[0]}`);
-        if (sridCrs) combinedSridHint = { crs: sridCrs, evidence: `EWKT SRID=${srids[0]}`, source: 'ewkt' };
+  // 若无独立经纬列且用户未手动覆盖，优先尝试已识别的合并坐标列；若表头未命中，则按单元格内容兜底嗅探。
+  let sniffedByContent = false;
+  if ((lonIndex === null || latIndex === null) && overrides.lonIndex === undefined && overrides.latIndex === undefined) {
+    let colIdx = detected.combinedIndex;
+    if (colIdx === null) {
+      const skip = new Set();
+      if (detected.crsColumnIndex !== null) skip.add(detected.crsColumnIndex);
+      colIdx = sniffCombinedColumn(rows, headers, skip);
+      if (colIdx !== null) sniffedByContent = true;
+    }
+    if (colIdx !== null) {
+      const colName = detected.combinedName ?? headers[colIdx];
+      const parsedPairs = rows.map((cells) => parseCombinedCoord(cells[colIdx]));
+      const hitCount = parsedPairs.filter((p) => p.kind === 'pair').length;
+      if (hitCount > 0) {
+        combinedSplit = true;
+        combinedSplitCount = hitCount;
+        detected.combinedIndex = colIdx;
+        detected.combinedName = colName;
+        combinedPairs = {
+          columnName: colName,
+          lonCells: parsedPairs.map((p) => (p.kind === 'pair' ? p.lonRaw : p.kind === 'empty' ? '' : p.lonRaw)),
+          latCells: parsedPairs.map((p) => (p.kind === 'pair' ? p.latRaw : '')),
+        };
+        lonIndex = colIdx;
+        latIndex = colIdx;
+        lonSource = 'combined';
+        latSource = 'combined';
+        detected.notes.push(
+          sniffedByContent
+            ? `基于单元格内容自动识别并拆解合并坐标列「${colName}」（成功拆分 ${hitCount}/${rows.length} 行，原始列保留不变）。`
+            : `自动拆解合并坐标列「${colName}」（成功拆分 ${hitCount}/${rows.length} 行，原始列保留不变）。`,
+        );
+        // 若 EWKT 含一致的 SRID 声明，提取为线索
+        const srids = [...new Set(parsedPairs.map((p) => p.srid).filter(Boolean))];
+        if (srids.length === 1) {
+          const sridCrs = normalizeCrsName(`EPSG:${srids[0]}`);
+          if (sridCrs) combinedSridHint = { crs: sridCrs, evidence: `EWKT SRID=${srids[0]}`, source: 'ewkt' };
+        }
       }
     }
   }
 
   if (lonIndex === null || latIndex === null) {
-    const combined = detected.combinedIndex !== null ? `检测到合并坐标列「${detected.combinedName}」，请先拆成经度、纬度两列。` : '';
+    const combined = detected.combinedIndex !== null ? `检测到合并坐标列「${detected.combinedName}」，但未能自动拆出有效坐标，请检查格式或拆成经度、纬度两列。` : '';
     // 常见科研表格：第 1 行是大标题、第 2 行才是列名（或第 2 行是单位行）。给出针对性的提示。
     let twoRowHint = '';
     if (!headerless && dataRows.length > 0) {

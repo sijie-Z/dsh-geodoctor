@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import gcoord from 'gcoord';
-import { diagnoseCrs } from '../src/diagnose-crs.js';
+import { diagnoseCrs, diagnoseCrsAsync } from '../src/diagnose-crs.js';
 import { makeTmpDir } from './helpers.js';
 
 const tmp = makeTmpDir('diagnose-crs');
@@ -81,5 +81,19 @@ describe('diagnoseCrs 逆问题反推与混合源检测', () => {
     assert.equal(res.verdict, 'inconclusive');
     assert.equal(res.recommendedFrom, null);
     assert.ok(res.summary.includes('境外'));
+  });
+
+  test('diagnoseCrsAsync 与同步版本结论一致（支持异步 Shapefile 入口）', async () => {
+    const refPath = writeCsv('ref_async.csv', BASE);
+    const gcjPath = writeCsv(
+      'async_gcj.csv',
+      BASE.map(([n, lon, lat]) => {
+        const [gx, gy] = gcoord.transform([lon, lat], gcoord.WGS84, gcoord.GCJ02);
+        return [n, gx.toFixed(6), gy.toFixed(6)];
+      }),
+    );
+    const res = await diagnoseCrsAsync(gcjPath, { referencePath: refPath });
+    assert.equal(res.verdict, 'identified');
+    assert.equal(res.recommendedFrom, 'gcj02');
   });
 });

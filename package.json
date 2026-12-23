@@ -1,6 +1,6 @@
 {
   "name": "dsh-geodoctor",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "GeoDoctor 2.0（经纬体检官）— 面向地学 AI4S 的 DeepSeek Harness 插件：空间数据前置核验、逆问题坐标系诊断、空间科学审计（投影畸变/Clark-Evans/GeoAI 空间泄露）与 SHA-256 可复现工作台。",
   "type": "module",
   "license": "MIT",

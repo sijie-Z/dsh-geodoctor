@@ -1,6 +1,6 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { renderConvertText, renderInspectText } from '../src/render-text.js';
+import { renderConvertText, renderDiagnoseText, renderInspectText } from '../src/render-text.js';
 import { analyzeDataset, toPublicSummary } from '../src/inspect.js';
 import { convertDataset } from '../src/convert.js';
 import { rmSync } from 'node:fs';
@@ -25,6 +25,8 @@ describe('renderInspectText', () => {
     assert.ok(text.includes('需要问用户的问题：这批坐标来自哪里？'));
     assert.ok(text.includes('下一步：'));
     assert.ok(text.includes('geodoctor_convert'));
+    assert.ok(text.includes('回复要求（渐进式披露）'));
+    assert.ok(text.includes('不要生成长篇 Word/PDF 复核报告'));
   });
 
   test('ready（含坐标系列、坐标系列展示）；截断提示', () => {
@@ -85,5 +87,21 @@ describe('renderConvertText', () => {
     const manyText = renderConvertText(manyExcluded);
     assert.ok(manyText.includes('… 共 25 行'));
     assert.ok(!manyText.includes('提醒：'));
+  });
+});
+
+describe('renderDiagnoseText', () => {
+  test('mixed_crs_suspected 输出严禁整表单一转换提示', () => {
+    const text = renderDiagnoseText({
+      targetName: 'mixed.csv',
+      verdict: 'mixed_crs_suspected',
+      confidence: 'medium',
+      matchedAnchors: 6,
+      summary: '检测到疑似混合坐标系',
+      rankings: [],
+      mixedSubgroups: [{ label: 'WGS84', count: 3, rows: [2, 3, 4], meanResidualMeters: 0.0 }],
+    });
+    assert.ok(text.includes('疑似混合坐标系污染（mixed_crs_suspected）'));
+    assert.ok(text.includes('严禁整表按单一坐标系转换'));
   });
 });

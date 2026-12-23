@@ -15873,8 +15873,8 @@ function normalizeHeader(header) {
 }
 var LON_CORE = /* @__PURE__ */ new Set(["\u7ECF\u5EA6", "\u4E1C\u7ECF", "lon", "lng", "long", "longitude"]);
 var LAT_CORE = /* @__PURE__ */ new Set(["\u7EAC\u5EA6", "\u5317\u7EAC", "lat", "latitude"]);
-var XY_LON = /* @__PURE__ */ new Set(["x", "x\u5750\u6807", "xcoord", "easting", "\u4E1C\u5750\u6807", "\u6A2A\u5750\u6807"]);
-var XY_LAT = /* @__PURE__ */ new Set(["y", "y\u5750\u6807", "ycoord", "northing", "\u5317\u5750\u6807", "\u7EB5\u5750\u6807"]);
+var XY_LON = /* @__PURE__ */ new Set(["x", "x\u5750\u6807", "xcoord", "easting", "east", "\u4E1C\u5750\u6807", "\u4E1C\u5411", "\u6A2A\u5750\u6807"]);
+var XY_LAT = /* @__PURE__ */ new Set(["y", "y\u5750\u6807", "ycoord", "northing", "north", "\u5317\u5750\u6807", "\u5317\u5411", "\u7EB5\u5750\u6807"]);
 var CRS_COLUMN_NAMES = /* @__PURE__ */ new Set([
   "crs",
   "\u5750\u6807\u7CFB",
@@ -15928,8 +15928,16 @@ var COMBINED_NAMES = /* @__PURE__ */ new Set([
   "\u5E73\u9762\u5750\u6807",
   "\u5750\u6807\u4E32",
   "\u70B9\u5750\u6807",
+  "\u4F4D\u7F6E\u5750\u6807",
+  "\u5730\u7406\u5750\u6807",
+  "\u7ECF\u7EAC\u5750\u6807",
+  "\u539F\u59CB\u5750\u6807",
   "points",
+  "point",
+  "loc",
   "location",
+  "pos",
+  "position",
   "wkt",
   "geometry",
   "geom",
@@ -15939,6 +15947,10 @@ var COMBINED_NAMES = /* @__PURE__ */ new Set([
   "coord",
   "coords",
   "coordinates",
+  "rawcoord",
+  "rawcoords",
+  "coordstr",
+  "pointstr",
   "latlon",
   "lonlat",
   "lnglat",
@@ -16031,12 +16043,23 @@ function detectColumns(headers) {
     }
     if (lonSource === "xy" || latSource === "xy") pushXyNote();
   }
+  if (lonIndex === null && latIndex === null) {
+    const eIdx = norm.indexOf("e");
+    const nIdx = norm.indexOf("n");
+    if (eIdx >= 0 && nIdx >= 0 && eIdx !== nIdx) {
+      lonIndex = eIdx;
+      latIndex = nIdx;
+      lonSource = "xy";
+      latSource = "xy";
+      notes.push(`\u68C0\u6D4B\u5230\u6D4B\u7ED8/\u5E73\u9762\u5750\u6807\u5217\u300C${raw[eIdx]} / ${raw[nIdx]}\u300D\uFF0C\u6309 E=\u4E1C\u5411\u3001N=\u5317\u5411\u7406\u89E3\uFF1B\u82E5\u5B9E\u9645\u662F\u6295\u5F71\u5750\u6807\u8BF7\u786E\u8BA4\u540E\u6307\u5B9A\u5750\u6807\u7CFB\u3002`);
+    }
+  }
   if (lonIndex !== null && latIndex !== null && lonIndex === latIndex) {
     latIndex = null;
     latSource = "none";
   }
   if ((lonIndex === null || latIndex === null) && combinedIndex !== null) {
-    notes.push(`\u68C0\u6D4B\u5230\u5408\u5E76\u5750\u6807\u5217\u300C${raw[combinedIndex]}\u300D\uFF0C\u5F53\u524D\u7248\u672C\u9700\u8981\u7ECF\u5EA6\u3001\u7EAC\u5EA6\u5206\u4E24\u5217\uFF1B\u8BF7\u5148\u62C6\u5206\u3002`);
+    notes.push(`\u68C0\u6D4B\u5230\u5408\u5E76\u5750\u6807\u5217\u300C${raw[combinedIndex]}\u300D\uFF0C\u5C06\u81EA\u52A8\u5C1D\u8BD5\u62C6\u89E3\u4E3A\u7ECF\u5EA6\u3001\u7EAC\u5EA6\u3002`);
   }
   if (labelIndex === null && idIndex !== null) labelIndex = idIndex;
   const hints = [];
@@ -18219,6 +18242,27 @@ function resolveOptions(options, headers) {
   }
   return resolved;
 }
+function sniffCombinedColumn(rows, headers, skipIndices = /* @__PURE__ */ new Set()) {
+  const sample = rows.slice(0, 30);
+  let best = null;
+  for (let colIdx = 0; colIdx < headers.length; colIdx += 1) {
+    if (skipIndices.has(colIdx)) continue;
+    let nonEmpty = 0;
+    let pairCount = 0;
+    for (const cells of sample) {
+      const raw = String(cells[colIdx] ?? "").trim();
+      if (raw === "") continue;
+      nonEmpty += 1;
+      if (parseCombinedCoord(raw).kind === "pair") pairCount += 1;
+    }
+    if (nonEmpty === 0) continue;
+    const ratio = pairCount / nonEmpty;
+    if (ratio >= 0.6 && (!best || pairCount > best.pairCount || pairCount === best.pairCount && ratio > best.ratio)) {
+      best = { colIdx, pairCount, ratio };
+    }
+  }
+  return best ? best.colIdx : null;
+}
 function loadSource(rawFilePath, options = {}) {
   const filePath = cleanInputPath(rawFilePath);
   if (!filePath || typeof filePath !== "string") {
@@ -18486,32 +18530,46 @@ function buildTableDataset(base, matrix, options) {
   let combinedPairs = null;
   let combinedSplitCount = 0;
   let combinedSridHint = null;
-  if ((lonIndex === null || latIndex === null) && overrides.lonIndex === void 0 && overrides.latIndex === void 0 && detected.combinedIndex !== null) {
-    const colIdx = detected.combinedIndex;
-    const parsedPairs = rows.map((cells) => parseCombinedCoord(cells[colIdx]));
-    const hitCount = parsedPairs.filter((p2) => p2.kind === "pair").length;
-    if (hitCount > 0) {
-      combinedSplit = true;
-      combinedSplitCount = hitCount;
-      combinedPairs = {
-        columnName: detected.combinedName,
-        lonCells: parsedPairs.map((p2) => p2.kind === "pair" ? p2.lonRaw : p2.kind === "empty" ? "" : p2.lonRaw),
-        latCells: parsedPairs.map((p2) => p2.kind === "pair" ? p2.latRaw : "")
-      };
-      lonIndex = colIdx;
-      latIndex = colIdx;
-      lonSource = "combined";
-      latSource = "combined";
-      detected.notes.push(`\u81EA\u52A8\u62C6\u89E3\u5408\u5E76\u5750\u6807\u5217\u300C${detected.combinedName}\u300D\uFF08\u6210\u529F\u62C6\u5206 ${hitCount}/${rows.length} \u884C\uFF0C\u539F\u59CB\u5217\u4FDD\u7559\u4E0D\u53D8\uFF09\u3002`);
-      const srids = [...new Set(parsedPairs.map((p2) => p2.srid).filter(Boolean))];
-      if (srids.length === 1) {
-        const sridCrs = normalizeCrsName(`EPSG:${srids[0]}`);
-        if (sridCrs) combinedSridHint = { crs: sridCrs, evidence: `EWKT SRID=${srids[0]}`, source: "ewkt" };
+  let sniffedByContent = false;
+  if ((lonIndex === null || latIndex === null) && overrides.lonIndex === void 0 && overrides.latIndex === void 0) {
+    let colIdx = detected.combinedIndex;
+    if (colIdx === null) {
+      const skip = /* @__PURE__ */ new Set();
+      if (detected.crsColumnIndex !== null) skip.add(detected.crsColumnIndex);
+      colIdx = sniffCombinedColumn(rows, headers, skip);
+      if (colIdx !== null) sniffedByContent = true;
+    }
+    if (colIdx !== null) {
+      const colName = detected.combinedName ?? headers[colIdx];
+      const parsedPairs = rows.map((cells) => parseCombinedCoord(cells[colIdx]));
+      const hitCount = parsedPairs.filter((p2) => p2.kind === "pair").length;
+      if (hitCount > 0) {
+        combinedSplit = true;
+        combinedSplitCount = hitCount;
+        detected.combinedIndex = colIdx;
+        detected.combinedName = colName;
+        combinedPairs = {
+          columnName: colName,
+          lonCells: parsedPairs.map((p2) => p2.kind === "pair" ? p2.lonRaw : p2.kind === "empty" ? "" : p2.lonRaw),
+          latCells: parsedPairs.map((p2) => p2.kind === "pair" ? p2.latRaw : "")
+        };
+        lonIndex = colIdx;
+        latIndex = colIdx;
+        lonSource = "combined";
+        latSource = "combined";
+        detected.notes.push(
+          sniffedByContent ? `\u57FA\u4E8E\u5355\u5143\u683C\u5185\u5BB9\u81EA\u52A8\u8BC6\u522B\u5E76\u62C6\u89E3\u5408\u5E76\u5750\u6807\u5217\u300C${colName}\u300D\uFF08\u6210\u529F\u62C6\u5206 ${hitCount}/${rows.length} \u884C\uFF0C\u539F\u59CB\u5217\u4FDD\u7559\u4E0D\u53D8\uFF09\u3002` : `\u81EA\u52A8\u62C6\u89E3\u5408\u5E76\u5750\u6807\u5217\u300C${colName}\u300D\uFF08\u6210\u529F\u62C6\u5206 ${hitCount}/${rows.length} \u884C\uFF0C\u539F\u59CB\u5217\u4FDD\u7559\u4E0D\u53D8\uFF09\u3002`
+        );
+        const srids = [...new Set(parsedPairs.map((p2) => p2.srid).filter(Boolean))];
+        if (srids.length === 1) {
+          const sridCrs = normalizeCrsName(`EPSG:${srids[0]}`);
+          if (sridCrs) combinedSridHint = { crs: sridCrs, evidence: `EWKT SRID=${srids[0]}`, source: "ewkt" };
+        }
       }
     }
   }
   if (lonIndex === null || latIndex === null) {
-    const combined = detected.combinedIndex !== null ? `\u68C0\u6D4B\u5230\u5408\u5E76\u5750\u6807\u5217\u300C${detected.combinedName}\u300D\uFF0C\u8BF7\u5148\u62C6\u6210\u7ECF\u5EA6\u3001\u7EAC\u5EA6\u4E24\u5217\u3002` : "";
+    const combined = detected.combinedIndex !== null ? `\u68C0\u6D4B\u5230\u5408\u5E76\u5750\u6807\u5217\u300C${detected.combinedName}\u300D\uFF0C\u4F46\u672A\u80FD\u81EA\u52A8\u62C6\u51FA\u6709\u6548\u5750\u6807\uFF0C\u8BF7\u68C0\u67E5\u683C\u5F0F\u6216\u62C6\u6210\u7ECF\u5EA6\u3001\u7EAC\u5EA6\u4E24\u5217\u3002` : "";
     let twoRowHint = "";
     if (!headerless && dataRows.length > 0) {
       const nextRow = dataRows[0].slice(0, width).map((cell) => String(cell ?? "").trim());
@@ -18931,7 +18989,7 @@ function runSpatialScienceAudit(wgs84Points, meta = {}) {
 
 // src/inspect.js
 var TOOL_NAME = "geodoctor";
-var TOOL_VERSION = "0.2.0";
+var TOOL_VERSION = "0.2.1";
 var CHINA_BBOX = Object.freeze({ minLon: 73, maxLon: 136, minLat: 3, maxLat: 54 });
 function insideChina(lon, lat) {
   return lon >= CHINA_BBOX.minLon && lon <= CHINA_BBOX.maxLon && lat >= CHINA_BBOX.minLat && lat <= CHINA_BBOX.maxLat;
@@ -18991,10 +19049,6 @@ function countIssues(issues) {
   const counts = {};
   for (const issue of issues) counts[issue.code] = (counts[issue.code] ?? 0) + 1;
   return counts;
-}
-function analyzeDataset(filePath, options = {}) {
-  const dataset = loadSource(filePath, options);
-  return dataset.kind === "geojson" ? analyzeGeoJson(dataset, options) : analyzeTable(dataset, options);
 }
 async function analyzeDatasetAsync(filePath, options = {}) {
   const dataset = await loadSourceAsync(filePath, options);
@@ -20130,12 +20184,12 @@ function buildSvgMap(points, options = {}) {
   out.push('  <g class="graticule">');
   for (const value of latTicks.values) {
     const y = clamp(projectY(value), innerTop, innerBottom);
-    out.push(`    <line x1="${fmt(innerLeft)}" y1="${fmt(y)}" x2="${fmt(innerRight)}" y2="${fmt(y)}" stroke="${COLORS.grid}" stroke-width="1"/>`);
+    out.push(`    <line x1="${fmt(innerLeft)}" y1="${fmt(y)}" x2="${fmt(innerRight)}" y2="${fmt(y)}" stroke="${COLORS.grid}" stroke-width="1" stroke-dasharray="3,3"/>`);
     out.push(`    <text x="${fmt(innerLeft - 8)}" y="${fmt(y + 4)}" text-anchor="end" font-size="11" fill="${COLORS.muted}" ${FONT_ATTR}>${escapeXml(formatLatLabel(value, latTicks.decimals))}</text>`);
   }
   for (const value of lonTicks.values) {
     const x = clamp(projectX(value), innerLeft, innerRight);
-    out.push(`    <line x1="${fmt(x)}" y1="${fmt(innerTop)}" x2="${fmt(x)}" y2="${fmt(innerBottom)}" stroke="${COLORS.grid}" stroke-width="1"/>`);
+    out.push(`    <line x1="${fmt(x)}" y1="${fmt(innerTop)}" x2="${fmt(x)}" y2="${fmt(innerBottom)}" stroke="${COLORS.grid}" stroke-width="1" stroke-dasharray="3,3"/>`);
     out.push(`    <text x="${fmt(x)}" y="${plotBottom + 16}" text-anchor="middle" font-size="11" fill="${COLORS.muted}" ${FONT_ATTR}>${escapeXml(formatLonLabel(value, lonTicks.decimals))}</text>`);
   }
   out.push("  </g>");
@@ -20173,6 +20227,12 @@ function buildSvgMap(points, options = {}) {
   const legendItemsW = legendStatuses.reduce((sum, status) => sum + 15 + estimateTextWidth(STATUS_INFO[status].label, 12), 0);
   const legendWEstimate = legendPadX * 2 + legendItemsW + Math.max(0, legendStatuses.length - 1) * legendGap;
   const legendBox = { x1: plot.x + 16, y1: plot.y + 12, x2: plot.x + 16 + legendWEstimate, y2: plot.y + 12 + 40 };
+  const northX = plot.x + plot.w - 40;
+  const northBox = { x1: northX - 18, y1: plot.y + 4, x2: northX + 18, y2: plot.y + 68 };
+  const scaleCardX = plot.x + 16;
+  const scaleCardH = 28;
+  const scaleCardY = Math.min(innerBottom + 10, plotBottom - scaleCardH - 4);
+  const scaleBox = { x1: scaleCardX, y1: scaleCardY - 4, x2: scaleCardX + bar.px + 28, y2: scaleCardY + scaleCardH + 4 };
   const boxesOverlap = (a, b) => a.x1 < b.x2 && a.x2 > b.x1 && a.y1 < b.y2 && a.y2 > b.y1;
   const usableLabelWidth = innerRight - innerLeft - 4;
   for (const marker of markers) {
@@ -20189,10 +20249,13 @@ function buildSvgMap(points, options = {}) {
     if (ly < minY) ly = minY;
     if (avoidOverlap) {
       const box = { x1: lx - 1, y1: ly - LABEL_FONT_SIZE, x2: lx + labelWidth + 1, y2: ly + 3 };
-      if (boxesOverlap(box, legendBox) || placedBoxes.some((placed) => boxesOverlap(box, placed))) continue;
+      const checkCorners = plot.w >= 480 && plot.h >= 300;
+      if (boxesOverlap(box, legendBox) || checkCorners && (boxesOverlap(box, northBox) || boxesOverlap(box, scaleBox)) || placedBoxes.some((placed) => boxesOverlap(box, placed))) {
+        continue;
+      }
       placedBoxes.push(box);
     }
-    out.push(`    <text x="${fmt(lx)}" y="${fmt(ly)}" font-size="${LABEL_FONT_SIZE}" fill="${COLORS.label}" ${FONT_ATTR}>${escapeXml(marker.label)}</text>`);
+    out.push(`    <text x="${fmt(lx)}" y="${fmt(ly)}" font-size="${LABEL_FONT_SIZE}" fill="${COLORS.label}" stroke="${COLORS.plotBg}" stroke-width="3" stroke-linejoin="round" paint-order="stroke" ${FONT_ATTR}>${escapeXml(marker.label)}</text>`);
     labelCount += 1;
   }
   out.push("  </g>");
@@ -20276,6 +20339,7 @@ function sourceBasisText(manifest) {
   if (resolution === "per-row" || manifest.crs?.perRow === true) return "\u4F9D\u636E\uFF1A\u9010\u884C\u300C\u5750\u6807\u7CFB\u300D\u5217\uFF0C\u6309\u884C\u8F6C\u6362";
   if (resolution === "hint") return "\u4F9D\u636E\uFF1A\u8868\u5934/\u6587\u4EF6\u540D\u7EBF\u7D22\u63A8\u65AD\uFF08\u8BF7\u6838\u5BF9\uFF09";
   if (resolution === "geojson") return "\u4F9D\u636E\uFF1AGeoJSON \u58F0\u660E / RFC 7946 \u9ED8\u8BA4";
+  if (resolution === "unknown") return "\u4F9D\u636E\uFF1A\u672A\u6807\u660E";
   return "\u4F9D\u636E\uFF1A\u7528\u6237\u663E\u5F0F\u6307\u5B9A\uFF08from\uFF09";
 }
 var OUTPUT_LABELS = {
@@ -20308,6 +20372,16 @@ function formatBytes(bytes) {
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
   return `${(bytes / 1024 / 1024).toFixed(2)} MB`;
 }
+function formatNum(value, maxDigits = 1) {
+  if (typeof value !== "number" || !Number.isFinite(value)) return "\u2014";
+  return value.toLocaleString("en-US", { maximumFractionDigits: maxDigits });
+}
+function formatTimestamp(raw) {
+  const s = String(raw ?? "");
+  const m = /^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})(?::\d{2}(?:\.\d+)?)?Z$/.exec(s);
+  if (m) return `${m[1]} ${m[2]} UTC`;
+  return s;
+}
 function issueRowsText(issue) {
   const parts = [];
   if (issue.row !== void 0 && issue.row !== null) parts.push(`\u7B2C ${issue.row} \u884C`);
@@ -20319,7 +20393,7 @@ function renderIssueTable(issues, maxRows = 120, meta = {}) {
   const truncated = meta.truncated === true || total > issues.length;
   if (!Array.isArray(issues) || issues.length === 0) {
     if (total > 0) return `<p class="empty">\u5171 ${total} \u6761\u95EE\u9898\uFF08\u95EE\u9898\u6E05\u5355\u5DF2\u622A\u65AD\uFF0C\u672A\u968F\u62A5\u544A\u4FDD\u5B58\uFF09\uFF1B\u8BF7\u7528 CLI \u52A0 --json \u91CD\u65B0\u8FD0\u884C\u4F53\u68C0\u67E5\u770B\u660E\u7EC6\u3002</p>`;
-    return '<p class="empty">\u672A\u53D1\u73B0\u4EFB\u4F55\u95EE\u9898\u3002</p>';
+    return '<p class="empty-ok"><span class="ok-dot" aria-hidden="true"></span>\u672A\u53D1\u73B0\u4EFB\u4F55\u95EE\u9898\u3002</p>';
   }
   const shown = issues.slice(0, maxRows);
   const rows = shown.map((issue) => {
@@ -20327,9 +20401,9 @@ function renderIssueTable(issues, maxRows = 120, meta = {}) {
     const cls = sev === "error" || sev === "warning" || sev === "info" ? `row-${sev}` : "row-info";
     return `<tr class="${cls}">
         <td><span class="badge ${SEVERITY_CLASS[sev] ?? "sev-info"}">${escapeHtml(SEVERITY_LABEL[sev] ?? sev)}</span></td>
-        <td><code>${escapeHtml(issue.code)}</code></td>
+        <td><code class="code-pill">${escapeHtml(issue.code)}</code></td>
         <td class="rows">${escapeHtml(issueRowsText(issue))}</td>
-        <td>${escapeHtml(issue.message)}</td>
+        <td class="msg">${escapeHtml(issue.message)}</td>
       </tr>`;
   }).join("\n");
   const sevCounts = { error: 0, warning: 0, info: 0 };
@@ -20374,22 +20448,42 @@ function renderScienceAudit(audit) {
     insufficient_points: "\u6837\u672C\u4E0D\u8DB3"
   };
   const rec = distortion?.recommendedProjection;
+  const hasPattern = pattern?.clarkEvansR !== null && pattern?.clarkEvansR !== void 0;
+  const patternMetaParts = [];
+  if (hasPattern) {
+    patternMetaParts.push(patLabel[pattern?.classification] ?? "\u2014");
+    if (pattern?.zScore !== null && pattern?.zScore !== void 0) patternMetaParts.push(`z = ${pattern.zScore}`);
+    if (pattern?.hullAreaKm2 !== null && pattern?.hullAreaKm2 !== void 0) patternMetaParts.push(`\u51F8\u5305\u9762\u79EF ${formatNum(pattern.hullAreaKm2, 1)} km\xB2`);
+    if (pattern?.sampled && pattern?.sampledPoints) patternMetaParts.push(`\u62BD\u6837 ${formatNum(pattern.sampledPoints, 0)} \u70B9`);
+  }
+  const patternDetail = hasPattern ? patternMetaParts.join(" \xB7 ") : pattern?.summary ?? "\u6837\u672C\u4E0D\u8DB3\uFF0C\u8DF3\u8FC7\u7A7A\u95F4\u683C\u5C40\u68C0\u9A8C\u3002";
+  const distPct = distortion?.webMercatorAreaDistortionPct ?? 0;
+  const lenPct = distortion?.webMercatorLengthDistortionPct ?? 0;
   return `<section>
-        <h2>\u7A7A\u95F4\u79D1\u5B66\u5BA1\u8BA1\uFF08\u5EFA\u6A21\u524D\u68C0\u67E5\uFF09</h2>
-        <div class="cards" aria-label="\u7A7A\u95F4\u79D1\u5B66\u5BA1\u8BA1">
-          <div class="card">
-            <div class="k">\u6295\u5F71\u7578\u53D8\u4E0E\u63A8\u8350 EPSG</div>
-            <div class="v" style="font-size:17px">${escapeHtml(rec?.epsg ?? "\u2014")}</div>
-            <div class="s">\u82E5\u8BEF\u7528 Web \u58A8\u5361\u6258\uFF0C\u4E2D\u5FC3\u7EAC\u5EA6 ${distortion?.centroidLat ?? "\u2014"}\xB0 \u5904\u9762\u79EF\u7578\u53D8 <strong>+${distortion?.webMercatorAreaDistortionPct ?? 0}%</strong>\uFF08\u957F\u5EA6 +${distortion?.webMercatorLengthDistortionPct ?? 0}%\uFF09\u3002${escapeHtml(rec?.reason ?? "")}</div>
+        <div class="sec-head">
+          <h2>\u7A7A\u95F4\u79D1\u5B66\u5BA1\u8BA1</h2>
+          <span class="sec-kicker">\u5EFA\u6A21\u524D\u786E\u5B9A\u6027\u68C0\u67E5</span>
+        </div>
+        <div class="audit-grid" aria-label="\u7A7A\u95F4\u79D1\u5B66\u5BA1\u8BA1">
+          <div class="audit-card">
+            <div class="k">\u6295\u5F71\u7578\u53D8\u4E0E\u63A8\u8350\u6295\u5F71</div>
+            <div class="audit-v">${escapeHtml(rec?.epsg ?? "\u2014")}</div>
+            <div class="audit-chips">
+              <span class="mini-chip mini-warn">\u58A8\u5361\u6258\u9762\u79EF +${escapeHtml(String(distPct))}%</span>
+              <span class="mini-chip">\u957F\u5EA6 +${escapeHtml(String(lenPct))}%</span>
+              <span class="mini-chip">\u4E2D\u5FC3 ${escapeHtml(String(distortion?.centroidLat ?? "\u2014"))}\xB0N</span>
+            </div>
+            <div class="s">${escapeHtml(rec?.reason ?? "")}</div>
           </div>
-          <div class="card">
+          <div class="audit-card">
             <div class="k">\u7A7A\u95F4\u62BD\u6837\u683C\u5C40\uFF08Clark-Evans\uFF09</div>
-            <div class="v" style="font-size:17px">${pattern?.clarkEvansR !== null && pattern?.clarkEvansR !== void 0 ? `R = ${pattern.clarkEvansR}` : "\u2014"}</div>
-            <div class="s">${escapeHtml(patLabel[pattern?.classification] ?? "\u2014")}${pattern?.zScore !== null && pattern?.zScore !== void 0 ? `\uFF08z = ${pattern.zScore}\uFF09` : ""}\u3002${escapeHtml(pattern?.summary ?? "")}</div>
+            <div class="audit-v">${hasPattern ? `R = ${escapeHtml(String(pattern.clarkEvansR))}` : "\u2014"}</div>
+            ${hasPattern ? `<div class="audit-chips"><span class="mini-chip">${escapeHtml(patLabel[pattern?.classification] ?? "\u2014")}</span>${pattern?.zScore !== null && pattern?.zScore !== void 0 ? `<span class="mini-chip">z = ${escapeHtml(String(pattern.zScore))}</span>` : ""}</div>` : ""}
+            <div class="s">${escapeHtml(hasPattern ? pattern?.hullAreaKm2 !== null && pattern?.hullAreaKm2 !== void 0 ? `\u51F8\u5305\u9762\u79EF ${formatNum(pattern.hullAreaKm2, 1)}\xA0km\xB2${pattern?.observedMeanNnKm !== null && pattern?.observedMeanNnKm !== void 0 ? ` \xB7 \u6700\u8FD1\u90BB\u5747\u503C ${formatNum(pattern.observedMeanNnKm, 2)}\xA0km` : ""}${pattern?.sampled && pattern?.sampledPoints ? `\uFF08\u62BD\u6837 ${formatNum(pattern.sampledPoints, 0)} \u70B9\uFF09` : ""}` : patternDetail : patternDetail)}</div>
           </div>
-          <div class="card">
+          <div class="audit-card">
             <div class="k">GeoAI \u7A7A\u95F4\u6570\u636E\u6CC4\u9732</div>
-            <div class="v" style="font-size:17px">${riskBadge[leakage?.riskLevel] ?? ""} ${leakage?.recommendedBlockKm ? `\u5757\u5C3A\u5EA6 ${leakage.recommendedBlockKm} km` : ""}</div>
+            <div class="audit-v audit-v-row">${riskBadge[leakage?.riskLevel] ?? ""} ${leakage?.recommendedBlockKm ? `<span class="audit-block-sz">\u63A8\u8350\u5757 ${escapeHtml(String(leakage.recommendedBlockKm))} km</span>` : ""}</div>
             <div class="s">${escapeHtml(leakage?.summary ?? "")}</div>
           </div>
         </div>
@@ -20414,86 +20508,207 @@ ${rows}
   </section>`;
 }
 var STYLES = `
-:root { color-scheme: light; }
+:root {
+  color-scheme: light;
+  --bg: #f1f5f9;
+  --surface: #ffffff;
+  --subtle: #f8fafc;
+  --border: #e2e8f0;
+  --border-strong: #cbd5e1;
+  --ink: #0f172a;
+  --ink-2: #334155;
+  --muted: #64748b;
+  --accent: #1d4ed8;
+  --accent-soft: #eff6ff;
+  --ok-bg: #ecfdf5;
+  --ok-border: #a7f3d0;
+  --ok-ink: #065f46;
+  --warn-bg: #fffbeb;
+  --warn-border: #fde68a;
+  --warn-ink: #92400e;
+  --bad-bg: #fef2f2;
+  --bad-border: #fecaca;
+  --bad-ink: #991b1b;
+}
 * { box-sizing: border-box; }
 html, body { margin: 0; padding: 0; }
 body {
-  background: #eef2f8;
-  color: #0f172a;
+  background: radial-gradient(circle at 12% 0%, #e0ecff 0%, var(--bg) 42%);
+  color: var(--ink);
   font-family: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif;
-  font-size: 15px;
+  font-size: 14.5px;
   line-height: 1.65;
   -webkit-font-smoothing: antialiased;
 }
-.page { max-width: 1060px; margin: 28px auto 48px; padding: 0 20px; }
-.sheet { background: #ffffff; border: 1px solid #dbe3ef; border-radius: 18px; box-shadow: 0 18px 48px rgba(15, 23, 42, 0.08); overflow: hidden; }
-.hero { padding: 30px 34px 26px; background: linear-gradient(135deg, #eaf2ff 0%, #ffffff 62%); border-bottom: 1px solid #e2e8f0; }
+.page { max-width: 1080px; margin: 28px auto 48px; padding: 0 20px; }
+.sheet {
+  background: var(--surface);
+  border: 1px solid #d8e1ee;
+  border-top: 4px solid var(--accent);
+  border-radius: 16px;
+  box-shadow: 0 20px 50px rgba(15, 23, 42, 0.07), 0 2px 8px rgba(15, 23, 42, 0.03);
+  overflow: hidden;
+}
+.hero {
+  padding: 28px 34px 24px;
+  background: linear-gradient(135deg, #f0f6ff 0%, #ffffff 58%);
+  border-bottom: 1px solid var(--border);
+}
 .brand-row { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
-.logo-dot { width: 12px; height: 12px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #60a5fa, #2563eb 70%); box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.14); }
-.brand { font-weight: 800; letter-spacing: 0.02em; font-size: 16px; }
-.brand-sub { color: #475569; font-size: 13px; }
-.version { margin-left: auto; font-size: 12px; color: #64748b; border: 1px solid #cbd5e1; border-radius: 999px; padding: 2px 10px; background: rgba(255, 255, 255, 0.7); }
-h1 { font-size: 26px; line-height: 1.3; margin: 0 0 8px; letter-spacing: -0.01em; }
-h2 { font-size: 17px; margin: 0 0 12px; letter-spacing: -0.005em; }
-.meta { margin: 0 0 18px; color: #64748b; font-size: 13px; }
-.verdict { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: baseline; padding: 12px 16px; border-radius: 12px; font-size: 14px; border: 1px solid transparent; }
-.verdict strong { font-size: 15px; }
-.verdict-ok { background: #ecfdf5; border-color: #a7f3d0; color: #065f46; }
-.verdict-warn { background: #fffbeb; border-color: #fde68a; color: #92400e; }
-.verdict-bad { background: #fef2f2; border-color: #fecaca; color: #991b1b; }
-.content { padding: 26px 34px 34px; }
-.cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 26px; }
-.card { border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px 16px; background: #f8fafc; }
-.card .k { font-size: 12px; color: #64748b; margin-bottom: 4px; }
-.card .v { font-size: 22px; font-weight: 750; letter-spacing: -0.02em; }
-.card .s { font-size: 12px; color: #64748b; margin-top: 2px; }
+.logo-dot {
+  width: 11px; height: 11px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #60a5fa, var(--accent) 72%);
+  box-shadow: 0 0 0 4px rgba(29, 78, 216, 0.14);
+}
+.brand { font-weight: 800; letter-spacing: 0.015em; font-size: 15.5px; color: var(--ink); }
+.brand-sub { color: var(--muted); font-size: 12.5px; }
+.version {
+  margin-left: auto; font-size: 11.5px; font-weight: 600; color: var(--accent);
+  border: 1px solid #bfdbfe; border-radius: 999px; padding: 2px 10px; background: #eff6ff;
+}
+h1 { font-size: 25px; line-height: 1.28; margin: 0 0 10px; letter-spacing: -0.015em; }
+h2 { font-size: 16.5px; margin: 0; letter-spacing: -0.005em; color: var(--ink); }
+.sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.sec-kicker { font-size: 12px; color: var(--muted); background: var(--subtle); border: 1px solid var(--border); border-radius: 999px; padding: 1px 10px; }
+.meta-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 16px; }
+.meta-chip {
+  font-size: 12px; color: var(--ink-2); background: rgba(255, 255, 255, 0.85);
+  border: 1px solid var(--border); border-radius: 6px; padding: 2px 8px;
+}
+.verdict {
+  display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: baseline;
+  padding: 12px 16px; border-radius: 10px; font-size: 13.5px;
+  border: 1px solid transparent; border-left-width: 4px;
+}
+.verdict strong { font-size: 14.5px; }
+.verdict-ok { background: var(--ok-bg); border-color: var(--ok-border); border-left-color: #10b981; color: var(--ok-ink); }
+.verdict-warn { background: var(--warn-bg); border-color: var(--warn-border); border-left-color: #f59e0b; color: var(--warn-ink); }
+.verdict-bad { background: var(--bad-bg); border-color: var(--bad-border); border-left-color: #ef4444; color: var(--bad-ink); }
+.content { padding: 24px 34px 34px; }
+.cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-items: stretch; }
+.card {
+  display: flex; flex-direction: column;
+  border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px;
+  background: var(--subtle); transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.card:hover { border-color: var(--border-strong); box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04); }
+.card .k { font-size: 12px; color: var(--muted); margin-bottom: 5px; font-weight: 500; }
+.card .v { font-size: 23px; font-weight: 750; letter-spacing: -0.025em; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.card .v-crs { font-size: 16.5px; font-weight: 700; line-height: 1.35; letter-spacing: -0.01em; }
+.card .s { font-size: 12px; color: var(--muted); margin-top: 6px; }
+.card-bad .v { color: #b91c1c; }
+.crs-pills { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+.crs-pill {
+  display: inline-block; font-size: 11px; line-height: 1.4; color: var(--ink-2);
+  background: #ffffff; border: 1px solid var(--border); border-radius: 6px; padding: 1px 6px;
+}
+.audit-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-items: stretch; }
+.audit-card {
+  display: flex; flex-direction: column;
+  border: 1px solid var(--border); border-radius: 12px; padding: 15px 16px;
+  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+}
+.audit-card .k { font-size: 12px; color: var(--muted); margin-bottom: 6px; font-weight: 500; }
+.audit-v { font-size: 18px; font-weight: 750; color: var(--ink); line-height: 1.25; font-variant-numeric: tabular-nums; }
+.audit-v-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.audit-block-sz { font-size: 14px; font-weight: 650; color: var(--ink-2); }
+.audit-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+.mini-chip {
+  font-size: 11px; font-weight: 600; color: var(--ink-2); background: #f1f5f9;
+  border: 1px solid var(--border); border-radius: 999px; padding: 1px 8px;
+}
+.mini-warn { background: #fef3c7; border-color: #fde68a; color: #92400e; }
+.audit-card .s { font-size: 12px; color: var(--muted); margin-top: 8px; line-height: 1.55; }
 section { margin-top: 28px; }
-.panel { border: 1px solid #e2e8f0; border-radius: 14px; padding: 18px 20px; background: #ffffff; }
-.warn-panel { background: #fffbeb; border-color: #fde68a; }
-.warn-panel h2 { color: #92400e; }
-.question { font-weight: 600; margin: 0 0 12px; }
-.table-wrap { overflow-x: auto; }
-table { width: 100%; border-collapse: collapse; font-size: 13px; }
-th { text-align: left; font-weight: 650; color: #475569; padding: 8px 10px; border-bottom: 1px solid #cbd5e1; white-space: nowrap; }
-td { padding: 8px 10px; border-bottom: 1px solid #eef2f7; vertical-align: top; }
+.panel { border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px; background: var(--surface); }
+.warn-panel { background: var(--warn-bg); border-color: var(--warn-border); border-left: 4px solid #f59e0b; }
+.warn-panel h2 { color: var(--warn-ink); margin-bottom: 8px; }
+.question { font-weight: 600; margin: 0 0 12px; color: #78350f; }
+.table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; background: #fff; }
+th {
+  text-align: left; font-weight: 650; color: var(--ink-2); background: var(--subtle);
+  padding: 9px 12px; border-bottom: 1px solid var(--border-strong); white-space: nowrap; font-size: 12px;
+}
+td { padding: 9px 12px; border-bottom: 1px solid #eef2f7; vertical-align: top; }
+tbody tr:hover { background: #f8fafc; }
 tr:last-child td { border-bottom: none; }
+tr.row-error td:first-child { box-shadow: inset 3px 0 0 #ef4444; }
+tr.row-warning td:first-child { box-shadow: inset 3px 0 0 #f59e0b; }
+tr.row-info td:first-child { box-shadow: inset 3px 0 0 #0ea5e9; }
 td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
-td.rows { color: #475569; max-width: 200px; }
+td.rows { color: var(--ink-2); min-width: 170px; max-width: 280px; }
+td.msg { color: var(--ink); line-height: 1.55; }
 code { font-family: ui-monospace, "Cascadia Mono", Consolas, "Liberation Mono", monospace; font-size: 12px; background: #f1f5f9; border-radius: 6px; padding: 1px 6px; }
-.badge { display: inline-block; font-size: 12px; font-weight: 650; border-radius: 999px; padding: 1px 9px; white-space: nowrap; }
-.sev-error { background: #fee2e2; color: #991b1b; }
-.sev-warning { background: #fef3c7; color: #92400e; }
-.sev-info { background: #e0f2fe; color: #075985; }
-.note { color: #64748b; font-size: 12px; margin: 8px 0 0; }
-.empty { color: #64748b; margin: 0; }
-.map-frame { border: 1px solid #e2e8f0; border-radius: 14px; background: #f8fafc; padding: 10px; overflow: hidden; }
+.code-pill { border: 1px solid var(--border); color: #1e293b; white-space: nowrap; }
+.badge { display: inline-block; font-size: 11.5px; font-weight: 650; border-radius: 999px; padding: 1px 9px; white-space: nowrap; }
+.sev-error { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
+.sev-warning { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
+.sev-info { background: #e0f2fe; color: #075985; border: 1px solid #bae6fd; }
+.note { color: var(--muted); font-size: 12px; margin: 8px 0 0; }
+.empty { color: var(--muted); margin: 0; }
+.empty-ok {
+  display: inline-flex; align-items: center; gap: 8px; margin: 0; padding: 7px 14px;
+  border-radius: 999px; background: var(--ok-bg); border: 1px solid var(--ok-border);
+  color: var(--ok-ink); font-size: 13px; font-weight: 500;
+}
+.ok-dot { width: 8px; height: 8px; border-radius: 50%; background: #10b981; }
+.map-frame {
+  border: 1px solid var(--border); border-radius: 14px; background: #ffffff;
+  padding: 12px; overflow: hidden; box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.03);
+}
 .map-frame svg { display: block; width: 100%; height: auto; }
-.method { white-space: pre-wrap; word-break: break-word; background: #f8fafc; border: 1px solid #e2e8f0; border-left: 4px solid #2563eb; border-radius: 10px; padding: 14px 16px; margin: 0; font-family: inherit; font-size: 14px; }
-ul.outputs { list-style: none; margin: 0; padding: 0; }
-ul.outputs li { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; padding: 8px 0; border-bottom: 1px solid #eef2f7; font-size: 13px; }
+.method {
+  white-space: pre-wrap; word-break: break-word; background: var(--accent-soft);
+  border: 1px solid #dbeafe; border-left: 4px solid var(--accent); border-radius: 10px;
+  padding: 14px 18px; margin: 0; font-family: inherit; font-size: 13.5px; line-height: 1.72; color: #1e293b;
+}
+ul.outputs { list-style: none; margin: 0; padding: 0; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+ul.outputs li {
+  display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline;
+  padding: 10px 14px; border-bottom: 1px solid #eef2f7; font-size: 13px; background: #fff;
+}
+ul.outputs li:hover { background: var(--subtle); }
 ul.outputs li:last-child { border-bottom: none; }
-.out-kind { font-weight: 650; min-width: 170px; }
-.out-path { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 12px; color: #334155; word-break: break-all; }
-.out-meta { color: #64748b; font-size: 12px; margin-left: auto; white-space: nowrap; }
-.compliance { background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 14px; padding: 16px 20px; font-size: 13px; color: #334155; }
+.out-kind { font-weight: 650; min-width: 180px; color: var(--ink); }
+.out-path { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 12px; color: var(--ink-2); word-break: break-all; }
+.out-meta { color: var(--muted); font-size: 11.5px; margin-left: auto; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.compliance { background: var(--subtle); border: 1px dashed var(--border-strong); border-radius: 12px; padding: 16px 20px; font-size: 12.5px; color: var(--ink-2); }
+.compliance h2 { font-size: 14px; margin-bottom: 8px; }
 .compliance ul { margin: 0; padding-left: 18px; }
-.compliance li { margin: 6px 0; }
+.compliance li { margin: 5px 0; }
 .issue-filter input[type="radio"] { position: absolute; opacity: 0; pointer-events: none; }
-.issue-filter label { display: inline-block; font-size: 12px; font-weight: 600; padding: 4px 12px; margin: 0 6px 10px 0; border-radius: 999px; border: 1px solid #cbd5e1; color: #475569; background: #fff; cursor: pointer; user-select: none; }
-.issue-filter input:checked + label { background: #2563eb; border-color: #2563eb; color: #fff; }
+.issue-filter label {
+  display: inline-block; font-size: 12px; font-weight: 600; padding: 4px 13px;
+  margin: 0 6px 10px 0; border-radius: 999px; border: 1px solid var(--border-strong);
+  color: var(--ink-2); background: #fff; cursor: pointer; user-select: none;
+  transition: all 0.12s ease;
+}
+.issue-filter label:hover { border-color: #93c5fd; color: var(--accent); }
+.issue-filter input:checked + label { background: var(--accent); border-color: var(--accent); color: #fff; box-shadow: 0 2px 6px rgba(29, 78, 216, 0.25); }
 #gd-f-error:checked ~ .table-wrap tbody tr:not(.row-error),
 #gd-f-warning:checked ~ .table-wrap tbody tr:not(.row-warning),
 #gd-f-info:checked ~ .table-wrap tbody tr:not(.row-info) { display: none; }
-details.repro { border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px 16px; background: #f8fafc; }
-details.repro summary { cursor: pointer; font-weight: 650; font-size: 14px; color: #1e293b; }
-details.repro pre { margin: 10px 0 0; overflow-x: auto; font-size: 12px; line-height: 1.5; background: #0f172a; color: #e2e8f0; padding: 12px 14px; border-radius: 8px; }
+details.repro { border: 1px solid var(--border); border-radius: 12px; padding: 12px 16px; background: var(--subtle); }
+details.repro summary { cursor: pointer; font-weight: 650; font-size: 13.5px; color: var(--ink); list-style-position: inside; }
+details.repro[open] summary { margin-bottom: 6px; }
+details.repro pre {
+  margin: 10px 0 0; overflow-x: auto; font-size: 12px; line-height: 1.55;
+  background: #0f172a; color: #e2e8f0; padding: 14px 16px; border-radius: 8px;
+}
 footer { margin-top: 22px; text-align: center; color: #94a3b8; font-size: 12px; }
-@media (max-width: 720px) { .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 640px) { .hero, .content { padding-left: 18px; padding-right: 18px; } h1 { font-size: 21px; } .brand-row { flex-wrap: wrap; } .version { margin-left: 0; } }
+@media (max-width: 780px) { .cards, .audit-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) {
+  .hero, .content { padding-left: 18px; padding-right: 18px; }
+  .cards, .audit-grid { grid-template-columns: 1fr; }
+  h1 { font-size: 21px; }
+  .brand-row { flex-wrap: wrap; }
+  .version { margin-left: 0; }
+}
 @media print {
   body { background: #fff; }
   .page { max-width: none; margin: 0; padding: 0; }
-  .sheet { box-shadow: none; border: none; }
+  .sheet { box-shadow: none; border: none; border-top: 3px solid var(--accent); }
   section { break-inside: avoid; }
 }
 `;
@@ -20502,7 +20717,8 @@ function renderReportHtml(manifest, mapPoints, options = {}) {
   const verdict = verdictMeta(manifest.assessment?.verdict, stats);
   const shift = manifest.shift ?? { meanMeters: 0, maxMeters: 0, convertedRows: 0 };
   const sources = (manifest.crs?.sources ?? []).filter((s) => s.crs !== "unknown");
-  const sourceText = sources.length > 0 ? sources.map((s) => `${crsLabel(s.crs)} \xD7${s.count}`).join("\uFF0C") : "\u672A\u6807\u660E";
+  const crsHeadline = sources.length === 0 ? `\u672A\u6807\u660E \u2192 ${crsLabel(manifest.params?.to)}` : sources.length === 1 ? `${crsLabel(sources[0].crs)} \u2192 ${crsLabel(manifest.params?.to)}` : `${sources.length} \u79CD\u6765\u6E90 \u2192 ${crsLabel(manifest.params?.to)}`;
+  const sourcePills = sources.length > 0 ? `<div class="crs-pills">${sources.map((s) => `<span class="crs-pill">${escapeHtml(`${crsLabel(s.crs)} \xD7${s.count}`)}</span>`).join("")}</div>` : "";
   const issues = manifest.assessment?.issues ?? [];
   const issuesTruncated = manifest.assessment?.issuesTruncated === true;
   const totalIssues = typeof manifest.assessment?.issueTotal === "number" ? manifest.assessment.issueTotal : issues.length;
@@ -20514,7 +20730,7 @@ function renderReportHtml(manifest, mapPoints, options = {}) {
   if (fixedParts.length === 0 && fixes.lowPrecisionRows > 0) fixedParts.push(`\u53E6\u6709\u4F4E\u7CBE\u5EA6\u63D0\u9192 ${fixes.lowPrecisionRows} \u6761`);
   const outputItems = (manifest.outputs ?? []).map(
     (o) => {
-      const metaText = o.kind === "report_html" && o.bytes === null ? "\u672C\u6587\u4EF6\uFF08\u751F\u6210\u4E2D\uFF09" : `${formatBytes(o.bytes)}${o.sha256 ? ` \xB7 sha256 ${escapeHtml(String(o.sha256).slice(0, 10))}\u2026` : ""}`;
+      const metaText = o.kind === "report_html" && o.bytes === null ? "\u672C\u62A5\u544A\u6587\u4EF6" : `${formatBytes(o.bytes)}${o.sha256 ? ` \xB7 sha256 ${escapeHtml(String(o.sha256).slice(0, 10))}\u2026` : ""}`;
       return `<li><span class="out-kind">${escapeHtml(OUTPUT_LABELS[o.kind] ?? o.kind)}</span><span class="out-path">${escapeHtml(displayOutputPath(o))}</span><span class="out-meta">${metaText}</span></li>`;
     }
   ).join("\n");
@@ -20529,6 +20745,9 @@ function renderReportHtml(manifest, mapPoints, options = {}) {
         </details>
       </section>` : "";
   const title = manifest.params?.title ?? manifest.input?.name ?? "GeoDoctor \u62A5\u544A";
+  const rawGenAt = manifest.generatedAt ?? "";
+  const displayGenAt = formatTimestamp(rawGenAt);
+  const hasErrors = (stats.errorRows ?? 0) > 0;
   return `<!doctype html>
 <html lang="zh-CN">
 <head>
@@ -20548,46 +20767,63 @@ function renderReportHtml(manifest, mapPoints, options = {}) {
         <span class="version">v${escapeHtml(manifest.version ?? "")}</span>
       </div>
       <h1>${escapeHtml(title)}</h1>
-      <p class="meta">\u8F93\u5165\u6587\u4EF6 ${escapeHtml(manifest.input?.name ?? "")} \xB7 ${escapeHtml(String(manifest.input?.format ?? "").toUpperCase())} \xB7 ${escapeHtml(String(manifest.input?.rows ?? stats.totalRows ?? 0))} \u6761\u8BB0\u5F55 \xB7 \u751F\u6210\u4E8E ${escapeHtml(manifest.generatedAt ?? "")}</p>
+      <div class="meta-chips">
+        <span class="meta-chip">${escapeHtml(manifest.input?.name ?? "")}</span>
+        <span class="meta-chip">${escapeHtml(String(manifest.input?.format ?? "").toUpperCase())}</span>
+        <span class="meta-chip">${escapeHtml(String(manifest.input?.rows ?? stats.totalRows ?? 0))} \u6761\u8BB0\u5F55</span>
+        ${rawGenAt ? `<span class="meta-chip" title="${escapeHtml(rawGenAt)}">${escapeHtml(displayGenAt)}</span>` : ""}
+      </div>
       <div class="verdict verdict-${verdict.tone}"><strong>${verdict.label}</strong><span>${verdict.desc}</span></div>
     </header>
     <div class="content">
-      <section class="cards" aria-label="\u6982\u89C8">
+      <div class="cards" aria-label="\u6982\u89C8">
         <div class="card"><div class="k">\u6709\u6548\u6837\u70B9</div><div class="v">${escapeHtml(String(stats.validRows ?? 0))}</div><div class="s">\u5171 ${escapeHtml(String(stats.totalRows ?? 0))} \u6761\u8BB0\u5F55</div></div>
-        <div class="card"><div class="k">\u5254\u9664 / \u65E0\u6548\u884C</div><div class="v">${escapeHtml(String(stats.errorRows ?? 0))}</div><div class="s">\u660E\u7EC6\u89C1\u95EE\u9898\u6E05\u5355</div></div>
+        <div class="card${hasErrors ? " card-bad" : ""}"><div class="k">\u5254\u9664 / \u65E0\u6548\u884C</div><div class="v">${escapeHtml(String(stats.errorRows ?? 0))}</div><div class="s">${hasErrors ? "\u660E\u7EC6\u89C1\u4E0B\u65B9\u95EE\u9898\u6E05\u5355" : "\u5168\u90E8\u8BB0\u5F55\u5750\u6807\u6709\u6548"}</div></div>
         <div class="card"><div class="k">\u95EE\u9898\u63D0\u793A</div><div class="v">${escapeHtml(String(totalIssues))}</div><div class="s">${totalIssues === 0 ? "\u672A\u53D1\u73B0\u95EE\u9898" : "\u963B\u65AD\u9879\u7F6E\u9876\u663E\u793A"}</div></div>
         <div class="card"><div class="k">\u81EA\u52A8\u4FEE\u6B63</div><div class="v">${escapeHtml(String((stats.dmsNormalized ?? 0) + (stats.swappedFixed ? 1 : 0)))}</div><div class="s">${escapeHtml(fixedParts.join("\uFF0C") || "\u65E0\u9700\u4FEE\u6B63")}</div></div>
         <div class="card"><div class="k">\u8F6C\u6362\u4F4D\u79FB</div><div class="v">${shift.meanMeters > 0 ? `${shift.meanMeters.toFixed(1)} m` : "0 m"}</div><div class="s">\u5E73\u5747\u4F4D\u79FB \xB7 \u6700\u5927 ${shift.maxMeters.toFixed(1)} m</div></div>
-        <div class="card"><div class="k">\u6765\u6E90 \u2192 \u76EE\u6807\u5750\u6807\u7CFB</div><div class="v" style="font-size:15px;line-height:1.5">${escapeHtml(sourceText)}<br>\u2192 ${escapeHtml(crsLabel(manifest.params?.to))}</div><div class="s">${escapeHtml(sourceBasisText(manifest))}</div></div>
-      </section>
+        <div class="card"><div class="k">\u6765\u6E90 \u2192 \u76EE\u6807\u5750\u6807\u7CFB</div><div class="v-crs">${escapeHtml(crsHeadline)}</div>${sourcePills}<div class="s">${escapeHtml(sourceBasisText(manifest))}</div></div>
+      </div>
 
       ${hypothesesBlock}
 
       <section>
-        <h2>\u6837\u70B9\u793A\u610F</h2>
+        <div class="sec-head">
+          <h2>\u6837\u70B9\u793A\u610F</h2>
+          <span class="sec-kicker">\u4EC5\u542B\u70B9\u4F4D\u4E0E\u7ECF\u7EAC\u7F51 \xB7 \u4E0D\u542B\u884C\u653F\u754C\u7EBF</span>
+        </div>
         <div class="map-frame">${svg || '<p class="empty">\u672A\u751F\u6210\u5730\u56FE\u3002</p>'}</div>
       </section>
 
       ${scienceBlock}
 
       <section>
-        <h2>\u95EE\u9898\u6E05\u5355\uFF08${totalIssues}\uFF09</h2>
+        <div class="sec-head">
+          <h2>\u95EE\u9898\u6E05\u5355\uFF08${totalIssues}\uFF09</h2>
+          ${issues.length > 0 ? '<span class="sec-kicker">\u70B9\u51FB\u7EA7\u522B\u80F6\u56CA\u7B5B\u9009</span>' : ""}
+        </div>
         ${renderIssueTable(issues, 120, { total: totalIssues, truncated: issuesTruncated })}
       </section>
 
       <section>
-        <h2>\u6570\u636E\u9884\u5904\u7406\u8BF4\u660E\uFF08\u53EF\u76F4\u63A5\u7528\u4E8E\u8BBA\u6587\u65B9\u6CD5 / \u9644\u5F55\uFF09</h2>
+        <div class="sec-head">
+          <h2>\u6570\u636E\u9884\u5904\u7406\u8BF4\u660E</h2>
+          <span class="sec-kicker">\u53EF\u76F4\u63A5\u7C98\u8D34\u81F3\u8BBA\u6587\u65B9\u6CD5 / \u9644\u5F55</span>
+        </div>
         <pre class="method">${escapeHtml(manifest.methodText ?? "")}</pre>
       </section>
 
       ${reproBlock}
 
-      <section>
-        <h2>\u8F93\u51FA\u6587\u4EF6</h2>
+      ${outputItems ? `<section>
+        <div class="sec-head">
+          <h2>\u8F93\u51FA\u6587\u4EF6</h2>
+          <span class="sec-kicker">SHA-256 \u5B8C\u6574\u6027\u6821\u9A8C</span>
+        </div>
         <ul class="outputs">
 ${outputItems}
         </ul>
-      </section>
+      </section>` : ""}
 
       <section class="compliance">
         <h2>\u5408\u89C4\u4E0E\u9690\u79C1</h2>
@@ -20597,7 +20833,7 @@ ${complianceItems}
       </section>
     </div>
   </div>
-  <footer>GeoDoctor \xB7 \u7ECF\u7EAC\u4F53\u68C0\u5B98 \xB7 \u672C\u5730\u5904\u7406\uFF0C\u672A\u4E0A\u4F20\u4EFB\u4F55\u6570\u636E \xB7 \u539F\u59CB\u6587\u4EF6\u672A\u88AB\u4FEE\u6539</footer>
+  <footer>GeoDoctor \xB7 \u7ECF\u7EAC\u4F53\u68C0\u5B98 \xB7 \u672C\u5730\u79BB\u7EBF\u5904\u7406\uFF0C\u672A\u4E0A\u4F20\u4EFB\u4F55\u6570\u636E \xB7 \u539F\u59CB\u6587\u4EF6\u672A\u88AB\u4FEE\u6539</footer>
 </div>
 </body>
 </html>
@@ -20861,8 +21097,8 @@ function buildOutputs(analysis, options) {
   if (validRecords.some((r) => r.sourceCrs === null)) {
     throw new GeodoctorError(
       "CRS_REQUIRED",
-      "\u5B58\u5728\u672A\u786E\u8BA4\u6765\u6E90\u5750\u6807\u7CFB\u7684\u6709\u6548\u6837\u70B9\uFF0C\u4E0D\u80FD\u76F4\u63A5\u8F6C\u6362\u3002\u8BF7\u5148\u5411\u7528\u6237\u786E\u8BA4\u6570\u636E\u6765\u6E90\uFF0C\u518D\u901A\u8FC7 from \u53C2\u6570\u6307\u5B9A\u6765\u6E90\u5750\u6807\u7CFB\uFF08wgs84 / cgcs2000 / gcj02 / bd09 / epsg3857\uFF09\u3002",
-      analysis.crs.questionForUser ?? "\u8BF7\u901A\u8FC7 from \u53C2\u6570\u6307\u5B9A\u6765\u6E90\u5750\u6807\u7CFB\uFF08wgs84 / cgcs2000 / gcj02 / bd09 / epsg3857\uFF09\u3002"
+      "\u5B58\u5728\u672A\u786E\u8BA4\u6765\u6E90\u5750\u6807\u7CFB\u7684\u6709\u6548\u6837\u70B9\uFF0C\u4E0D\u80FD\u76F4\u63A5\u8F6C\u6362\u3002\u8BF7\u5148\u5411\u7528\u6237\u786E\u8BA4\u6570\u636E\u6765\u6E90\uFF0C\u518D\u901A\u8FC7 from \u53C2\u6570\u6307\u5B9A\u6765\u6E90\u5750\u6807\u7CFB\uFF08wgs84 / cgcs2000 / gcj02 / bd09 / epsg3857\uFF0C\u6216 CGCS2000 \u9AD8\u65AF-\u514B\u5415\u683C / UTM EPSG \u5982 epsg:4528 / epsg:32650\uFF09\u3002",
+      analysis.crs.questionForUser ?? "\u8BF7\u901A\u8FC7 from \u53C2\u6570\u6307\u5B9A\u6765\u6E90\u5750\u6807\u7CFB\uFF08wgs84 / cgcs2000 / gcj02 / bd09 / epsg3857\uFF0C\u6216\u53D7\u652F\u6301\u7684\u6295\u5F71 EPSG\uFF09\u3002"
     );
   }
   const clampedRows = [];
@@ -21378,43 +21614,31 @@ function canTransform(x, y, crs, isProjected) {
   }
   return isValidProjectedRange(x, y, crs);
 }
-function diagnoseCrs(filePath, options = {}) {
-  const defaultRefCrs = options.referenceCrs ?? "wgs84";
-  const maxMatchDistanceMeters = typeof options.maxMatchDistanceMeters === "number" && Number.isFinite(options.maxMatchDistanceMeters) && options.maxMatchDistanceMeters > 0 ? options.maxMatchDistanceMeters : 2500;
-  let anchorInputs = [];
-  let referenceSource = null;
-  if (Array.isArray(options.anchors) && options.anchors.length > 0) {
-    anchorInputs = normalizeAnchorList(options.anchors, defaultRefCrs);
-    referenceSource = "anchors";
-  } else if (typeof options.referencePath === "string" && options.referencePath.trim() !== "") {
-    const refNorm = normalizeCrsName(defaultRefCrs);
-    if (!refNorm || !isSupportedCrs(refNorm)) {
-      throw new GeodoctorError("INVALID_CRS", `\u65E0\u6CD5\u8BC6\u522B\u7684\u53C2\u8003\u6587\u4EF6\u5750\u6807\u7CFB\uFF1A${String(defaultRefCrs)}`);
-    }
-    const refAnalysis = analyzeDataset(options.referencePath.trim(), { from: refNorm });
-    const refValid = refAnalysis.records.filter((r) => r.status === "valid");
-    if (refValid.length === 0) {
-      throw new GeodoctorError("EMPTY_REFERENCE", "\u53C2\u8003\u6587\u4EF6\u4E2D\u6CA1\u6709\u6709\u6548\u7684\u5750\u6807\u8BB0\u5F55\u3002");
-    }
-    anchorInputs = refValid.map((r) => {
-      const [wLon, wLat] = toWgs84(r.lon, r.lat, refNorm);
-      return {
-        row: null,
-        label: r.label && r.label.trim() !== "" ? r.label.trim() : null,
-        refWgsLon: wLon,
-        refWgsLat: wLat,
-        refCrs: refNorm
-      };
-    });
-    referenceSource = "reference_file";
-  } else {
-    throw new GeodoctorError(
-      "ANCHORS_REQUIRED",
-      "\u8BF7\u81F3\u5C11\u63D0\u4F9B anchors\uFF08\u63A7\u5236\u951A\u70B9\u5217\u8868\uFF09\u6216 referencePath\uFF08\u53C2\u8003\u56FE\u5C42/\u8868\u683C\u8DEF\u5F84\uFF09\u3002",
-      '\u793A\u4F8B\uFF1Aanchors: [{ row: 2, refLon: 120.625, refLat: 31.3083 }] \u6216 referencePath: "ref_wgs84.csv"\u3002'
-    );
+function buildAnchorInputsFromRef(refAnalysis, refNorm) {
+  const refValid = refAnalysis.records.filter((r) => r.status === "valid");
+  if (refValid.length === 0) {
+    throw new GeodoctorError("EMPTY_REFERENCE", "\u53C2\u8003\u6587\u4EF6\u4E2D\u6CA1\u6709\u6709\u6548\u7684\u5750\u6807\u8BB0\u5F55\u3002");
   }
-  const loadOpts = {
+  return refValid.map((r) => {
+    const [wLon, wLat] = toWgs84(r.lon, r.lat, refNorm);
+    return {
+      row: null,
+      label: r.label && r.label.trim() !== "" ? r.label.trim() : null,
+      refWgsLon: wLon,
+      refWgsLat: wLat,
+      refCrs: refNorm
+    };
+  });
+}
+function resolveRefCrs(defaultRefCrs) {
+  const refNorm = normalizeCrsName(defaultRefCrs);
+  if (!refNorm || !isSupportedCrs(refNorm)) {
+    throw new GeodoctorError("INVALID_CRS", `\u65E0\u6CD5\u8BC6\u522B\u7684\u53C2\u8003\u6587\u4EF6\u5750\u6807\u7CFB\uFF1A${String(defaultRefCrs)}`);
+  }
+  return refNorm;
+}
+function buildLoadOpts(options) {
+  return {
     lonColumn: options.lonColumn,
     latColumn: options.latColumn,
     sheet: options.sheet,
@@ -21423,7 +21647,31 @@ function diagnoseCrs(filePath, options = {}) {
     delimiter: options.delimiter,
     encoding: options.encoding
   };
-  const targetAnalysis = analyzeDataset(filePath, loadOpts);
+}
+async function diagnoseCrsAsync(filePath, options = {}) {
+  const defaultRefCrs = options.referenceCrs ?? "wgs84";
+  const maxMatchDistanceMeters = typeof options.maxMatchDistanceMeters === "number" && Number.isFinite(options.maxMatchDistanceMeters) && options.maxMatchDistanceMeters > 0 ? options.maxMatchDistanceMeters : 2500;
+  let anchorInputs = [];
+  let referenceSource = null;
+  if (Array.isArray(options.anchors) && options.anchors.length > 0) {
+    anchorInputs = normalizeAnchorList(options.anchors, defaultRefCrs);
+    referenceSource = "anchors";
+  } else if (typeof options.referencePath === "string" && options.referencePath.trim() !== "") {
+    const refNorm = resolveRefCrs(defaultRefCrs);
+    const refAnalysis = await analyzeDatasetAsync(options.referencePath.trim(), { from: refNorm });
+    anchorInputs = buildAnchorInputsFromRef(refAnalysis, refNorm);
+    referenceSource = "reference_file";
+  } else {
+    throw new GeodoctorError(
+      "ANCHORS_REQUIRED",
+      "\u8BF7\u81F3\u5C11\u63D0\u4F9B anchors\uFF08\u63A7\u5236\u951A\u70B9\u5217\u8868\uFF09\u6216 referencePath\uFF08\u53C2\u8003\u56FE\u5C42/\u8868\u683C\u8DEF\u5F84\uFF09\u3002",
+      '\u793A\u4F8B\uFF1Aanchors: [{ row: 2, refLon: 120.625, refLat: 31.3083 }] \u6216 referencePath: "ref_wgs84.csv"\u3002'
+    );
+  }
+  const targetAnalysis = await analyzeDatasetAsync(filePath, buildLoadOpts(options));
+  return runDiagnoseCore(targetAnalysis, anchorInputs, referenceSource, options, maxMatchDistanceMeters);
+}
+function runDiagnoseCore(targetAnalysis, anchorInputs, referenceSource, options, maxMatchDistanceMeters) {
   const isProjected = detectIfProjectedTarget(targetAnalysis.records);
   const candidates = resolveCandidates(options, targetAnalysis.records, isProjected);
   const { pairs, matchMethods } = pairTargetsWithAnchors(targetAnalysis.records, anchorInputs, {
@@ -21565,7 +21813,7 @@ function diagnoseCrs(filePath, options = {}) {
       recommendedFrom = null;
       mixedSubgroups = subgroups;
       const desc = subgroups.map((g) => `${g.label}\uFF08${g.count} \u70B9\uFF0C\u884C ${g.rows.slice(0, 8).join("\u3001")}\uFF0C\u5747\u5DEE ${g.meanResidualMeters} m\uFF09`).join("\uFF1B");
-      summary = `\u68C0\u6D4B\u5230\u7591\u4F3C\u672A\u6807\u6CE8\u7684\u6DF7\u5408\u5750\u6807\u7CFB\u6C61\u67D3\uFF1A\u6574\u8868\u6309\u5355\u4E00\u5750\u6807\u7CFB\u8F6C\u6362 RMSE \u5747\u8FBE ${best.rmseMeters} m \u4EE5\u4E0A\uFF0C\u4F46\u5206\u6279\u5339\u914D\u8BEF\u5DEE\u6781\u4F4E\u2014\u2014${desc}\u3002\u5EFA\u8BAE\u5728\u539F\u8868\u4E2D\u8865\u52A0\u300C\u5750\u6807\u7CFB\u300D\u5217\u540E\u6309\u9010\u884C\u6A21\u5F0F\u4E00\u6B21\u7EDF\u4E00\u3002`;
+      summary = `\u68C0\u6D4B\u5230\u7591\u4F3C\u672A\u6807\u6CE8\u7684\u6DF7\u5408\u5750\u6807\u7CFB\u6C61\u67D3\uFF1A\u6574\u8868\u6309\u5355\u4E00\u5750\u6807\u7CFB\u8F6C\u6362 RMSE \u5747\u8FBE ${best.rmseMeters} m \u4EE5\u4E0A\uFF0C\u4F46\u5206\u6279\u5339\u914D\u8BEF\u5DEE\u6781\u4F4E\u2014\u2014${desc}\u3002\u5EFA\u8BAE\u5148\u5411\u6570\u636E\u63D0\u4F9B\u8005\u6838\u5B9E\u5404\u6279\u6765\u6E90\u6E20\u9053\uFF0C\u786E\u8BA4\u540E\u518D\u5728\u539F\u8868\u526F\u672C\u8865\u52A0\u300C\u5750\u6807\u7CFB\u300D\u5217\u5E76\u6309\u9010\u884C\u6A21\u5F0F\u4E00\u6B21\u7EDF\u4E00\u3002`;
     } else {
       verdict = "inconclusive";
       confidence = "low";
@@ -21781,6 +22029,10 @@ function renderInspectText(summary) {
     lines.push("");
     lines.push(`\u79D1\u7814\u63D0\u9192\uFF1A${leak.summary}`);
   }
+  if (summary.verdict === "needs_confirmation") {
+    lines.push("");
+    lines.push("\u56DE\u590D\u8981\u6C42\uFF08\u6E10\u8FDB\u5F0F\u62AB\u9732\uFF09\uFF1A\u8BF7\u5148\u7528 1\u20132 \u53E5\u7ED3\u8BBA + \u7B80\u6D01\u4F4D\u79FB\u8868\u5411\u7528\u6237\u63D0\u51FA\u4E0A\u8FF0\u552F\u4E00\u786E\u8BA4\u95EE\u9898\uFF1B\u786E\u8BA4\u6765\u6E90\u5750\u6807\u7CFB\u524D\uFF0C\u4E0D\u8981\u64C5\u81EA\u8C03\u7528 geodoctor_convert \u843D\u76D8\uFF0C\u4E5F\u4E0D\u8981\u751F\u6210\u957F\u7BC7 Word/PDF \u590D\u6838\u62A5\u544A\u3002");
+  }
   return lines.join("\n");
 }
 function renderConvertText(result) {
@@ -21808,10 +22060,15 @@ function renderConvertText(result) {
   }
   return lines.join("\n");
 }
+var DIAGNOSE_VERDICT_TEXT = {
+  identified: "\u5DF2\u9501\u5B9A\u6765\u6E90\uFF08identified\uFF09",
+  mixed_crs_suspected: "\u7591\u4F3C\u6DF7\u5408\u5750\u6807\u7CFB\u6C61\u67D3\uFF08mixed_crs_suspected\uFF09\u2014 \u4E25\u7981\u6574\u8868\u6309\u5355\u4E00\u6765\u6E90\u8F6C\u6362",
+  inconclusive: "\u65E0\u6CD5\u9AD8\u7F6E\u4FE1\u5EA6\u5224\u5B9A\uFF08inconclusive\uFF09\u2014 \u5EFA\u8BAE\u8865\u5145\u951A\u70B9\u6216\u6838\u5B9E\u6765\u6E90"
+};
 function renderDiagnoseText(result) {
   const lines = [];
   lines.push(`GeoDoctor \u5750\u6807\u7CFB\u53CD\u63A8 \xB7 ${result.targetName ?? ""}`);
-  lines.push(`\u7ED3\u8BBA\uFF1A${result.verdict}\uFF08\u7F6E\u4FE1\u5EA6\uFF1A${result.confidence}\uFF0C\u914D\u5BF9\u951A\u70B9\uFF1A${result.matchedAnchors}\uFF09`);
+  lines.push(`\u7ED3\u8BBA\uFF1A${DIAGNOSE_VERDICT_TEXT[result.verdict] ?? result.verdict}\uFF08\u7F6E\u4FE1\u5EA6\uFF1A${result.confidence}\uFF0C\u914D\u5BF9\u951A\u70B9\uFF1A${result.matchedAnchors}\uFF09`);
   lines.push(`\u6458\u8981\uFF1A${result.summary}`);
   if (Array.isArray(result.rankings) && result.rankings.length > 0) {
     lines.push("");
@@ -21826,6 +22083,10 @@ function renderDiagnoseText(result) {
     for (const g of result.mixedSubgroups) {
       lines.push(`  - ${g.label}\uFF1A${g.count} \u70B9\uFF08\u884C ${g.rows.slice(0, 12).join("\u3001")}\uFF09\uFF0C\u5747\u5DEE ${g.meanResidualMeters.toFixed(2)} m`);
     }
+  }
+  if (result.verdict === "mixed_crs_suspected") {
+    lines.push("");
+    lines.push("\u4E0B\u4E00\u6B65\uFF1A\u4E25\u7981\u6574\u8868\u6309\u5355\u4E00\u5750\u6807\u7CFB\u8F6C\u6362\u3002\u5148\u5411\u7528\u6237\u5C55\u793A\u5404\u5B50\u7FA4\u6D89\u53CA\u7684\u884C\u53F7\u4E0E\u53CD\u63A8\u6765\u6E90\uFF0C\u63D0\u9192\u5176\u5411\u6570\u636E\u63D0\u4F9B\u8005\u6838\u5B9E\u6765\u6E90\u6E20\u9053\uFF1B\u786E\u8BA4\u540E\u518D\u8865\u52A0\u300C\u5750\u6807\u7CFB\u300D\u5217\u5E76\u9010\u884C\u8F6C\u6362\u3002");
   }
   return lines.join("\n");
 }
@@ -22067,7 +22328,7 @@ async function main(argv) {
     if (Array.isArray(flags.anchors) && flags.anchors.length > 0) {
       options.anchors = flags.anchors.map(parseAnchorFlag);
     }
-    const result = diagnoseCrs(filePath, options);
+    const result = await diagnoseCrsAsync(filePath, options);
     if (flags.json) process.stdout.write(`${JSON.stringify(result, null, 2)}
 `);
     else process.stdout.write(`${renderDiagnoseText(result)}

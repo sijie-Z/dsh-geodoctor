@@ -13,6 +13,7 @@ import json
 import os
 import re
 import sys
+import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -20,6 +21,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent  # 项目根（本脚本可位于 <项目>/e2e/ 或 <项目>/.scratch/e2e/）
 LOG_PATH = Path(os.environ.get("FAKE_LLM_LOG") or (HERE / "requests.jsonl"))
+_LOG_LOCK = threading.Lock()
 
 def _ex(rel: str) -> str:
     return str(ROOT / rel)
@@ -231,7 +233,7 @@ class Handler(BaseHTTPRequestHandler):
             "headers": redact_auth(self.headers),
             "body": body,
         }
-        with LOG_PATH.open("a", encoding="utf-8") as fh:
+        with _LOG_LOCK, LOG_PATH.open("a", encoding="utf-8") as fh:
             fh.write(json.dumps(entry, ensure_ascii=False) + "\n")
 
         messages = body.get("messages") or []

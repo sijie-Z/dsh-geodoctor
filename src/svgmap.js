@@ -449,12 +449,12 @@ export function buildSvgMap(points, options = {}) {
   out.push('  <g class="graticule">');
   for (const value of latTicks.values) {
     const y = clamp(projectY(value), innerTop, innerBottom);
-    out.push(`    <line x1="${fmt(innerLeft)}" y1="${fmt(y)}" x2="${fmt(innerRight)}" y2="${fmt(y)}" stroke="${COLORS.grid}" stroke-width="1"/>`);
+    out.push(`    <line x1="${fmt(innerLeft)}" y1="${fmt(y)}" x2="${fmt(innerRight)}" y2="${fmt(y)}" stroke="${COLORS.grid}" stroke-width="1" stroke-dasharray="3,3"/>`);
     out.push(`    <text x="${fmt(innerLeft - 8)}" y="${fmt(y + 4)}" text-anchor="end" font-size="11" fill="${COLORS.muted}" ${FONT_ATTR}>${escapeXml(formatLatLabel(value, latTicks.decimals))}</text>`);
   }
   for (const value of lonTicks.values) {
     const x = clamp(projectX(value), innerLeft, innerRight);
-    out.push(`    <line x1="${fmt(x)}" y1="${fmt(innerTop)}" x2="${fmt(x)}" y2="${fmt(innerBottom)}" stroke="${COLORS.grid}" stroke-width="1"/>`);
+    out.push(`    <line x1="${fmt(x)}" y1="${fmt(innerTop)}" x2="${fmt(x)}" y2="${fmt(innerBottom)}" stroke="${COLORS.grid}" stroke-width="1" stroke-dasharray="3,3"/>`);
     out.push(`    <text x="${fmt(x)}" y="${plotBottom + 16}" text-anchor="middle" font-size="11" fill="${COLORS.muted}" ${FONT_ATTR}>${escapeXml(formatLonLabel(value, lonTicks.decimals))}</text>`);
   }
   out.push('  </g>');
@@ -489,17 +489,23 @@ export function buildSvgMap(points, options = {}) {
   out.push('  </g>');
 
   // ---- 文本标注：最多 maxLabels 个，右上方 (dx=7, dy=-7)，靠近右/上边界时收敛回内绘图区 ----
-  // avoidLabelOverlap=true 时，跳过与已放置标签/图例重叠的标签（点位密集时保持可读性）。
+  // avoidLabelOverlap=true 时，跳过与已放置标签、图例、指北针或比例尺重叠的标签（点位密集时保持可读性）。
   out.push('  <g class="labels">');
   let labelCount = 0;
   const placedBoxes = [];
-  // 与下方图例绘制使用同一套尺寸公式，估算图例矩形（含内边距、圆点、间距）。
+  // 与下方图例/指北针/比例尺绘制使用同一套尺寸公式，构造避让矩形。
   const legendStatuses = STATUS_ORDER.filter((status) => counts[status] > 0);
   const legendPadX = 12;
   const legendGap = 16;
   const legendItemsW = legendStatuses.reduce((sum, status) => sum + 15 + estimateTextWidth(STATUS_INFO[status].label, 12), 0);
   const legendWEstimate = legendPadX * 2 + legendItemsW + Math.max(0, legendStatuses.length - 1) * legendGap;
   const legendBox = { x1: plot.x + 16, y1: plot.y + 12, x2: plot.x + 16 + legendWEstimate, y2: plot.y + 12 + 40 };
+  const northX = plot.x + plot.w - 40;
+  const northBox = { x1: northX - 18, y1: plot.y + 4, x2: northX + 18, y2: plot.y + 68 };
+  const scaleCardX = plot.x + 16;
+  const scaleCardH = 28;
+  const scaleCardY = Math.min(innerBottom + 10, plotBottom - scaleCardH - 4);
+  const scaleBox = { x1: scaleCardX, y1: scaleCardY - 4, x2: scaleCardX + bar.px + 28, y2: scaleCardY + scaleCardH + 4 };
   const boxesOverlap = (a, b) => a.x1 < b.x2 && a.x2 > b.x1 && a.y1 < b.y2 && a.y2 > b.y1;
   const usableLabelWidth = innerRight - innerLeft - 4;
   for (const marker of markers) {
@@ -517,10 +523,17 @@ export function buildSvgMap(points, options = {}) {
     if (ly < minY) ly = minY;
     if (avoidOverlap) {
       const box = { x1: lx - 1, y1: ly - LABEL_FONT_SIZE, x2: lx + labelWidth + 1, y2: ly + 3 };
-      if (boxesOverlap(box, legendBox) || placedBoxes.some((placed) => boxesOverlap(box, placed))) continue;
+      const checkCorners = plot.w >= 480 && plot.h >= 300;
+      if (
+        boxesOverlap(box, legendBox) ||
+        (checkCorners && (boxesOverlap(box, northBox) || boxesOverlap(box, scaleBox))) ||
+        placedBoxes.some((placed) => boxesOverlap(box, placed))
+      ) {
+        continue;
+      }
       placedBoxes.push(box);
     }
-    out.push(`    <text x="${fmt(lx)}" y="${fmt(ly)}" font-size="${LABEL_FONT_SIZE}" fill="${COLORS.label}" ${FONT_ATTR}>${escapeXml(marker.label)}</text>`);
+    out.push(`    <text x="${fmt(lx)}" y="${fmt(ly)}" font-size="${LABEL_FONT_SIZE}" fill="${COLORS.label}" stroke="${COLORS.plotBg}" stroke-width="3" stroke-linejoin="round" paint-order="stroke" ${FONT_ATTR}>${escapeXml(marker.label)}</text>`);
     labelCount += 1;
   }
   out.push('  </g>');

@@ -166,6 +166,32 @@ describe('renderReportHtml', () => {
     assert.ok(html.includes('依据：逐行「坐标系」列，按行转换'));
     assert.ok(html.includes('第 1 行、第 2 行'));
   });
+
+  test('UI 回归：多源标题不堆叠、Clark-Evans 不重复结论、unknown 依据如实显示、时间戳可读', () => {
+    const manifest = baseManifest({
+      generatedAt: '2026-12-23T08:18:59.780Z',
+      crs: {
+        resolution: 'unknown',
+        perRow: false,
+        sources: [
+          { crs: 'wgs84', count: 2 },
+          { crs: 'gcj02', count: 3 },
+        ],
+      },
+      scienceAudit: {
+        distortion: { centroidLat: 31.2, webMercatorAreaDistortionPct: 36.7, webMercatorLengthDistortionPct: 16.9, recommendedProjection: { epsg: 'Albers Equal Area (CN)', reason: '跨度大' } },
+        pattern: { clarkEvansR: 1.479, zScore: 2.9, classification: 'dispersed', hullAreaKm2: 1581273.6, observedMeanNnKm: 128.77, summary: '倾向均匀分布（Clark-Evans R=1.479，z=2.9，凸包面积 1581273.6 km²）。' },
+        leakage: { riskLevel: 'low', recommendedBlockKm: 200, summary: '低空间泄露风险。' },
+      },
+    });
+    const html = renderReportHtml(manifest, [], {});
+    assert.ok(html.includes('2 种来源 → WGS84'));
+    assert.ok(html.includes('依据：未标明'));
+    assert.ok(html.includes('2026-12-23 08:18 UTC'));
+    assert.ok(html.includes('1,581,273.6\u00a0km²'));
+    assert.ok(html.includes('投影畸变与推荐投影'));
+    assert.equal(html.split('倾向均匀分布').length - 1, 1, 'Clark-Evans 判定文字不应重复出现');
+  });
 });
 
 describe('renderReportMarkdown', () => {

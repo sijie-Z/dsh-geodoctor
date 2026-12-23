@@ -78,6 +78,10 @@ export function renderInspectText(summary) {
     lines.push('');
     lines.push(`科研提醒：${leak.summary}`);
   }
+  if (summary.verdict === 'needs_confirmation') {
+    lines.push('');
+    lines.push('回复要求（渐进式披露）：请先用 1–2 句结论 + 简洁位移表向用户提出上述唯一确认问题；确认来源坐标系前，不要擅自调用 geodoctor_convert 落盘，也不要生成长篇 Word/PDF 复核报告。');
+  }
   return lines.join('\n');
 }
 
@@ -108,11 +112,17 @@ export function renderConvertText(result) {
   return lines.join('\n');
 }
 
+const DIAGNOSE_VERDICT_TEXT = {
+  identified: '已锁定来源（identified）',
+  mixed_crs_suspected: '疑似混合坐标系污染（mixed_crs_suspected）— 严禁整表按单一来源转换',
+  inconclusive: '无法高置信度判定（inconclusive）— 建议补充锚点或核实来源',
+};
+
 /** 渲染锚点残差反推（diagnose_crs）结果。 */
 export function renderDiagnoseText(result) {
   const lines = [];
   lines.push(`GeoDoctor 坐标系反推 · ${result.targetName ?? ''}`);
-  lines.push(`结论：${result.verdict}（置信度：${result.confidence}，配对锚点：${result.matchedAnchors}）`);
+  lines.push(`结论：${DIAGNOSE_VERDICT_TEXT[result.verdict] ?? result.verdict}（置信度：${result.confidence}，配对锚点：${result.matchedAnchors}）`);
   lines.push(`摘要：${result.summary}`);
   if (Array.isArray(result.rankings) && result.rankings.length > 0) {
     lines.push('');
@@ -127,6 +137,10 @@ export function renderDiagnoseText(result) {
     for (const g of result.mixedSubgroups) {
       lines.push(`  - ${g.label}：${g.count} 点（行 ${g.rows.slice(0, 12).join('、')}），均差 ${g.meanResidualMeters.toFixed(2)} m`);
     }
+  }
+  if (result.verdict === 'mixed_crs_suspected') {
+    lines.push('');
+    lines.push('下一步：严禁整表按单一坐标系转换。先向用户展示各子群涉及的行号与反推来源，提醒其向数据提供者核实来源渠道；确认后再补加「坐标系」列并逐行转换。');
   }
   return lines.join('\n');
 }

@@ -16,7 +16,7 @@ import {
   toWgs84,
 } from './crs.js';
 import { detectProjectedCrsHint, isValidProjectedRange } from './crs-proj.js';
-import { analyzeDataset } from './inspect.js';
+import { analyzeDataset, analyzeDatasetAsync } from './inspect.js';
 
 function normLabel(value) {
   return String(value ?? '').normalize('NFKC').trim().toLowerCase().replace(/[\s_.-]+/g, '');
@@ -159,8 +159,45 @@ function canTransform(x, y, crs, isProjected) {
   return isValidProjectedRange(x, y, crs);
 }
 
+function buildAnchorInputsFromRef(refAnalysis, refNorm) {
+  const refValid = refAnalysis.records.filter((r) => r.status === 'valid');
+  if (refValid.length === 0) {
+    throw new GeodoctorError('EMPTY_REFERENCE', '参考文件中没有有效的坐标记录。');
+  }
+  return refValid.map((r) => {
+    const [wLon, wLat] = toWgs84(r.lon, r.lat, refNorm);
+    return {
+      row: null,
+      label: r.label && r.label.trim() !== '' ? r.label.trim() : null,
+      refWgsLon: wLon,
+      refWgsLat: wLat,
+      refCrs: refNorm,
+    };
+  });
+}
+
+function resolveRefCrs(defaultRefCrs) {
+  const refNorm = normalizeCrsName(defaultRefCrs);
+  if (!refNorm || !isSupportedCrs(refNorm)) {
+    throw new GeodoctorError('INVALID_CRS', `无法识别的参考文件坐标系：${String(defaultRefCrs)}`);
+  }
+  return refNorm;
+}
+
+function buildLoadOpts(options) {
+  return {
+    lonColumn: options.lonColumn,
+    latColumn: options.latColumn,
+    sheet: options.sheet,
+    header: options.header,
+    headerRow: options.headerRow,
+    delimiter: options.delimiter,
+    encoding: options.encoding,
+  };
+}
+
 /**
- * 通过控制锚点或参考文件反推数据文件的来源坐标系。
+ * 通过控制锚点或参考文件反推数据文件的来源坐标系（同步版本；.zip Shapefile 请用 diagnoseCrsAsync）。
  * @param {string} filePath 目标数据文件路径
  * @param {{ anchors?: Array<object>, referencePath?: string, referenceCrs?: string, candidates?: string[], maxMatchDistanceMeters?: number, lonColumn?: string|number, latColumn?: string|number, sheet?: string|number, header?: boolean, headerRow?: number, delimiter?: string, encoding?: string }} [options]
  */
@@ -178,25 +215,9 @@ export function diagnoseCrs(filePath, options = {}) {
     anchorInputs = normalizeAnchorList(options.anchors, defaultRefCrs);
     referenceSource = 'anchors';
   } else if (typeof options.referencePath === 'string' && options.referencePath.trim() !== '') {
-    const refNorm = normalizeCrsName(defaultRefCrs);
-    if (!refNorm || !isSupportedCrs(refNorm)) {
-      throw new GeodoctorError('INVALID_CRS', `无法识别的参考文件坐标系：${String(defaultRefCrs)}`);
-    }
+    const refNorm = resolveRefCrs(defaultRefCrs);
     const refAnalysis = analyzeDataset(options.referencePath.trim(), { from: refNorm });
-    const refValid = refAnalysis.records.filter((r) => r.status === 'valid');
-    if (refValid.length === 0) {
-      throw new GeodoctorError('EMPTY_REFERENCE', '参考文件中没有有效的坐标记录。');
-    }
-    anchorInputs = refValid.map((r) => {
-      const [wLon, wLat] = toWgs84(r.lon, r.lat, refNorm);
-      return {
-        row: null,
-        label: r.label && r.label.trim() !== '' ? r.label.trim() : null,
-        refWgsLon: wLon,
-        refWgsLat: wLat,
-        refCrs: refNorm,
-      };
-    });
+    anchorInputs = buildAnchorInputsFromRef(refAnalysis, refNorm);
     referenceSource = 'reference_file';
   } else {
     throw new GeodoctorError(
@@ -207,16 +228,46 @@ export function diagnoseCrs(filePath, options = {}) {
   }
 
   // 分析目标文件（不强行传 from，保留原始数值用于反推）
-  const loadOpts = {
-    lonColumn: options.lonColumn,
-    latColumn: options.latColumn,
-    sheet: options.sheet,
-    header: options.header,
-    headerRow: options.headerRow,
-    delimiter: options.delimiter,
-    encoding: options.encoding,
-  };
-  const targetAnalysis = analyzeDataset(filePath, loadOpts);
+  const targetAnalysis = analyzeDataset(filePath, buildLoadOpts(options));
+  return runDiagnoseCore(targetAnalysis, anchorInputs, referenceSource, options, maxMatchDistanceMeters);
+}
+
+/**
+ * 异步反推来源坐标系（完整支持 .zip 打包 Shapefile 作为目标文件或参考文件）。
+ * @param {string} filePath
+ * @param {object} [options]
+ */
+export async function diagnoseCrsAsync(filePath, options = {}) {
+  const defaultRefCrs = options.referenceCrs ?? 'wgs84';
+  const maxMatchDistanceMeters =
+    typeof options.maxMatchDistanceMeters === 'number' && Number.isFinite(options.maxMatchDistanceMeters) && options.maxMatchDistanceMeters > 0
+      ? options.maxMatchDistanceMeters
+      : 2500;
+
+  let anchorInputs = [];
+  let referenceSource = null;
+
+  if (Array.isArray(options.anchors) && options.anchors.length > 0) {
+    anchorInputs = normalizeAnchorList(options.anchors, defaultRefCrs);
+    referenceSource = 'anchors';
+  } else if (typeof options.referencePath === 'string' && options.referencePath.trim() !== '') {
+    const refNorm = resolveRefCrs(defaultRefCrs);
+    const refAnalysis = await analyzeDatasetAsync(options.referencePath.trim(), { from: refNorm });
+    anchorInputs = buildAnchorInputsFromRef(refAnalysis, refNorm);
+    referenceSource = 'reference_file';
+  } else {
+    throw new GeodoctorError(
+      'ANCHORS_REQUIRED',
+      '请至少提供 anchors（控制锚点列表）或 referencePath（参考图层/表格路径）。',
+      '示例：anchors: [{ row: 2, refLon: 120.625, refLat: 31.3083 }] 或 referencePath: "ref_wgs84.csv"。',
+    );
+  }
+
+  const targetAnalysis = await analyzeDatasetAsync(filePath, buildLoadOpts(options));
+  return runDiagnoseCore(targetAnalysis, anchorInputs, referenceSource, options, maxMatchDistanceMeters);
+}
+
+function runDiagnoseCore(targetAnalysis, anchorInputs, referenceSource, options, maxMatchDistanceMeters) {
   const isProjected = detectIfProjectedTarget(targetAnalysis.records);
   const candidates = resolveCandidates(options, targetAnalysis.records, isProjected);
 
@@ -379,7 +430,7 @@ export function diagnoseCrs(filePath, options = {}) {
       recommendedFrom = null;
       mixedSubgroups = subgroups;
       const desc = subgroups.map((g) => `${g.label}（${g.count} 点，行 ${g.rows.slice(0, 8).join('、')}，均差 ${g.meanResidualMeters} m）`).join('；');
-      summary = `检测到疑似未标注的混合坐标系污染：整表按单一坐标系转换 RMSE 均达 ${best.rmseMeters} m 以上，但分批匹配误差极低——${desc}。建议在原表中补加「坐标系」列后按逐行模式一次统一。`;
+      summary = `检测到疑似未标注的混合坐标系污染：整表按单一坐标系转换 RMSE 均达 ${best.rmseMeters} m 以上，但分批匹配误差极低——${desc}。建议先向数据提供者核实各批来源渠道，确认后再在原表副本补加「坐标系」列并按逐行模式一次统一。`;
     } else {
       verdict = 'inconclusive';
       confidence = 'low';

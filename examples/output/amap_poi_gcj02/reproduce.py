@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-GeoDoctor v0.2.0 可复现数据校验与加载脚本。
+GeoDoctor v0.2.1 可复现数据校验与加载脚本。
 原始文件: amap_poi_gcj02.xlsx (SHA-256: 7550b6b0f1fa634f99c3a2debe857790feec459971855fbfbfe412cbfa8de8d2)
 Target CRS: EPSG:4326
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-GeoDoctor v0.2.0 可复现数据校验与加载脚本。
+GeoDoctor v0.2.1 可复现数据校验与加载脚本。
 原始文件: mixed_sources.csv (SHA-256: 8e038c510cb02457d026aeacc76f5c93a8f53eecab388d6ec943689d8df67466)
 Target CRS: EPSG:4326
 

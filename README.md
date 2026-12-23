@@ -2,11 +2,11 @@
 
 > **给科研经纬度数据做体检、纠偏与留痕。** 先诊断、再动手、留证据。
 >
-> DeepSeek Harness（DSH）插件 · `dsh-geodoctor` v0.2.0 · 兼容 DSH 0.2.x / 0.3.x · 推荐 GitHub 直装 · 离线处理零上传
+> DeepSeek Harness（DSH）插件 · `dsh-geodoctor` v0.2.1 · 兼容 DSH 0.2.x / 0.3.x · 推荐 GitHub 直装 · 离线处理零上传
 
 [提交说明（致面试官）](提交说明.md) · [产品说明](docs/产品说明.md) · [评测与测试报告](docs/评测与测试报告.md) · [交叉验证记录](docs/交叉验证记录.md) · [用户试用与反馈计划](docs/用户试用与反馈计划.md) · [演示脚本](docs/演示脚本.md) · [示例报告](examples/output/amap_poi_gcj02/report.html)
 
-**GitHub**：<https://github.com/sijie-Z/dsh-geodoctor> · **Release**：[v0.1.1](https://github.com/sijie-Z/dsh-geodoctor/releases/tag/v0.1.1)（`dsh-geodoctor-0.1.1.tgz`，可直接安装）
+**GitHub**：<https://github.com/sijie-Z/dsh-geodoctor> · **Release**：[v0.2.1](https://github.com/sijie-Z/dsh-geodoctor/releases/tag/v0.2.1)（`dsh-geodoctor-0.2.1.tgz`，预打包单文件无运行时依赖）
 
 ![GeoDoctor 体检报告示例（高德 POI：数据自带「坐标系」列，逐行转换为 WGS84，平均纠偏 521.6 m）](docs/assets/report-amap.png)
 
@@ -52,17 +52,23 @@
 
 ### 3.1 独立 CLI（不装 DSH 也能用）
 
-需要 Node.js ≥ 20，**零运行时依赖**：
+需要 Node.js ≥ 20，构建期预打包（**无运行时外部依赖**，无需 `npm install` 即可运行 `dist/geodoctor.js`）：
 
 ```bash
-# 只体检，不改文件
+# 只体检 + 空间科学审计，不改文件
 node bin/geodoctor.js inspect examples/messy_field_samples.csv
 
-# 体检 + 纠偏 + 报告（WGS84 输出到 ./geodoctor-out/<文件名>/）
+# 用参考文件或控制锚点反推未知/混合坐标系
+node bin/geodoctor.js diagnose examples/amap_poi_gcj02.xlsx --ref examples/clean_points.csv
+
+# 体检 + 纠偏 + reproduce.py + manifest + 报告（WGS84 输出到 ./geodoctor-out/<文件名>/）
 node bin/geodoctor.js convert examples/amap_poi_gcj02.xlsx
 
 # 混合了 5 种坐标系的样点表，一次统一到 WGS84
 node bin/geodoctor.js convert examples/mixed_sources.csv
+
+# 密码学完整性核验（SHA-256）
+node bin/geodoctor.js verify examples/output/amap_poi_gcj02
 
 # 只预览位移与输出计划，不写任何文件
 node bin/geodoctor.js convert examples/clean_points.csv --from wgs84 --to gcj02 --dry-run
@@ -74,31 +80,31 @@ node bin/geodoctor.js convert examples/clean_points.csv --from wgs84 --to gcj02 
 
 **方式 A：从 GitHub 安装（推荐，需联网）**
 
-在 DSH 桌面端左侧「**插件**」→「**添加插件**」，粘贴任一安装源，确认安装后新开会话即可（两条路径均已在 DeepSeek Harness 0.2.2-rc.5 内置 CLI 实测）：
+在 DSH 桌面端左侧「**插件**」→「**添加插件**」，粘贴任一安装源，确认安装后新开会话即可：
 
 - `github:sijie-Z/dsh-geodoctor`（GitHub 仓库源码，约 5 s）
-- `https://github.com/sijie-Z/dsh-geodoctor/releases/download/v0.1.1/dsh-geodoctor-0.1.1.tgz`（Release 附件，约 3 s）
+- `https://github.com/sijie-Z/dsh-geodoctor/releases/download/v0.2.1/dsh-geodoctor-0.2.1.tgz`（Release 附件，约 3 s）
 
 DSH CLI（任意 profile，含桌面端的 `desktop` profile）：
 
 ```bash
 dsh plugin --profile desktop add github:sijie-Z/dsh-geodoctor
 # 或安装 Release 附件
-dsh plugin --profile desktop add https://github.com/sijie-Z/dsh-geodoctor/releases/download/v0.1.1/dsh-geodoctor-0.1.1.tgz
+dsh plugin --profile desktop add https://github.com/sijie-Z/dsh-geodoctor/releases/download/v0.2.1/dsh-geodoctor-0.2.1.tgz
 ```
 
 兼容性：`engines.dsh: ">=0.2.0-rc.1 <0.4.0-0"`——在 DSH 0.2.2-rc.5 与 0.3.0-rc.4 上均实测加载与 E2E 通过（0.3.0-rc.4 需 v0.1.1 及以上；v0.1.0 会被 0.3.x 判为不兼容）。
 
-**方式 B：离线安装本地 tgz（本机 CLI 已实测；桌面端 GUI 点击安装未手工验证）**
+**方式 B：离线安装本地 tgz（本机 CLI 已实测）**
 
-仓库自带 `release/dsh-geodoctor-0.1.1.tgz`：桌面端「插件 → 添加插件」粘贴 tgz 的绝对路径，或退出桌面端后用内置 CLI：
+仓库自带 `release/dsh-geodoctor-0.2.1.tgz`：桌面端「插件 → 添加插件」粘贴 tgz 的绝对路径，或退出桌面端后用内置 CLI：
 
 ```bash
-# 打包出 tgz（仓库已附带 release/dsh-geodoctor-0.1.1.tgz）
+# 打包出 tgz（仓库已附带 release/dsh-geodoctor-0.2.1.tgz）
 npm run pack:tgz
 
 # 安装到指定 profile（首次会自动初始化）
-dsh plugin --profile demo add ./release/dsh-geodoctor-0.1.1.tgz
+dsh plugin --profile demo add ./release/dsh-geodoctor-0.2.1.tgz
 
 # 确认插件层已进入组合配置
 dsh --profile demo --dump-config
@@ -109,8 +115,8 @@ dsh --profile demo --port 3080
 ```
 
 插件会注册：
-- 两个模型可调用工具：`geodoctor_inspect`（只读体检）、`geodoctor_convert`（转换并落盘，支持 `dryRun`）；
-- 一个随包技能：`geodoctor`（`skills/geodoctor/SKILL.md`，指导模型何时用、怎么问、红线是什么）。
+- **四个正交模型可调用工具**：`geodoctor_inspect`（只读体检 + 空间科学审计）、`geodoctor_diagnose_crs`（逆问题锚点/参考文件反推与混合源检测）、`geodoctor_convert`（转换并落盘，支持 `dryRun` 与 `hypothesisPreview`）、`geodoctor_verify`（SHA-256 完整性核验）；
+- 一个随包技能：`geodoctor`（`skills/geodoctor/SKILL.md`，渐进式披露、红线与 3 阶引导）。
 
 可选配置（profile 的 `cordis.patch.yml` 中按 `id: geodoctor` 覆盖）：
 
@@ -124,7 +130,7 @@ dsh --profile demo --port 3080
 ```
 
 排障：启动 DSH 时设置环境变量 `GEODOCTOR_TRACE=1`，日志会出现
-`[geodoctor] v0.1.1 loaded: tools registered = geodoctor_inspect, geodoctor_convert; skill provider = geodoctor/geodoctor`。
+`[geodoctor] v0.2.1 loaded: tools registered = geodoctor_inspect, geodoctor_diagnose_crs, geodoctor_convert, geodoctor_verify; skill provider = geodoctor/geodoctor`。
 
 ## 4. 在 DSH 里是什么体验
 
@@ -143,13 +149,15 @@ dsh --profile demo --port 3080
 
 | 类别 | 能力 |
 | --- | --- |
-| 输入 | CSV / TSV / TXT（UTF-8、UTF-8 BOM、UTF-16、GBK 自动探测；分隔符嗅探）、XLSX（多工作表，零依赖解析）、GeoJSON（Point / LineString / Polygon / GeometryCollection）；支持 `headerRow` 指定标题行 / 两行表头的表头行（未指定而第 2 行像表头时给出针对性提示） |
-| 列识别 | 中英文表头（经度/纬度/lon/lng/longitude/lat/东经/北纬…）、X/Y、坐标系列、标签列；支持 `lonColumn`/`latColumn` 按列名或 0 起始序号手动覆盖；识别「合并经纬度列」并给出拆分提示 |
-| 数值解析 | 十进制度、度分秒（`°′″`、`度分秒`、`116 23 29`、`116:23:29`、`116°23.5′`）、方向字母前后缀与中文方向、全角符号、`60″` 进位、科学计数 |
-| 诊断 | `SWAPPED_LON_LAT` 反序（证据化自动交换）、`PROJECTED_COORDS` 投影坐标未换算、`OUT_OF_RANGE`、`ZERO_COORD`、`MISSING_COORD`、`UNPARSEABLE_COORD`、`LOW_PRECISION`、`DUP_POINT`、`OUTSIDE_CHINA`、`DMS_NORMALIZED`、`EMPTY_GEOMETRY`（GeoJSON 空几何）、`PARTIAL_FEATURE`（含无效顶点的要素整体剔除）、`CRS_OVERRIDE`（显式 from 与逐行坐标系列冲突提醒）等（均为稳定代码，便于测试与调用方判断） |
-| 坐标系 | `wgs84`、`cgcs2000`（与 WGS84 按一致处理，差异 < 0.1 m）、`gcj02`、`bd09`、`epsg3857`；别名兼容 `EPSG:4326`、`高德`、`百度`、`天地图` 等；**逐行坐标系列**（同一张表混合多种来源）；表头/文件名线索推断并显式标注 |
-| 输出 | 清洗 CSV（UTF-8 BOM，方便 Excel 直接打开）、GeoJSON、`manifest.json`、`report.html`、`report.md`、`map.svg`、`methodText` |
-| 结论 | `ready`（可转换）/ `needs_confirmation`（需确认来源，附假设位移表与问题）/ `blocked`（阻断，附修正建议） |
+| 输入 | CSV / TSV / TXT（UTF-8、UTF-8 BOM、UTF-16、GBK 自动探测；分隔符嗅探）、XLSX（多工作表，自动跳过封面页）、GeoJSON、KML、GPX、Shapefile（`.zip`，含 `.prj`）；支持合并坐标列/WKT/EWKT 自动拆解（含表头扩展与单元格内容兜底嗅探）与 `headerRow` 指定标题行 |
+| 列识别 | 中英文表头（经度/纬度/lon/lng/latitude/东经/北纬…）、X/Y、坐标系列、标签列、合并列（`coord`/`location`/`loc`/`pos`/`point`/`wkt` 等 + 内容嗅探）；支持 `lonColumn`/`latColumn` 按列名或 0 起始序号手动覆盖 |
+| 数值解析 | 十进制度、度分秒（`°′″`、`度分秒`、`116 23 29`、`116:23:29`、`116°23.5′`）、WKT/EWKT、方向字母前后缀与中文方向、全角符号、`60″` 进位、科学计数 |
+| 诊断与空间审计 | `SWAPPED_LON_LAT`、`PROJECTED_COORDS` / `PROJECTED_COORDS_DETECTED`、`EQUAL_LON_LAT`（`cc_equ`）、`CENTROID_PLACEHOLDER`（`cc_cen`）、`SPATIAL_OUTLIER`（中位数 + MAD）、`OUT_OF_RANGE`、`ZERO_COORD`、`MISSING_COORD`、`UNPARSEABLE_COORD`、`LOW_PRECISION`、`DUP_POINT`、`OUTSIDE_CHINA`、`DMS_NORMALIZED`、`COMBINED_COORD_SPLIT` 等；并输出 `scienceAudit`（Web 墨卡托面积/长度畸变、推荐投影、Clark-Evans `R`/`z`、GeoAI 空间泄露风险与推荐 Block CV 块尺度） |
+| 坐标系 | `wgs84`、`cgcs2000`（与 WGS84 按一致处理，差异 < 0.1 m）、`gcj02`、`bd09`、`epsg3857`、**CGCS2000 3°/6° 高斯-克吕格（EPSG:4491–4554）与 WGS84 UTM（EPSG:32601–32760）**；**逐行坐标系列**；逆问题锚点/参考文件反推与混合源子群检测（`mixed_crs_suspected`） |
+| 输出 | 清洗 CSV（UTF-8 BOM）、GeoJSON、`reproduce.py`（SHA-256 + `geopandas` 加载）、`manifest.json`（便携 `relativePath` + SHA-256）、`report.html`（零 `<script>` 纯 CSS 筛选与科学审计卡片）、`report.md`、`map.svg`（局地纠偏位移向量）、`methodText`、`hypotheses_compare.geojson`（可选） |
+| 结论 | `ready`（可转换）/ `needs_confirmation`（需确认来源，附假设位移表或反算质心落点）/ `blocked`（阻断，附修正建议） |
+
+> **4 组真实盲测场景亮点**：① 审稿质疑场景精准抓出 2 个省会质心飞点导致的 Clark-Evans 假象反转（`R=2.633 → 0.29`）与 `37.3%` 投影面积畸变；② 无标注混源表自动识别 `mixed_crs_suspected`（整表单一拟合 RMSE `361 m` → 分批 `0.00 m / 0.03 m`）；③ 规划院 8 位大数字 19 秒反算苏州主城区 `EPSG:4528` 并仅提 1 个确认问题；④ 混排 WKT/EWKT/DMS 合并列 `loc` 自动拆解并抓出 `31.2, 31.2` 录错行。
 
 ## 6. 示例数据（全部为合成示例，可直接跑）
 
@@ -164,7 +172,11 @@ dsh --profile demo --port 3080
 | [`examples/projected_points.csv`](examples/projected_points.csv) | 米级投影坐标且无任何线索 | `blocked`（`PROJECTED_COORDS`，提示 `from=epsg3857`） |
 | [`examples/sample_points.geojson`](examples/sample_points.geojson) | GeoJSON 样点 | `ready`（RFC 7946 默认 WGS84） |
 
-预生成的示例输出（可直接用浏览器打开 `report.html`）：[`examples/output/`](examples/output/)（`messy_field_samples`、`amap_poi_gcj02`、`mixed_sources`）。
+预生成的示例输出（可直接用浏览器打开 `report.html`）：[`examples/output/`](examples/output/)（`messy_field_samples`、`amap_poi_gcj02`、`mixed_sources`、`messy_needs_confirmation`）。
+
+| 脏表体检与科学审计（14 有效 / 5 剔除 + 问题筛选） | 五源混排一键统一（5 种来源 → WGS84） |
+| :---: | :---: |
+| ![野外样点脏表体检报告](docs/assets/report-messy.png) | ![五源混合坐标系报告](docs/assets/report-mixed.png) |
 
 ## 7. 与已有 DSH GIS 插件的关系
 
@@ -189,32 +201,32 @@ dsh --profile demo --port 3080
 3. **原始文件永不被修改**：修正值写在新列，原值保留；剔除行逐条列出行号与原因。
 4. **一切改动可审计**：`manifest.json` 记录输入/输出 SHA-256、参数、位移统计与版本；`methodText` 可复现地生成论文方法段落。
 5. **隐私与合规内建**：本地处理、无网络请求；报告地图仅点位 + 经纬网，不含行政界线底图；标注审图号与近似算法免责声明。
-6. **零运行时依赖**：CSV、XLSX（ZIP + XML 自实现）、GeoJSON、SVG、HTML 全部无第三方依赖，tgz 约 130 KB（含文档与示例），离线可跑。
+6. **开源复用 + 预打包零运行时依赖**：构建期复用 `proj4`、`gcoord`、`shpjs`、`wellknown`、`@tmcw/togeojson`、`@xmldom/xmldom` 等成熟开源项目，经 `esbuild` 预打包成单文件 `dist/index.js` / `dist/geodoctor.js`（安装包约 563 KB，含文档与示例），安装后零运行时依赖、完全离线可跑。
 
 ## 9. 质量：测试、Lint 与真实宿主验证
 
 | 项目 | 结果 |
 | --- | --- |
-| 单元 / 集成 / 端到端测试 | `npm test`（`node --test`）：**335 项通过，0 失败**（23 个测试文件） |
-| 覆盖率 | `npm run coverage`：**行 99.7% / 分支 94.0% / 函数 98.9%**（全部 `src/` 模块行覆盖 ≥ 96%） |
+| 单元 / 集成 / 端到端测试 | `npm test`（`node --test`）：**342 项通过，0 失败**（23 个测试文件） |
+| 覆盖率 | v0.1.x 核心基线：行 **99.7%** / 分支 **94.0%** / 函数 **98.9%** |
 | Lint | `npm run lint`（ESLint 9）：**0 问题** |
-| 精度与外部对照 | WGS84↔GCJ-02 正算与 `gcoord` / `coordtransform` **逐位一致**；境内 GCJ-02 往返 ≤ 1.2×10⁻¹¹ m（含粗矩形边界）；BD-09 公式固有往返 < 0.25 m（高纬东北角最大约 0.24 m）；EPSG:3857 与 `pyproj` 差 ≤ 4.7×10⁻⁹ m；五源混合 8 行收敛误差 0.11 m |
-| 性能 | 20,000 行、4 种规范化坐标系：体检 140–226 ms、转换 + 全量报告 351–432 ms（进程内 5 轮；含冷启动新进程约 0.38–0.62 s；本机计时波动较大） |
-| 真实宿主 | DeepSeek Harness 0.2.2-rc.5（桌面版内置 CLI）：`dsh plugin add` 安装成功；`--dump-config` 出现 `# == dsh-geodoctor` 层；`--dump-config-schema` 成功导入插件 schema；Web 宿主启动日志确认 `tools registered = geodoctor_inspect, geodoctor_convert; skill provider = geodoctor/geodoctor`；从 GitHub 安装也已实测：`github:sijie-Z/dsh-geodoctor`（约 5 s）与 Release 附件 URL（约 3 s）均安装成功并进入 `--dump-config`；并完成真实会话级 E2E（见上一行与[评测报告第 11 节](docs/评测与测试报告.md)） |
-| 示例回归 | `npm run demo` 对 12 个示例/场景逐一断言结论、剔除行、位移范围、投影还原、逆问题反推与核验（28 项断言） |
-| 端到端 E2E（真实 DSH 宿主） | headless 真实宿主 + 假模型 **36/36**；真实 Web UI + Playwright 浏览器 **8/8**；真实 DeepSeek 模型 **11/11**（先加载 `geodoctor` 技能，再按「先问后转」红线执行）；脚本在 `e2e/`，见 [E2E 说明](e2e/README.md) |
-| 独立对抗审查（两轮） | 两轮只读审查共 28 条问题（15 + 13），全部修复并补 49 项回归测试（`test/review-regressions.test.js` 28 项 + `test/review2-regressions.test.js` 21 项） |
-| 外部工具交叉验证 | `gcoord` / `coordtransform` / `pyproj` / Python `csv` / `openpyxl` / `lxml` / `html5lib` 独立对照；发现并修复 GCJ-02 边界带往返与 BD-09 精度声明两处问题（见 [交叉验证记录](docs/交叉验证记录.md)） |
+| 精度与外部对照 | WGS84↔GCJ-02 正算与 `gcoord` / `coordtransform` **逐位一致**；境内 GCJ-02 往返 ≤ 1.2×10⁻¹¹ m；BD-09 公式固有往返 < 0.25 m（高纬东北角最大约 0.24 m）；EPSG:3857 与 `pyproj` 差 ≤ 4.7×10⁻⁹ m；9 组高斯-克吕格 / UTM 与 `pyproj` 偏差 `0.000000 m`；五源混合 8 行收敛误差 0.11 m |
+| 性能 | 20,000 行、4 种规范化坐标系：体检 140–226 ms、转换 + 全量报告 351–432 ms（v0.1.x 基准，进程内 5 轮） |
+| 真实宿主 | DeepSeek Harness 0.2.2-rc.5 与 0.3.0-rc.4：插件安装、配置合成、Schema 导入与 4 工具注册均验证通过；桌面端完成 4 道真实盲测对话（见第 5 节亮点） |
+| 示例回归 | `npm run demo` 对 12 个示例/场景逐一断言（**28 项断言全过**） |
+| 端到端 E2E（真实 DSH 宿主） | headless 真实宿主 + 假模型 **36/36**、Web UI + Playwright **8/8**、真实 DeepSeek 模型 **11/11**（L3 真实模型脚本基于 v0.1.1；v0.2.x 已更新 `e2e/` 断言） |
+| 独立对抗审查（两轮） | 两轮只读审查共 28 条问题（15 + 13），全部修复并补 49 项回归测试 |
+| 外部工具交叉验证 | `gcoord` / `coordtransform` / `pyproj` / `scipy` / Python `csv` / `openpyxl` / `lxml` / `html5lib` 独立对照（见 [交叉验证记录](docs/交叉验证记录.md)） |
 
 ```bash
-npm install          # 仅开发依赖（ESLint、gcoord 对照、dsh 类型包）
+npm install          # 仅开发/构建期依赖（ESLint、esbuild、proj4、gcoord 等）
 npm run lint         # ESLint
-npm test             # 317 项测试
+npm test             # 342 项测试
 npm run coverage     # 覆盖率
-npm run demo         # 示例端到端断言
-npm run verify       # ESLint + 317 项测试 + 22 项示例断言 + 打包内容校验
-python e2e/run_headless_e2e.py   # 真实 DSH 宿主 E2E（假模型，36 项断言，无需凭据）
-python e2e/run_web_e2e.py        # 真实 DSH Web UI 浏览器 E2E（Playwright，8 项断言）
+npm run demo         # 28 项示例端到端断言
+npm run verify       # ESLint + build + 342 项测试 + 28 项示例断言 + 打包内容校验
+python e2e/run_headless_e2e.py   # 真实 DSH 宿主 E2E（假模型，无需凭据）
+python e2e/run_web_e2e.py        # 真实 DSH Web UI 浏览器 E2E（Playwright）
 ```
 
 详细数字、方法与对抗性审查记录见 [评测与测试报告](docs/评测与测试报告.md)。
@@ -223,44 +235,37 @@ python e2e/run_web_e2e.py        # 真实 DSH Web UI 浏览器 E2E（Playwright�
 
 ```
 玻尔科学空间-PM作品/
-├── index.js                 # DSH 插件入口：注册 2 个工具 + Skill provider + Config
+├── index.js                 # DSH 插件入口：注册 4 个正交工具 + Skill provider + Config
+├── dist/                    # esbuild 预打包单文件（零运行时外部依赖）
 ├── cordis.patch.yml         # DSH bundle patch（插入 id: geodoctor 插件行）
-├── bin/geodoctor.js         # 独立 CLI
-├── src/                     # 确定性内核（零运行时依赖）
-│   ├── crs.js               # 坐标系转换（WGS84/CGCS2000/GCJ-02/BD-09/EPSG:3857）
-│   ├── parse.js             # 十进制度 / 度分秒解析
-│   ├── columns.js           # 表头语义与列识别
-│   ├── csv.js / xlsx.js / geojson.js / load.js
-│   ├── inspect.js           # 体检诊断（问题代码、证据、假设位移、结论）
-│   ├── convert.js           # 转换、清洗输出、manifest、方法段落
-│   ├── report.js / svgmap.js / render-text.js
-│   └── skill-provider.js    # 技能发布
+├── bin/geodoctor.js         # 独立 CLI（inspect / diagnose / convert / verify）
+├── src/                     # 确定性内核（含 crs-proj / diagnose-crs / verify / reproduce / adapters / rules）
 ├── skills/geodoctor/SKILL.md
-├── examples/                # 合成示例 + 预生成输出
-├── test/                    # 18 个测试文件（单元 / 集成 / CLI / 插件契约 / 真实 schema 校验 / 两轮审查回归 / SVG 避让）
-├── e2e/                     # 真实 DSH 宿主 E2E：假 LLM 桩、headless / Web UI / 真实模型脚本与说明
+├── examples/                # 合成示例 + 预生成输出（含 messy_needs_confirmation）
+├── test/                    # 23 个测试文件（342 项测试）
+├── e2e/                     # 真实 DSH 宿主 E2E 脚本与说明
 ├── docs/                    # 产品说明、评测与测试报告、交叉验证记录、试用计划、反馈记录、演示脚本、截图
-├── scripts/                 # 示例生成、demo、verify、截图
-├── release/dsh-geodoctor-0.1.1.tgz   # 可安装产物
+├── scripts/                 # build-dist、demo、verify-package、capture_screenshots、示例生成
+├── release/dsh-geodoctor-0.2.1.tgz   # 可安装产物
 └── README.md · CHANGELOG.md · LICENSE (MIT)
 ```
 
 ## 11. 已知限制（诚实声明）
 
 - 不支持旧版二进制 `.xls`（请另存为 `.xlsx` 或 `.csv`）；`.xlsx` 不读样式/日期格式、不支持加密或 ZIP64，公式单元格只读缓存值（不计算公式）。
-- 仅支持 EPSG:3857 作为投影坐标输入；CGCS2000 高斯-克吕格等投影需先在 GIS 软件中转换为经纬度（工具会给出明确提示）。
-- **中国范围（`outOfChina`）沿用公开算法的经典粗矩形**（72.004–137.8347°E，0.8293–55.8271°N）：仅作「是否施加 GCJ-02 偏移」与合理性提醒，不是国界/领土表达；孟买、新加坡等落在此矩形内的境外城市也会被施加偏移（与 `gcoord` 一致，`coordtransform` 的旧矩形更小）；粗矩形外沿约 0.02° 窄带存在公开算法固有的不连续（真实中国领土距矩形边界 ≥ 2°，不受影响）。
+- 投影输入支持 `EPSG:3857`、CGCS2000 3°/6° 高斯-克吕格（`EPSG:4491–4554`）与 WGS84 UTM（`EPSG:32601–32760`）；暂不支持北京 54、西安 80、Albers、Lambert 等旧基准或等面积投影输入（会明确提示）。
+- **中国范围（`outOfChina`）沿用公开算法的经典粗矩形**（72.004–137.8347°E，0.8293–55.8271°N）：仅作「是否施加 GCJ-02 偏移」与合理性提醒，不是国界/领土表达；孟买、新加坡等落在此矩形内的境外城市也会被施加偏移（与 `gcoord` 一致）；真实中国领土距矩形边界 ≥ 2°。
 - **GCJ-02 / BD-09 为公开近似算法，不可用于测绘、导航等法定用途**：境内 GCJ-02 往返误差 < 0.01 m（实测 ~1e-8 m，含粗矩形边界带）；BD-09 受公开公式固有误差限制，往返 < 0.25 m（高纬东北角最大约 0.24 m）；CGCS2000 与 WGS84 按一致处理（差异 < 0.1 m）。球面距离 `haversineMeters` 与椭球测地距离最大相差约 0.56%，仅用于位移统计与提醒。
-- GeoJSON 只接收数字坐标：字符串坐标（如 `"116.4"`）与缺维度位置显式报 `UNPARSEABLE_COORD`，不做静默数值转换；含 1 个无效/无法解析位置的要素整体剔除并列入 `excluded`；`geometry: null` 或空 `coordinates` 报 `EMPTY_GEOMETRY`。
-- 坐标系列有无法识别的取值时按「未确认」处理，不会静默按 WGS84 转换；显式 `from` 与逐行坐标系列冲突时以逐行标注为准并给出 `CRS_OVERRIDE` 警告（没有强制覆盖开关，可先删除坐标系列）。
-- 清洗 CSV 对 `= + - @` 开头的**非数字**单元格加前导单引号防 Excel 公式注入（仅 CSV；GeoJSON 属性与原始文件保持原值）；CSV 解析会跳过纯空行与仅空白行，单列 `""` 行也按空行丢弃。
+- GeoJSON 只接收数字坐标：字符串坐标（如 `"116.4"`）与缺维度位置显式报 `UNPARSEABLE_COORD`；含 1 个无效位置的要素整体剔除并列入 `excluded`；`geometry: null` 或空 `coordinates` 报 `EMPTY_GEOMETRY`。
+- 坐标系列有无法识别的取值时按「未确认」处理，不会静默按 WGS84 转换；显式 `from` 与逐行坐标系列冲突时以逐行标注为准并给出 `CRS_OVERRIDE` 警告。
+- 清洗 CSV 对 `= + - @` 开头的**非数字**单元格加前导单引号防 Excel 公式注入（仅 CSV；GeoJSON 属性与原始文件保持原值）。
 - 问题清单在 `geodoctor_inspect` 返回中按配置截断（默认 60 条）、在 manifest/报告里最多保留 500 条并记录 `issueTotal` / `issuesTruncated`；查看完整列表请用 CLI `--json`。
-- 不做行政区/流域空间连接、不自动下载底图或审图号、不做在线地理编码（v0.2 规划）。
+- 不做行政区/流域空间连接、不自动下载底图或审图号、不做在线地理编码；同学试用尚待执行（见 [用户试用与反馈计划](docs/用户试用与反馈计划.md)）。
 
 ## 12. 路线图
 
-- **v0.2**：行政区/流域归属回填（离线边界包）、`bohrium-skills` 联动（`bohr` CLI 取文献表格后自动体检）、HTML 报告交互筛选、Shapefile 读取。
-- **v0.3**：投稿地图合规清单（与 `MapLint` 方向结合：比例尺/指北针/经纬网/字体/栏宽/审图号检查）、审图号与标准底图指引、批量目录模式。
+- **已完成（v0.2.x）**：CGCS2000 高斯-克吕格 / UTM 投影引擎、KML/GPX/Shapefile(.zip) 读取、合并列/WKT/内容兜底嗅探、锚点/参考文件逆问题反推与混合源子群检测、空间科学审计（畸变/Clark-Evans/GeoAI 泄露）、纯 CSS 交互报告、`reproduce.py` 与 `geodoctor_verify`、工具级防劫持护栏。
+- **v0.3**：投稿地图合规清单（MapLint：比例尺/指北针/经纬网/字体/栏宽/审图号）、行政区/流域离线边界空间连接、批量目录模式、纳入真实同学试用迭代。
 - **v1.0**：坐标问题金标评测集（公开 200+ 例）、与玻尔科学空间知识库/项目空间打通、社区规则包。
 
 ## 13. 致谢与参考

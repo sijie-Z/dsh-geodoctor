@@ -5,86 +5,207 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GeoDoctor 体检报告 · amap_poi_gcj02.xlsx</title>
 <style>
-:root { color-scheme: light; }
+:root {
+  color-scheme: light;
+  --bg: #f1f5f9;
+  --surface: #ffffff;
+  --subtle: #f8fafc;
+  --border: #e2e8f0;
+  --border-strong: #cbd5e1;
+  --ink: #0f172a;
+  --ink-2: #334155;
+  --muted: #64748b;
+  --accent: #1d4ed8;
+  --accent-soft: #eff6ff;
+  --ok-bg: #ecfdf5;
+  --ok-border: #a7f3d0;
+  --ok-ink: #065f46;
+  --warn-bg: #fffbeb;
+  --warn-border: #fde68a;
+  --warn-ink: #92400e;
+  --bad-bg: #fef2f2;
+  --bad-border: #fecaca;
+  --bad-ink: #991b1b;
+}
 * { box-sizing: border-box; }
 html, body { margin: 0; padding: 0; }
 body {
-  background: #eef2f8;
-  color: #0f172a;
+  background: radial-gradient(circle at 12% 0%, #e0ecff 0%, var(--bg) 42%);
+  color: var(--ink);
   font-family: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif;
-  font-size: 15px;
+  font-size: 14.5px;
   line-height: 1.65;
   -webkit-font-smoothing: antialiased;
 }
-.page { max-width: 1060px; margin: 28px auto 48px; padding: 0 20px; }
-.sheet { background: #ffffff; border: 1px solid #dbe3ef; border-radius: 18px; box-shadow: 0 18px 48px rgba(15, 23, 42, 0.08); overflow: hidden; }
-.hero { padding: 30px 34px 26px; background: linear-gradient(135deg, #eaf2ff 0%, #ffffff 62%); border-bottom: 1px solid #e2e8f0; }
+.page { max-width: 1080px; margin: 28px auto 48px; padding: 0 20px; }
+.sheet {
+  background: var(--surface);
+  border: 1px solid #d8e1ee;
+  border-top: 4px solid var(--accent);
+  border-radius: 16px;
+  box-shadow: 0 20px 50px rgba(15, 23, 42, 0.07), 0 2px 8px rgba(15, 23, 42, 0.03);
+  overflow: hidden;
+}
+.hero {
+  padding: 28px 34px 24px;
+  background: linear-gradient(135deg, #f0f6ff 0%, #ffffff 58%);
+  border-bottom: 1px solid var(--border);
+}
 .brand-row { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
-.logo-dot { width: 12px; height: 12px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #60a5fa, #2563eb 70%); box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.14); }
-.brand { font-weight: 800; letter-spacing: 0.02em; font-size: 16px; }
-.brand-sub { color: #475569; font-size: 13px; }
-.version { margin-left: auto; font-size: 12px; color: #64748b; border: 1px solid #cbd5e1; border-radius: 999px; padding: 2px 10px; background: rgba(255, 255, 255, 0.7); }
-h1 { font-size: 26px; line-height: 1.3; margin: 0 0 8px; letter-spacing: -0.01em; }
-h2 { font-size: 17px; margin: 0 0 12px; letter-spacing: -0.005em; }
-.meta { margin: 0 0 18px; color: #64748b; font-size: 13px; }
-.verdict { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: baseline; padding: 12px 16px; border-radius: 12px; font-size: 14px; border: 1px solid transparent; }
-.verdict strong { font-size: 15px; }
-.verdict-ok { background: #ecfdf5; border-color: #a7f3d0; color: #065f46; }
-.verdict-warn { background: #fffbeb; border-color: #fde68a; color: #92400e; }
-.verdict-bad { background: #fef2f2; border-color: #fecaca; color: #991b1b; }
-.content { padding: 26px 34px 34px; }
-.cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 26px; }
-.card { border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px 16px; background: #f8fafc; }
-.card .k { font-size: 12px; color: #64748b; margin-bottom: 4px; }
-.card .v { font-size: 22px; font-weight: 750; letter-spacing: -0.02em; }
-.card .s { font-size: 12px; color: #64748b; margin-top: 2px; }
+.logo-dot {
+  width: 11px; height: 11px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #60a5fa, var(--accent) 72%);
+  box-shadow: 0 0 0 4px rgba(29, 78, 216, 0.14);
+}
+.brand { font-weight: 800; letter-spacing: 0.015em; font-size: 15.5px; color: var(--ink); }
+.brand-sub { color: var(--muted); font-size: 12.5px; }
+.version {
+  margin-left: auto; font-size: 11.5px; font-weight: 600; color: var(--accent);
+  border: 1px solid #bfdbfe; border-radius: 999px; padding: 2px 10px; background: #eff6ff;
+}
+h1 { font-size: 25px; line-height: 1.28; margin: 0 0 10px; letter-spacing: -0.015em; }
+h2 { font-size: 16.5px; margin: 0; letter-spacing: -0.005em; color: var(--ink); }
+.sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.sec-kicker { font-size: 12px; color: var(--muted); background: var(--subtle); border: 1px solid var(--border); border-radius: 999px; padding: 1px 10px; }
+.meta-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 16px; }
+.meta-chip {
+  font-size: 12px; color: var(--ink-2); background: rgba(255, 255, 255, 0.85);
+  border: 1px solid var(--border); border-radius: 6px; padding: 2px 8px;
+}
+.verdict {
+  display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: baseline;
+  padding: 12px 16px; border-radius: 10px; font-size: 13.5px;
+  border: 1px solid transparent; border-left-width: 4px;
+}
+.verdict strong { font-size: 14.5px; }
+.verdict-ok { background: var(--ok-bg); border-color: var(--ok-border); border-left-color: #10b981; color: var(--ok-ink); }
+.verdict-warn { background: var(--warn-bg); border-color: var(--warn-border); border-left-color: #f59e0b; color: var(--warn-ink); }
+.verdict-bad { background: var(--bad-bg); border-color: var(--bad-border); border-left-color: #ef4444; color: var(--bad-ink); }
+.content { padding: 24px 34px 34px; }
+.cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-items: stretch; }
+.card {
+  display: flex; flex-direction: column;
+  border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px;
+  background: var(--subtle); transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.card:hover { border-color: var(--border-strong); box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04); }
+.card .k { font-size: 12px; color: var(--muted); margin-bottom: 5px; font-weight: 500; }
+.card .v { font-size: 23px; font-weight: 750; letter-spacing: -0.025em; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.card .v-crs { font-size: 16.5px; font-weight: 700; line-height: 1.35; letter-spacing: -0.01em; }
+.card .s { font-size: 12px; color: var(--muted); margin-top: 6px; }
+.card-bad .v { color: #b91c1c; }
+.crs-pills { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+.crs-pill {
+  display: inline-block; font-size: 11px; line-height: 1.4; color: var(--ink-2);
+  background: #ffffff; border: 1px solid var(--border); border-radius: 6px; padding: 1px 6px;
+}
+.audit-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-items: stretch; }
+.audit-card {
+  display: flex; flex-direction: column;
+  border: 1px solid var(--border); border-radius: 12px; padding: 15px 16px;
+  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+}
+.audit-card .k { font-size: 12px; color: var(--muted); margin-bottom: 6px; font-weight: 500; }
+.audit-v { font-size: 18px; font-weight: 750; color: var(--ink); line-height: 1.25; font-variant-numeric: tabular-nums; }
+.audit-v-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.audit-block-sz { font-size: 14px; font-weight: 650; color: var(--ink-2); }
+.audit-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+.mini-chip {
+  font-size: 11px; font-weight: 600; color: var(--ink-2); background: #f1f5f9;
+  border: 1px solid var(--border); border-radius: 999px; padding: 1px 8px;
+}
+.mini-warn { background: #fef3c7; border-color: #fde68a; color: #92400e; }
+.audit-card .s { font-size: 12px; color: var(--muted); margin-top: 8px; line-height: 1.55; }
 section { margin-top: 28px; }
-.panel { border: 1px solid #e2e8f0; border-radius: 14px; padding: 18px 20px; background: #ffffff; }
-.warn-panel { background: #fffbeb; border-color: #fde68a; }
-.warn-panel h2 { color: #92400e; }
-.question { font-weight: 600; margin: 0 0 12px; }
-.table-wrap { overflow-x: auto; }
-table { width: 100%; border-collapse: collapse; font-size: 13px; }
-th { text-align: left; font-weight: 650; color: #475569; padding: 8px 10px; border-bottom: 1px solid #cbd5e1; white-space: nowrap; }
-td { padding: 8px 10px; border-bottom: 1px solid #eef2f7; vertical-align: top; }
+.panel { border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px; background: var(--surface); }
+.warn-panel { background: var(--warn-bg); border-color: var(--warn-border); border-left: 4px solid #f59e0b; }
+.warn-panel h2 { color: var(--warn-ink); margin-bottom: 8px; }
+.question { font-weight: 600; margin: 0 0 12px; color: #78350f; }
+.table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; background: #fff; }
+th {
+  text-align: left; font-weight: 650; color: var(--ink-2); background: var(--subtle);
+  padding: 9px 12px; border-bottom: 1px solid var(--border-strong); white-space: nowrap; font-size: 12px;
+}
+td { padding: 9px 12px; border-bottom: 1px solid #eef2f7; vertical-align: top; }
+tbody tr:hover { background: #f8fafc; }
 tr:last-child td { border-bottom: none; }
+tr.row-error td:first-child { box-shadow: inset 3px 0 0 #ef4444; }
+tr.row-warning td:first-child { box-shadow: inset 3px 0 0 #f59e0b; }
+tr.row-info td:first-child { box-shadow: inset 3px 0 0 #0ea5e9; }
 td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
-td.rows { color: #475569; max-width: 200px; }
+td.rows { color: var(--ink-2); min-width: 170px; max-width: 280px; }
+td.msg { color: var(--ink); line-height: 1.55; }
 code { font-family: ui-monospace, "Cascadia Mono", Consolas, "Liberation Mono", monospace; font-size: 12px; background: #f1f5f9; border-radius: 6px; padding: 1px 6px; }
-.badge { display: inline-block; font-size: 12px; font-weight: 650; border-radius: 999px; padding: 1px 9px; white-space: nowrap; }
-.sev-error { background: #fee2e2; color: #991b1b; }
-.sev-warning { background: #fef3c7; color: #92400e; }
-.sev-info { background: #e0f2fe; color: #075985; }
-.note { color: #64748b; font-size: 12px; margin: 8px 0 0; }
-.empty { color: #64748b; margin: 0; }
-.map-frame { border: 1px solid #e2e8f0; border-radius: 14px; background: #f8fafc; padding: 10px; overflow: hidden; }
+.code-pill { border: 1px solid var(--border); color: #1e293b; white-space: nowrap; }
+.badge { display: inline-block; font-size: 11.5px; font-weight: 650; border-radius: 999px; padding: 1px 9px; white-space: nowrap; }
+.sev-error { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
+.sev-warning { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
+.sev-info { background: #e0f2fe; color: #075985; border: 1px solid #bae6fd; }
+.note { color: var(--muted); font-size: 12px; margin: 8px 0 0; }
+.empty { color: var(--muted); margin: 0; }
+.empty-ok {
+  display: inline-flex; align-items: center; gap: 8px; margin: 0; padding: 7px 14px;
+  border-radius: 999px; background: var(--ok-bg); border: 1px solid var(--ok-border);
+  color: var(--ok-ink); font-size: 13px; font-weight: 500;
+}
+.ok-dot { width: 8px; height: 8px; border-radius: 50%; background: #10b981; }
+.map-frame {
+  border: 1px solid var(--border); border-radius: 14px; background: #ffffff;
+  padding: 12px; overflow: hidden; box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.03);
+}
 .map-frame svg { display: block; width: 100%; height: auto; }
-.method { white-space: pre-wrap; word-break: break-word; background: #f8fafc; border: 1px solid #e2e8f0; border-left: 4px solid #2563eb; border-radius: 10px; padding: 14px 16px; margin: 0; font-family: inherit; font-size: 14px; }
-ul.outputs { list-style: none; margin: 0; padding: 0; }
-ul.outputs li { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; padding: 8px 0; border-bottom: 1px solid #eef2f7; font-size: 13px; }
+.method {
+  white-space: pre-wrap; word-break: break-word; background: var(--accent-soft);
+  border: 1px solid #dbeafe; border-left: 4px solid var(--accent); border-radius: 10px;
+  padding: 14px 18px; margin: 0; font-family: inherit; font-size: 13.5px; line-height: 1.72; color: #1e293b;
+}
+ul.outputs { list-style: none; margin: 0; padding: 0; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+ul.outputs li {
+  display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline;
+  padding: 10px 14px; border-bottom: 1px solid #eef2f7; font-size: 13px; background: #fff;
+}
+ul.outputs li:hover { background: var(--subtle); }
 ul.outputs li:last-child { border-bottom: none; }
-.out-kind { font-weight: 650; min-width: 170px; }
-.out-path { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 12px; color: #334155; word-break: break-all; }
-.out-meta { color: #64748b; font-size: 12px; margin-left: auto; white-space: nowrap; }
-.compliance { background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 14px; padding: 16px 20px; font-size: 13px; color: #334155; }
+.out-kind { font-weight: 650; min-width: 180px; color: var(--ink); }
+.out-path { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 12px; color: var(--ink-2); word-break: break-all; }
+.out-meta { color: var(--muted); font-size: 11.5px; margin-left: auto; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.compliance { background: var(--subtle); border: 1px dashed var(--border-strong); border-radius: 12px; padding: 16px 20px; font-size: 12.5px; color: var(--ink-2); }
+.compliance h2 { font-size: 14px; margin-bottom: 8px; }
 .compliance ul { margin: 0; padding-left: 18px; }
-.compliance li { margin: 6px 0; }
+.compliance li { margin: 5px 0; }
 .issue-filter input[type="radio"] { position: absolute; opacity: 0; pointer-events: none; }
-.issue-filter label { display: inline-block; font-size: 12px; font-weight: 600; padding: 4px 12px; margin: 0 6px 10px 0; border-radius: 999px; border: 1px solid #cbd5e1; color: #475569; background: #fff; cursor: pointer; user-select: none; }
-.issue-filter input:checked + label { background: #2563eb; border-color: #2563eb; color: #fff; }
+.issue-filter label {
+  display: inline-block; font-size: 12px; font-weight: 600; padding: 4px 13px;
+  margin: 0 6px 10px 0; border-radius: 999px; border: 1px solid var(--border-strong);
+  color: var(--ink-2); background: #fff; cursor: pointer; user-select: none;
+  transition: all 0.12s ease;
+}
+.issue-filter label:hover { border-color: #93c5fd; color: var(--accent); }
+.issue-filter input:checked + label { background: var(--accent); border-color: var(--accent); color: #fff; box-shadow: 0 2px 6px rgba(29, 78, 216, 0.25); }
 #gd-f-error:checked ~ .table-wrap tbody tr:not(.row-error),
 #gd-f-warning:checked ~ .table-wrap tbody tr:not(.row-warning),
 #gd-f-info:checked ~ .table-wrap tbody tr:not(.row-info) { display: none; }
-details.repro { border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px 16px; background: #f8fafc; }
-details.repro summary { cursor: pointer; font-weight: 650; font-size: 14px; color: #1e293b; }
-details.repro pre { margin: 10px 0 0; overflow-x: auto; font-size: 12px; line-height: 1.5; background: #0f172a; color: #e2e8f0; padding: 12px 14px; border-radius: 8px; }
+details.repro { border: 1px solid var(--border); border-radius: 12px; padding: 12px 16px; background: var(--subtle); }
+details.repro summary { cursor: pointer; font-weight: 650; font-size: 13.5px; color: var(--ink); list-style-position: inside; }
+details.repro[open] summary { margin-bottom: 6px; }
+details.repro pre {
+  margin: 10px 0 0; overflow-x: auto; font-size: 12px; line-height: 1.55;
+  background: #0f172a; color: #e2e8f0; padding: 14px 16px; border-radius: 8px;
+}
 footer { margin-top: 22px; text-align: center; color: #94a3b8; font-size: 12px; }
-@media (max-width: 720px) { .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 640px) { .hero, .content { padding-left: 18px; padding-right: 18px; } h1 { font-size: 21px; } .brand-row { flex-wrap: wrap; } .version { margin-left: 0; } }
+@media (max-width: 780px) { .cards, .audit-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) {
+  .hero, .content { padding-left: 18px; padding-right: 18px; }
+  .cards, .audit-grid { grid-template-columns: 1fr; }
+  h1 { font-size: 21px; }
+  .brand-row { flex-wrap: wrap; }
+  .version { margin-left: 0; }
+}
 @media print {
   body { background: #fff; }
   .page { max-width: none; margin: 0; padding: 0; }
-  .sheet { box-shadow: none; border: none; }
+  .sheet { box-shadow: none; border: none; border-top: 3px solid var(--accent); }
   section { break-inside: avoid; }
 }
 </style>
@@ -97,26 +218,34 @@ footer { margin-top: 22px; text-align: center; color: #94a3b8; font-size: 12px; 
         <span class="logo-dot" aria-hidden="true"></span>
         <span class="brand">GeoDoctor</span>
         <span class="brand-sub">经纬体检官 · 科研坐标体检与纠偏</span>
-        <span class="version">v0.2.0</span>
+        <span class="version">v0.2.1</span>
       </div>
       <h1>高德 POI 坐标纠偏（合成示例）</h1>
-      <p class="meta">输入文件 amap_poi_gcj02.xlsx · XLSX · 10 条记录 · 生成于 2026-12-23T08:18:59.801Z</p>
+      <div class="meta-chips">
+        <span class="meta-chip">amap_poi_gcj02.xlsx</span>
+        <span class="meta-chip">XLSX</span>
+        <span class="meta-chip">10 条记录</span>
+        <span class="meta-chip" title="2026-12-23T13:21:30.753Z">2026-12-23 13:21 UTC</span>
+      </div>
       <div class="verdict verdict-ok"><strong>体检通过</strong><span>来源坐标系已确定，全部有效样点可进入转换与出图。</span></div>
     </header>
     <div class="content">
-      <section class="cards" aria-label="概览">
+      <div class="cards" aria-label="概览">
         <div class="card"><div class="k">有效样点</div><div class="v">10</div><div class="s">共 10 条记录</div></div>
-        <div class="card"><div class="k">剔除 / 无效行</div><div class="v">0</div><div class="s">明细见问题清单</div></div>
+        <div class="card"><div class="k">剔除 / 无效行</div><div class="v">0</div><div class="s">全部记录坐标有效</div></div>
         <div class="card"><div class="k">问题提示</div><div class="v">0</div><div class="s">未发现问题</div></div>
         <div class="card"><div class="k">自动修正</div><div class="v">0</div><div class="s">无需修正</div></div>
         <div class="card"><div class="k">转换位移</div><div class="v">521.6 m</div><div class="s">平均位移 · 最大 622.0 m</div></div>
-        <div class="card"><div class="k">来源 → 目标坐标系</div><div class="v" style="font-size:15px;line-height:1.5">GCJ-02（高德/腾讯） ×10<br>→ WGS84</div><div class="s">依据：逐行「坐标系」列，按行转换</div></div>
-      </section>
+        <div class="card"><div class="k">来源 → 目标坐标系</div><div class="v-crs">GCJ-02（高德/腾讯） → WGS84</div><div class="crs-pills"><span class="crs-pill">GCJ-02（高德/腾讯） ×10</span></div><div class="s">依据：逐行「坐标系」列，按行转换</div></div>
+      </div>
 
       
 
       <section>
-        <h2>样点示意</h2>
+        <div class="sec-head">
+          <h2>样点示意</h2>
+          <span class="sec-kicker">仅含点位与经纬网 · 不含行政界线</span>
+        </div>
         <div class="map-frame"><svg xmlns="http://www.w3.org/2000/svg" width="880" height="560" viewBox="0 0 880 560" role="img" aria-label="高德 POI 坐标纠偏（合成示例），共 10 个点位" font-family="system-ui, -apple-system, 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', sans-serif">
   <title>高德 POI 坐标纠偏（合成示例）</title>
   <desc>共 10 个点位；已修正 10 个；局部等距圆柱投影示意，仅展示点位，不含行政界线。</desc>
@@ -127,21 +256,21 @@ footer { margin-top: 22px; text-align: center; color: #94a3b8; font-size: 12px; 
   </g>
   <rect class="plot-bg" x="24" y="84" width="832" height="428" rx="12" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
   <g class="graticule">
-    <line x1="88.00" y1="433.37" x2="832.00" y2="433.37" stroke="#e2e8f0" stroke-width="1"/>
+    <line x1="88.00" y1="433.37" x2="832.00" y2="433.37" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3,3"/>
     <text x="80.00" y="437.37" text-anchor="end" font-size="11" fill="#64748b" font-family="system-ui, -apple-system, 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', sans-serif">25°N</text>
-    <line x1="88.00" y1="338.25" x2="832.00" y2="338.25" stroke="#e2e8f0" stroke-width="1"/>
+    <line x1="88.00" y1="338.25" x2="832.00" y2="338.25" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3,3"/>
     <text x="80.00" y="342.25" text-anchor="end" font-size="11" fill="#64748b" font-family="system-ui, -apple-system, 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', sans-serif">30°N</text>
-    <line x1="88.00" y1="243.12" x2="832.00" y2="243.12" stroke="#e2e8f0" stroke-width="1"/>
+    <line x1="88.00" y1="243.12" x2="832.00" y2="243.12" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3,3"/>
     <text x="80.00" y="247.12" text-anchor="end" font-size="11" fill="#64748b" font-family="system-ui, -apple-system, 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', sans-serif">35°N</text>
-    <line x1="96.94" y1="148.00" x2="96.94" y2="468.00" stroke="#e2e8f0" stroke-width="1"/>
+    <line x1="96.94" y1="148.00" x2="96.94" y2="468.00" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3,3"/>
     <text x="96.94" y="528" text-anchor="middle" font-size="11" fill="#64748b" font-family="system-ui, -apple-system, 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', sans-serif">90°E</text>
-    <line x1="259.00" y1="148.00" x2="259.00" y2="468.00" stroke="#e2e8f0" stroke-width="1"/>
+    <line x1="259.00" y1="148.00" x2="259.00" y2="468.00" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3,3"/>
     <text x="259.00" y="528" text-anchor="middle" font-size="11" fill="#64748b" font-family="system-ui, -apple-system, 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', sans-serif">100°E</text>
-    <line x1="421.06" y1="148.00" x2="421.06" y2="468.00" stroke="#e2e8f0" stroke-width="1"/>
+    <line x1="421.06" y1="148.00" x2="421.06" y2="468.00" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3,3"/>
     <text x="421.06" y="528" text-anchor="middle" font-size="11" fill="#64748b" font-family="system-ui, -apple-system, 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', sans-serif">110°E</text>
-    <line x1="583.11" y1="148.00" x2="583.11" y2="468.00" stroke="#e2e8f0" stroke-width="1"/>
+    <line x1="583.11" y1="148.00" x2="583.11" y2="468.00" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3,3"/>
     <text x="583.11" y="528" text-anchor="middle" font-size="11" fill="#64748b" font-family="system-ui, -apple-system, 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', sans-serif">120°E</text>
-    <line x1="745.17" y1="148.00" x2="745.17" y2="468.00" stroke="#e2e8f0" stroke-width="1"/>
+    <line x1="745.17" y1="148.00" x2="745.17" y2="468.00" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3,3"/>
     <text x="745.17" y="528" text-anchor="middle" font-size="11" fill="#64748b" font-family="system-ui, -apple-system, 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', sans-serif">130°E</text>
   </g>
   <g class="points">
@@ -157,13 +286,13 @@ footer { margin-top: 22px; text-align: center; color: #94a3b8; font-size: 12px; 
     <circle cx="317.66" cy="319.22" r="4" fill="#d97706" stroke="#ffffff" stroke-width="1.5"><title>成都都江堰 · 第 11 行</title></circle>
   </g>
   <g class="labels">
-    <text x="600.24" y="306.36" font-size="11" fill="#334155" font-family="system-ui, -apple-system, 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', sans-serif">苏州金鸡湖</text>
-    <text x="570.60" y="291.84" font-size="11" fill="#334155" font-family="system-ui, -apple-system, 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', sans-serif">南京玄武湖</text>
-    <text x="592.28" y="326.81" font-size="11" fill="#334155" font-family="system-ui, -apple-system, 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', sans-serif">杭州西湖</text>
-    <text x="529.76" y="159.00" font-size="11" fill="#334155" font-family="system-ui, -apple-system, 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', sans-serif">北京颐和园</text>
-    <text x="499.52" y="320.79" font-size="11" fill="#334155" font-family="system-ui, -apple-system, 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', sans-serif">武汉东湖</text>
-    <text x="481.54" y="461.00" font-size="11" fill="#334155" font-family="system-ui, -apple-system, 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', sans-serif">广州白云山</text>
-    <text x="324.66" y="312.22" font-size="11" fill="#334155" font-family="system-ui, -apple-system, 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', sans-serif">成都都江堰</text>
+    <text x="600.24" y="306.36" font-size="11" fill="#334155" stroke="#f8fafc" stroke-width="3" stroke-linejoin="round" paint-order="stroke" font-family="system-ui, -apple-system, 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', sans-serif">苏州金鸡湖</text>
+    <text x="570.60" y="291.84" font-size="11" fill="#334155" stroke="#f8fafc" stroke-width="3" stroke-linejoin="round" paint-order="stroke" font-family="system-ui, -apple-system, 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', sans-serif">南京玄武湖</text>
+    <text x="592.28" y="326.81" font-size="11" fill="#334155" stroke="#f8fafc" stroke-width="3" stroke-linejoin="round" paint-order="stroke" font-family="system-ui, -apple-system, 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', sans-serif">杭州西湖</text>
+    <text x="529.76" y="159.00" font-size="11" fill="#334155" stroke="#f8fafc" stroke-width="3" stroke-linejoin="round" paint-order="stroke" font-family="system-ui, -apple-system, 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', sans-serif">北京颐和园</text>
+    <text x="499.52" y="320.79" font-size="11" fill="#334155" stroke="#f8fafc" stroke-width="3" stroke-linejoin="round" paint-order="stroke" font-family="system-ui, -apple-system, 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', sans-serif">武汉东湖</text>
+    <text x="481.54" y="461.00" font-size="11" fill="#334155" stroke="#f8fafc" stroke-width="3" stroke-linejoin="round" paint-order="stroke" font-family="system-ui, -apple-system, 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', sans-serif">广州白云山</text>
+    <text x="324.66" y="312.22" font-size="11" fill="#334155" stroke="#f8fafc" stroke-width="3" stroke-linejoin="round" paint-order="stroke" font-family="system-ui, -apple-system, 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', sans-serif">成都都江堰</text>
   </g>
   <g class="legend">
     <rect x="40.00" y="96.00" width="75.00" height="28.00" rx="6" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
@@ -186,34 +315,49 @@ footer { margin-top: 22px; text-align: center; color: #94a3b8; font-size: 12px; 
       </section>
 
       <section>
-        <h2>空间科学审计（建模前检查）</h2>
-        <div class="cards" aria-label="空间科学审计">
-          <div class="card">
-            <div class="k">投影畸变与推荐 EPSG</div>
-            <div class="v" style="font-size:17px">Albers Equal Area (CN)</div>
-            <div class="s">若误用 Web 墨卡托，中心纬度 31.2° 处面积畸变 <strong>+36.7%</strong>（长度 +16.9%）。研究区经度跨度达 17.6°（&gt; 6°），跨多条投影带；面积统计请用等面积投影，距离计算请用椭球测地线，避免直接用 Web 墨卡托或经纬度度值。</div>
+        <div class="sec-head">
+          <h2>空间科学审计</h2>
+          <span class="sec-kicker">建模前确定性检查</span>
+        </div>
+        <div class="audit-grid" aria-label="空间科学审计">
+          <div class="audit-card">
+            <div class="k">投影畸变与推荐投影</div>
+            <div class="audit-v">Albers Equal Area (CN)</div>
+            <div class="audit-chips">
+              <span class="mini-chip mini-warn">墨卡托面积 +36.7%</span>
+              <span class="mini-chip">长度 +16.9%</span>
+              <span class="mini-chip">中心 31.2°N</span>
+            </div>
+            <div class="s">研究区经度跨度达 17.6°（&gt; 6°），跨多条投影带；面积统计请用等面积投影，距离计算请用椭球测地线，避免直接用 Web 墨卡托或经纬度度值。</div>
           </div>
-          <div class="card">
+          <div class="audit-card">
             <div class="k">空间抽样格局（Clark-Evans）</div>
-            <div class="v" style="font-size:17px">R = 1.479</div>
-            <div class="s">倾向均匀分布（z = 2.9）。倾向均匀分布（Clark-Evans R=1.479，z=2.9，凸包面积 1581273.6 km²）。</div>
+            <div class="audit-v">R = 1.479</div>
+            <div class="audit-chips"><span class="mini-chip">倾向均匀分布</span><span class="mini-chip">z = 2.9</span></div>
+            <div class="s">凸包面积 1,581,273.6 km² · 最近邻均值 293.99 km</div>
           </div>
-          <div class="card">
+          <div class="audit-card">
             <div class="k">GeoAI 空间数据泄露</div>
-            <div class="v" style="font-size:17px"><span class="badge sev-info">低风险</span> 块尺度 200 km</div>
+            <div class="audit-v audit-v-row"><span class="badge sev-info">低风险</span> <span class="audit-block-sz">推荐块 200 km</span></div>
             <div class="s">低空间泄露风险：样点相对均匀（R=1.479，最近邻中位距 128.77 km）。</div>
           </div>
         </div>
       </section>
 
       <section>
-        <h2>问题清单（0）</h2>
-        <p class="empty">未发现任何问题。</p>
+        <div class="sec-head">
+          <h2>问题清单（0）</h2>
+          
+        </div>
+        <p class="empty-ok"><span class="ok-dot" aria-hidden="true"></span>未发现任何问题。</p>
       </section>
 
       <section>
-        <h2>数据预处理说明（可直接用于论文方法 / 附录）</h2>
-        <pre class="method">数据预处理说明：原始数据共 10 条记录，经 GeoDoctor 0.2.0 体检后纳入 10 条有效样点。原始坐标为 GCJ-02（高德/腾讯）（10 条），已转换为 WGS84。转换引起的水平位移均值为 521.6 m、最大为 622.0 m。GCJ-02/BD-09 偏移采用公开近似算法（境内 GCJ-02 往返误差 &lt; 0.01 m；BD-09 公式固有往返误差 &lt; 0.25 m，高纬东北角最大约 0.24 m），结果不可用于测绘或法定用途。原始文件 SHA-256 前 12 位为 7550b6b0f1fa，完整参数、剔除明细与输出文件校验值见 manifest.json（可运行 reproduce.py 或 geodoctor verify 复核）。</pre>
+        <div class="sec-head">
+          <h2>数据预处理说明</h2>
+          <span class="sec-kicker">可直接粘贴至论文方法 / 附录</span>
+        </div>
+        <pre class="method">数据预处理说明：原始数据共 10 条记录，经 GeoDoctor 0.2.1 体检后纳入 10 条有效样点。原始坐标为 GCJ-02（高德/腾讯）（10 条），已转换为 WGS84。转换引起的水平位移均值为 521.6 m、最大为 622.0 m。GCJ-02/BD-09 偏移采用公开近似算法（境内 GCJ-02 往返误差 &lt; 0.01 m；BD-09 公式固有往返误差 &lt; 0.25 m，高纬东北角最大约 0.24 m），结果不可用于测绘或法定用途。原始文件 SHA-256 前 12 位为 7550b6b0f1fa，完整参数、剔除明细与输出文件校验值见 manifest.json（可运行 reproduce.py 或 geodoctor verify 复核）。</pre>
       </section>
 
       <section>
@@ -222,7 +366,7 @@ footer { margin-top: 22px; text-align: center; color: #94a3b8; font-size: 12px; 
           <p class="note">审稿人或协作者可在输出目录运行 <code>geodoctor verify manifest.json</code> 或 <code>python reproduce.py</code> 校验 SHA-256 并以显式 CRS 加载数据。</p>
           <pre>#!/usr/bin/env python3
 &quot;&quot;&quot;
-GeoDoctor v0.2.0 可复现数据校验与加载脚本。
+GeoDoctor v0.2.1 可复现数据校验与加载脚本。
 原始文件: amap_poi_gcj02.xlsx (SHA-256: 7550b6b0f1fa634f99c3a2debe857790feec459971855fbfbfe412cbfa8de8d2)
 Target CRS: EPSG:4326
 
@@ -284,14 +428,17 @@ if __name__ == &quot;__main__&quot;:
       </section>
 
       <section>
-        <h2>输出文件</h2>
+        <div class="sec-head">
+          <h2>输出文件</h2>
+          <span class="sec-kicker">SHA-256 完整性校验</span>
+        </div>
         <ul class="outputs">
 <li><span class="out-kind">清洗后表格（CSV）</span><span class="out-path">amap_poi_gcj02_clean.csv</span><span class="out-meta">969 B · sha256 571b809999…</span></li>
 <li><span class="out-kind">清洗后矢量（GeoJSON）</span><span class="out-path">amap_poi_gcj02_clean.geojson</span><span class="out-meta">4.1 KB · sha256 88530579ac…</span></li>
-<li><span class="out-kind">可复现加载脚本（Python）</span><span class="out-path">reproduce.py</span><span class="out-meta">1.9 KB · sha256 2ac46770bb…</span></li>
-<li><span class="out-kind">体检报告（HTML）</span><span class="out-path">report.html</span><span class="out-meta">本文件（生成中）</span></li>
-<li><span class="out-kind">体检报告（Markdown）</span><span class="out-path">report.md</span><span class="out-meta">2.4 KB · sha256 958d1575a9…</span></li>
-<li><span class="out-kind">点位示意图（SVG）</span><span class="out-path">map.svg</span><span class="out-meta">7.7 KB · sha256 36cbc86dd6…</span></li>
+<li><span class="out-kind">可复现加载脚本（Python）</span><span class="out-path">reproduce.py</span><span class="out-meta">1.9 KB · sha256 948c48e506…</span></li>
+<li><span class="out-kind">体检报告（HTML）</span><span class="out-path">report.html</span><span class="out-meta">本报告文件</span></li>
+<li><span class="out-kind">体检报告（Markdown）</span><span class="out-path">report.md</span><span class="out-meta">2.4 KB · sha256 41d68eac17…</span></li>
+<li><span class="out-kind">点位示意图（SVG）</span><span class="out-path">map.svg</span><span class="out-meta">8.4 KB · sha256 25b2d4908f…</span></li>
         </ul>
       </section>
 
@@ -305,7 +452,7 @@ if __name__ == &quot;__main__&quot;:
       </section>
     </div>
   </div>
-  <footer>GeoDoctor · 经纬体检官 · 本地处理，未上传任何数据 · 原始文件未被修改</footer>
+  <footer>GeoDoctor · 经纬体检官 · 本地离线处理，未上传任何数据 · 原始文件未被修改</footer>
 </div>
 </body>
 </html>

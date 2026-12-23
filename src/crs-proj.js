@@ -322,7 +322,7 @@ export function detectProjectedCrsHint(points) {
     };
   }
 
-  // 2) 国内测绘 X/Y 轴序互换（X=北坐标 150万–650万, Y=含带号东坐标）
+  // 4) 国内测绘 X/Y 轴序互换（X=北坐标 150万–650万, Y=含带号东坐标）
   const swapHits = new Map();
   for (const p of points) {
     const hit = classifyGkZone(p.lat, p.lon);
@@ -343,7 +343,7 @@ export function detectProjectedCrsHint(points) {
     };
   }
 
-  // 3) 6 位东坐标（不含带号的高斯-克吕格或 UTM）
+  // 5) 6 位东坐标（不含带号的高斯-克吕格或 UTM）
   const noPrefixCount = points.filter((p) => p.lon >= 100_000 && p.lon <= 900_000 && p.lat >= 1_000_000 && p.lat <= 6_500_000).length;
   if (noPrefixCount >= threshold) {
     return {
@@ -356,7 +356,7 @@ export function detectProjectedCrsHint(points) {
     };
   }
 
-  // 4) Web 墨卡托范围
+  // 6) Web 墨卡托范围
   if (points.every((p) => isWebMercatorRange(p.lon, p.lat))) {
     return {
       kind: 'web_mercator',

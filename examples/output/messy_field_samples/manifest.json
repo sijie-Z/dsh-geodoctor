@@ -1,7 +1,7 @@
 {
   "tool": "geodoctor",
-  "version": "0.2.0",
-  "generatedAt": "2026-12-23T08:18:59.780Z",
+  "version": "0.2.1",
+  "generatedAt": "2026-12-23T13:21:30.687Z",
   "input": {
     "path": "D:\\Desktop\\面试机试人才测评\\玻尔科学空间-PM作品\\examples\\messy_field_samples.csv",
     "name": "messy_field_samples.csv",
@@ -165,15 +165,15 @@
       "relativePath": "reproduce.py",
       "written": true,
       "bytes": 2097,
-      "sha256": "aa8d86e58368ccde473335ab5fcfbf2a3ea6a05b5864ddef818df38169e5ac95"
+      "sha256": "d7594d2969e76c4363c0fc75a3e2aea5e09e95b4d734ab9f063f6bd99ca2a20e"
     },
     {
       "kind": "report_html",
       "path": "D:\\Desktop\\面试机试人才测评\\玻尔科学空间-PM作品\\examples\\output\\messy_field_samples\\report.html",
       "relativePath": "report.html",
       "written": true,
-      "bytes": 27634,
-      "sha256": "69857cbcd08003795273e3c69c9afc2522a4251e7f67c81ab044ff67aa8ed81b"
+      "bytes": 34444,
+      "sha256": "5eab6851875e138e41c543a55dd819de6c92b8e8a8e49e5745bc4afc88c03e06"
     },
     {
       "kind": "report_md",
@@ -181,15 +181,15 @@
       "relativePath": "report.md",
       "written": true,
       "bytes": 4272,
-      "sha256": "8a84cc6c2ce84fe74874a5d86d17b3314f5f24e6e2bd2f77e65fdeadae87a447"
+      "sha256": "bcfcc155d73df4c9dff8eb326ee91e8d7670c3a2bcb721e491ab12dc06b0bd35"
     },
     {
       "kind": "map_svg",
       "path": "D:\\Desktop\\面试机试人才测评\\玻尔科学空间-PM作品\\examples\\output\\messy_field_samples\\map.svg",
       "relativePath": "map.svg",
       "written": true,
-      "bytes": 8234,
-      "sha256": "bdbdf7def5e94130ec545a9e8c2a3a6e91ecdf66ab45638d033535625f4b0f28"
+      "bytes": 8790,
+      "sha256": "66c1c3d8320fdb2366e7f8f08962c00166cb8922941109e56405bc5fec89bc04"
     }
   ],
   "assessment": {
@@ -291,7 +291,7 @@
   "warnings": [
     "有 5 行无效坐标已从转换结果中剔除。"
   ],
-  "methodText": "数据预处理说明：原始数据共 19 条记录，经 GeoDoctor 0.2.0 体检后纳入 14 条有效样点（剔除 5 条：坐标缺失 2 条、无法解析 1 条、零坐标占位 1 条、超出范围 1 条）。原始坐标均为 WGS84，无需坐标转换。体检同时度分秒归一化 2 条、低精度提醒 2 条。原始文件 SHA-256 前 12 位为 b1b840d299c7，完整参数、剔除明细与输出文件校验值见 manifest.json（可运行 reproduce.py 或 geodoctor verify 复核）。",
+  "methodText": "数据预处理说明：原始数据共 19 条记录，经 GeoDoctor 0.2.1 体检后纳入 14 条有效样点（剔除 5 条：坐标缺失 2 条、无法解析 1 条、零坐标占位 1 条、超出范围 1 条）。原始坐标均为 WGS84，无需坐标转换。体检同时度分秒归一化 2 条、低精度提醒 2 条。原始文件 SHA-256 前 12 位为 b1b840d299c7，完整参数、剔除明细与输出文件校验值见 manifest.json（可运行 reproduce.py 或 geodoctor verify 复核）。",
   "compliance": [
     "本报告中的示意地图只展示点位与经纬网，不含行政界线或底图，不属于标准地图。论文/公开出版若需底图或行政界线，请使用自然资源部标准地图服务（bzdt.ch.mnr.gov.cn）并按规定标注审图号，不得自行绘制或修改国界、省界。",
     "GCJ-02 / BD-09 转换为公开近似算法（境内 GCJ-02 往返误差 < 0.01 m；BD-09 公式固有往返误差 < 0.25 m），不可用于测绘、导航等法定用途；CGCS2000 与 WGS84 在本工具精度下视为一致（差异 < 0.1 m）。outOfChina 粗矩形沿用公开算法（含孟买、新加坡等境外城市，真实中国领土距矩形边界 ≥2°）。",

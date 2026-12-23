@@ -9,7 +9,7 @@
 import { resolve } from 'node:path';
 import { analyzeDatasetAsync, toPublicSummary, TOOL_VERSION } from '../src/inspect.js';
 import { convertDatasetAsync } from '../src/convert.js';
-import { diagnoseCrs } from '../src/diagnose-crs.js';
+import { diagnoseCrsAsync } from '../src/diagnose-crs.js';
 import { verifyAuditBundle } from '../src/verify.js';
 import { cleanInputPath } from '../src/load.js';
 import { describeError, GeodoctorError } from '../src/errors.js';
@@ -220,7 +220,7 @@ async function main(argv) {
     if (Array.isArray(flags.anchors) && flags.anchors.length > 0) {
       options.anchors = flags.anchors.map(parseAnchorFlag);
     }
-    const result = diagnoseCrs(filePath, options);
+    const result = await diagnoseCrsAsync(filePath, options);
     if (flags.json) process.stdout.write(`${JSON.stringify(result, null, 2)}\n`);
     else process.stdout.write(`${renderDiagnoseText(result)}\n`);
     return 0;

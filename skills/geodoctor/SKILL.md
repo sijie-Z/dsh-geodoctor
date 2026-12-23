@@ -1,7 +1,7 @@
 ---
 name: geodoctor
 description: 面向地学 AI4S 的空间数据前置核验、逆问题坐标系反推、纠偏与可复现工作台。支持 CSV/TSV/XLSX/GeoJSON/KML/GPX/Shapefile(.zip)、合并列/WKT 自动拆解、多 Sheet 跳过封面页、CGCS2000 高斯-克吕格与 UTM 投影、锚点反推未知/混合坐标系、空间科学审计（投影畸变/Clark-Evans/GeoAI 空间泄露）与 SHA-256 完整性核验。
-whenToUse: 用户给出含经纬度/坐标/样点的 CSV、Excel、GeoJSON、KML、GPX 或 Shapefile(.zip)，或提到坐标系（WGS84/GCJ02/BD09/CGCS2000/高斯-克吕格/UTM）、度分秒、WKT、坐标偏移、经纬度反了、导入地图偏了、样点表清洗、空间泄露、论文采样点出图、校验 manifest。
+whenToUse: 用户给出含经纬度/坐标/样点的 CSV、Excel、GeoJSON、KML、GPX 或 Shapefile(.zip)，或提到坐标系（WGS84/GCJ02/BD09/CGCS2000/高斯-克吕格/UTM）、度分秒、WKT、坐标偏移、经纬度反了、导入地图偏了、样点表清洗、数据体检、审稿、论文修改、空间自相关、投影畸变、面积统计、异常点、飞点、空间泄露、论文采样点出图、校验 manifest。
 ---
 
 # GeoDoctor 2.0（经纬体检官）：科研空间数据的「体检 → 反推/确认 → 纠偏 → 核验」

@@ -2,6 +2,27 @@
 
 本项目遵循语义化版本。格式参考 Keep a Changelog。
 
+## [0.2.1] — 2026-12-23
+
+盲测缺陷修复、Agent 护栏下沉、HTML/SVG 报告视觉升级与全量文档口径对齐。
+
+### Fixed
+
+- **合并坐标列识别（blind test ④ 硬 Bug）**：`src/columns.js` 扩充 `COMBINED_NAMES`（补齐 `loc`/`pos`/`position`/`point`/`rawcoord` 等常见缩写），`src/load.js` 新增基于单元格内容的 `sniffCombinedColumn()` 兜底嗅探，并移除两处过时的“请先拆分”提示文案；同时新增测绘/规划表常见的 `E`/`N` 成对列识别（`east`/`north`/`东向`/`北向` 与仅成对启用的单字母 `E`/`N`，修复 blind test ③ 首次调用报错需重试的问题）。
+- **Agent 体验护栏下沉（ blind test ① 防劫持）**：`src/render-text.js` 在 `needs_confirmation` 时直接输出渐进式披露约束（先用 1–2 句结论 + 位移表确认唯一问题，确认前不落盘、不生成长篇 Word/PDF）；在 `mixed_crs_suspected` 时明确提示严禁整表按单一坐标系转换并先向数据提供者核实来源渠道；`skills/geodoctor/SKILL.md` 扩充 `whenToUse` 触发词。
+- **Shapefile `.zip` 反推异步入口**：`src/diagnose-crs.js` 新增 `diagnoseCrsAsync()` 并接入 `index.js` 与 `bin/geodoctor.js`（修复此前 `.zip` 在反推入口抛出同步错误的问题）。
+- **报告 HTML 与 SVG 视觉与文案修复**：
+  - 修复 `Clark-Evans` 卡片判定文字重复出现的问题；千分位格式化大面积数值；「投影畸变与推荐 EPSG」更正为「投影畸变与推荐投影」。
+  - 多源坐标系 KPI 卡片改为简洁标题（如 `5 种来源 → WGS84`）+ 分来源标签胶囊，不再换行挤压。
+  - 修复 `sourceBasisText` 在 `resolution === 'unknown'` 时误回退为「用户显式指定」的问题；`本文件（生成中）` 改为 `本报告文件`；时间戳改为可读 UTC 格式（`title` 保留原始 ISO）。
+  - 优化零问题状态、问题级别左色条、表格 `word-break: keep-all`（避免「行」字孤立折行）、暗色 `reproduce.py` 折叠区与打印样式。
+  - `map.svg` 增加浅灰虚线经纬网与标签浅色描边光晕；标准画布下 `avoidLabelOverlap` 同时避让指北针与比例尺。
+- **其他一致性修复**：`CRS_REQUIRED` 报错提示补齐高斯-克吕格 / UTM 示例；`renderDiagnoseText` 补齐中文结论映射；修正 `index.js` 过时注释与 `src/crs-proj.js` 注释编号。
+
+### Docs
+
+- 全量对齐 `README.md`、`提交说明.md`、`docs/产品说明.md`、`docs/演示脚本.md`、`docs/用户试用与反馈计划.md` 与 `docs/评测与测试报告.md` 至 `v0.2.1`（统一 4 工具 + 1 Skill、预打包开源复用矩阵、342 项测试与 28 项示例断言），补充 4 道真实盲测案例表现。
+
 ## [0.2.0] — 2026-12-23
 
 面向地学 AI4S 的重大架构升级：从「单表经纬度清洗转换工具」升维为「空间数据前置核验、逆问题诊断与可复现工作台」。

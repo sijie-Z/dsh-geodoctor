@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-GeoDoctor v0.2.0 可复现数据校验与加载脚本。
+GeoDoctor v0.2.1 可复现数据校验与加载脚本。
 原始文件: messy_field_samples.csv (SHA-256: b1b840d299c7086b395f61f8d5e5e02d042b7950e8a76d834a05a7a5d51e5762)
 Target CRS: EPSG:4326
 

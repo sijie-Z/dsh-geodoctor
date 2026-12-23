@@ -297,3 +297,40 @@ describe('detectFormat 嗅探', () => {
     assert.equal(loadSource(file).kind, 'geojson');
   });
 });
+
+describe('合并坐标列识别（表头扩展 + 内容兜底嗅探）', () => {
+  test('loc 表头可直接自动拆解混合格式（逗号 / WKT / EWKT / 度分秒）', () => {
+    const file = write(
+      'loc_mixed.csv',
+      [
+        'site,loc',
+        'S_Nanjing,"118.7956, 32.0712"',
+        'S_Suzhou,"POINT(120.625 31.3083)"',
+        'S_Hangzhou,"SRID=4326;POINT(120.1333 30.2333)"',
+        'S_Shanghai,"121°11′10″E, 31°05′47″N"',
+      ].join('\n'),
+    );
+    const ds = loadSource(file);
+    assert.equal(ds.columns.combinedSplit, true);
+    assert.equal(ds.columns.combinedName, 'loc');
+    assert.equal(ds.columns.combinedSplitCount, 4);
+    assert.equal(ds.fromHint?.crs, 'wgs84');
+  });
+
+  test('非白名单表头（如 col_x）也可通过单元格内容嗅探自动拆解', () => {
+    const file = write(
+      'mystery_header.csv',
+      [
+        'id,col_x,note',
+        '1,"118.7956, 32.0712",ok',
+        '2,"POINT(120.625 31.3083)",ok',
+        '3,"121°11′10″E, 31°05′47″N",ok',
+      ].join('\n'),
+    );
+    const ds = loadSource(file);
+    assert.equal(ds.columns.combinedSplit, true);
+    assert.equal(ds.columns.combinedName, 'col_x');
+    assert.equal(ds.columns.combinedSplitCount, 3);
+    assert.ok(ds.columns.notes.some((n) => n.includes('基于单元格内容自动识别')));
+  });
+});

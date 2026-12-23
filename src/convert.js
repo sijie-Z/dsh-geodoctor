@@ -128,8 +128,8 @@ function buildOutputs(analysis, options) {
   if (validRecords.some((r) => r.sourceCrs === null)) {
     throw new GeodoctorError(
       'CRS_REQUIRED',
-      '存在未确认来源坐标系的有效样点，不能直接转换。请先向用户确认数据来源，再通过 from 参数指定来源坐标系（wgs84 / cgcs2000 / gcj02 / bd09 / epsg3857）。',
-      analysis.crs.questionForUser ?? '请通过 from 参数指定来源坐标系（wgs84 / cgcs2000 / gcj02 / bd09 / epsg3857）。',
+      '存在未确认来源坐标系的有效样点，不能直接转换。请先向用户确认数据来源，再通过 from 参数指定来源坐标系（wgs84 / cgcs2000 / gcj02 / bd09 / epsg3857，或 CGCS2000 高斯-克吕格 / UTM EPSG 如 epsg:4528 / epsg:32650）。',
+      analysis.crs.questionForUser ?? '请通过 from 参数指定来源坐标系（wgs84 / cgcs2000 / gcj02 / bd09 / epsg3857，或受支持的投影 EPSG）。',
     );
   }
 
